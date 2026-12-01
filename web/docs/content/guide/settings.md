@@ -43,6 +43,8 @@ By default CrocApp uses croc's public relay pool, the same one the croc command 
 
 To use your own relay, run `croc relay` on a machine you control and enter its address, and its password if you set one. The other device must use the same relay. Reasons to run your own: your transfers route through infrastructure you control, or you would rather not depend on an external service.
 
+CrocApp's developer also runs a relay you can use: enter `relay.crocapp.dev:9009` as **Address** and leave **IPv6 Address** and **Password** empty. The other device needs the same setting in CrocApp, or `--relay relay.crocapp.dev:9009` on the croc command line. It keeps no logs ([what it can see](https://crocapp.dev/privacy/#relay)), and [status.crocapp.dev](https://status.crocapp.dev/) shows whether it is up. It runs on a best-effort basis, with no uptime guarantee. Before it shuts down, the status page and the [changelog](https://github.com/bakirgdev/CrocApp/blob/main/CHANGELOG.md) say so at least 30 days ahead, unless something outside the developer's control forces it sooner.
+
 ## Send as link
 
 **Link Server** holds the server for [Send as link](send-as-link.md). The default is `https://getcroc.com`, run by croc's author, not by CrocApp. **Reset to https://getcroc.com** appears once you change it.
