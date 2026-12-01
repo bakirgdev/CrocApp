@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), wit
 extra sections where a release needs them, and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- CrocApp's developer runs a relay you can use instead of croc's public relays: enter `relay.crocapp.dev:9009` as the relay **Address** in Settings on both devices. It keeps no logs. The [privacy policy](https://crocapp.dev/privacy/#relay) says what it can see, and [status.crocapp.dev](https://status.crocapp.dev/) shows whether it is up.
+
 ## [1.3.2] - 2026-11-27
 
 ### Changed

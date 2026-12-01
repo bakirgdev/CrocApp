@@ -66,32 +66,33 @@
             <h1 class="t-web-section" id="privacy-title">Privacy</h1>
             <p class="t-web-lead">
               CrocApp has no accounts, analytics, ads or tracking, and history stays on the device. The
-              developer receives no data from the app. This page lists every server the app can talk to and what each one can
-              see.
+              developer receives no data from the app, unless you choose the developer's optional relay, described below. This
+              page lists every server the app can talk to and what each one can see.
             </p>
-            <p class="t-footnote">Last updated 15 November 2026.</p>
+            <p class="t-footnote">Last updated 1 December 2026.</p>
           </div>
 
           <div class="prose t-body">
             <h2 class="t-web-sub">The short version</h2>
             <p>
               There is nothing to sign up for. CrocApp has no analytics, no telemetry, no
-              advertising and no crash-reporting service. The developer runs no server that the app
-              talks to. The App Store privacy answer is
+              advertising and no crash-reporting service. The app talks to no server the developer
+              runs, unless you choose the developer's optional relay, which keeps no logs. The App
+              Store privacy answer is
               <strong>Data Not Collected</strong>.
             </p>
             <p>
-              A transfer still needs the internet, and the servers it uses belong to other people.
-              They are listed below, with what each one can see. Transfers are
+              A transfer still needs the internet, and by default the servers it uses belong to other
+              people. They are listed below, with what each one can see. Transfers are
               end-to-end encrypted, and the relay only ever sees ciphertext. The optional browser
               link works differently and is described under getcroc.com, the browser client below.
             </p>
 
             <h2 class="t-web-sub">Servers CrocApp can contact</h2>
             <p>
-              All of these are run by someone other than CrocApp. CrocApp
-              cannot see or control what their operators log, so the lists below are what each
-              server can observe by design, not a promise about what it keeps.
+              All of these but <code class="t-code">relay.crocapp.dev</code> are run by someone other
+              than CrocApp. CrocApp cannot see or control what their operators log, so the lists
+              below are what each server can observe by design, not a promise about what it keeps.
             </p>
 
             <article class="card">
@@ -108,6 +109,45 @@
                 connect, how long the transfer takes, and how much data moves. It also sees a room
                 name, which is a hash made from the first word of the code phrase. Beyond that, the
                 relay only ever sees ciphertext.
+              </p>
+            </article>
+
+            <article class="card" id="relay">
+              <h3 class="t-headline card__title">relay.crocapp.dev, run by CrocApp's developer</h3>
+              <p class="t-callout card__body">
+                <strong>When:</strong> only if you enter <code class="t-code">relay.crocapp.dev</code>
+                as your relay in Settings; CrocApp never uses it otherwise. It runs on a server
+                operated by Bakir Gracic, CrocApp's developer, hosted by Hetzner Online GmbH in
+                Falkenstein, Germany. Anyone using croc can connect through it, not only CrocApp
+                users.
+              </p>
+              <p class="t-callout card__body">
+                <strong>What it can see while a transfer runs:</strong> the same as a croc public
+                relay, listed above. Beyond that, the relay only ever sees ciphertext.
+              </p>
+              <p class="t-callout card__body">
+                <strong>What it keeps:</strong> nothing. It runs with logging turned off, so it
+                never writes client IP addresses or transfer details to disk. IP addresses exist
+                only in memory while the connection lasts.
+              </p>
+              <p class="t-callout card__body">
+                <strong>Why:</strong> a relay needs your IP address to carry the connection. The
+                legal basis is legitimate interest (Art. 6(1)(f) GDPR) in providing the transfer you
+                started.
+              </p>
+              <p class="t-callout card__body">
+                <strong>Who else:</strong> Hetzner Online GmbH hosts the server as a processor,
+                under a data processing agreement. There are no other recipients.
+              </p>
+              <p class="t-callout card__body">
+                <strong>Your rights:</strong> because nothing is stored, there is usually nothing
+                to access or delete. You can object at any time by clearing the relay in Settings,
+                which stops CrocApp from using it. You can ask about it at
+                <a href="mailto:privacy@crocapp.dev">privacy@crocapp.dev</a>, and you can complain
+                to a data protection supervisory authority. Live status:
+                <a href="https://status.crocapp.dev/" target="_blank" rel="noopener"
+                  >status.crocapp.dev<span class="u-visually-hidden"> (opens in a new tab)</span></a
+                >.
               </p>
             </article>
 
@@ -268,7 +308,8 @@
 
             <h2 class="t-web-sub">Questions and changes</h2>
             <p>
-              Ask on the <a href="/support/">support page</a>. CrocApp is open source, so you can
+              Ask on the <a href="/support/">support page</a>, or about personal data at
+              <a href="mailto:privacy@crocapp.dev">privacy@crocapp.dev</a>. CrocApp is open source, so you can
               check any claim above in the
               <a href="https://github.com/bakirgdev/CrocApp" target="_blank" rel="noopener"
                 >repository<span class="u-visually-hidden"> (opens in a new tab)</span></a
