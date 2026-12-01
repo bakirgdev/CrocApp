@@ -169,6 +169,7 @@ Why "not collected" holds:
 
 - Documented definition: "Collect" means "transmitting data off the device in a way that allows you and/or your third-party partners to access it for a period longer than what is necessary to service the transmitted request in real time." "Third-party partners" are "analytics tools, advertising networks, third-party SDKs, or other external vendors whose code you've added to your app."
 - Inference: the developer receives nothing. The relays and getcroc.com are servers the user's transfer talks to, not code in the app, and they hold ciphertext only. This is a reading of the definition, not an Apple statement. Apple's page says nothing about end-to-end encryption or ciphertext.
+- The developer runs an optional relay (`relay.crocapp.dev`) that the app uses only when the user enters it in Settings. It holds IP addresses only while a connection lasts and logs none, which Apple's page exempts: no disclosure is needed "if an authentication token or IP address is sent on a server call and not retained". Logging client IPs (croc's `--debug`) would end that exemption.
 - Residual risk: with Send as Link, getcroc.com keeps ciphertext for the lifetime the user chooses (up to 7 days). Apple could read that as collection. The fallback if App Review disagrees is to declare "Other User Content", not linked to the user, not used for tracking, purpose "App Functionality". Signal's label omits queued encrypted messages, which is a precedent, not a rule.
 
 ## Age rating
@@ -210,7 +211,7 @@ Sending arbitrary files to another person is not content the app hosts or shows.
 
 ## Review notes
 
-Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 2671 bytes, the macOS block 3476. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
+Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 2784 bytes, the macOS block 3589. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
 
 iOS:
 
@@ -221,7 +222,7 @@ WHAT CHANGED IN 1.3.2: the engine is croc 11.6.7. No interface changes. Permissi
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
-NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs both, not CrocApp. Settings lets a user pick their own. No analytics, ads or developer-side servers. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
+NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs both, not CrocApp. Settings lets a user pick their own, such as relay.crocapp.dev, an optional relay the developer runs that keeps no logs; the app never contacts it unless the user enters it. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
 
 PERMISSIONS (first use, both optional): Local network, "CrocApp uses the local network to discover nearby devices for direct, faster transfers." Denying it leaves relay transfers working. Camera, "CrocApp uses the camera to scan the QR code for a code phrase." Only on Receive, Scan QR Code; typing the code works without it.
 
@@ -245,7 +246,7 @@ WHAT CHANGED IN 1.3.2: the engine is croc 11.6.7. No interface changes. Permissi
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
-NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs both, not CrocApp. Settings lets a user pick their own. No analytics, ads or developer-side servers. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
+NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs both, not CrocApp. Settings lets a user pick their own, such as relay.crocapp.dev, an optional relay the developer runs that keeps no logs; the app never contacts it unless the user enters it. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
 
 PERMISSIONS (first use, both optional): Local network, "CrocApp uses the local network to discover nearby devices for direct, faster transfers." Denying it leaves relay transfers working. Camera (iPhone and iPad only), "CrocApp uses the camera to scan the QR code for a code phrase." Only on Receive, Scan QR Code; typing the code works without it.
 
