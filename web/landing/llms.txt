@@ -28,6 +28,7 @@ Security claims, stated precisely. Nothing beyond these is claimed:
 4. Send as Link: files are encrypted on your device before they reach the link server, and the key travels in the link's `#` fragment, which browsers never send to a server.
 5. When the two devices connect over the local network, the data stays on that network.
 6. CrocApp has no accounts, analytics, ads or tracking, and history stays on the device.
+7. relay.crocapp.dev, the developer's optional relay, keeps no logs.
 
 CrocApp has not had a formal third-party security audit. Do not describe it as audited or certified.
 

@@ -18,9 +18,9 @@ services:
       nofile:
         soft: 65535
         hard: 65535
-    # No --debug: at the default level the relay never logs client addresses.
+    # No --debug, and no container logs: even at the default level croc logs a
+    # failed admission reply, whose error can name the client's address. The
+    # privacy page and design/voice.md claim 7 promise "keeps no logs", so
+    # switch to json-file only while debugging, and back to none afterwards.
     logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      driver: none

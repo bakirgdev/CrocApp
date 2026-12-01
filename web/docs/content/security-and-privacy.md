@@ -8,7 +8,7 @@ description: What CrocApp claims about security, how a transfer is protected, wh
 
 ## What CrocApp claims
 
-These six statements are the entire claim:
+These seven statements are the entire claim:
 
 1. Transfers are end-to-end encrypted.
 2. The code phrase authenticates both devices (PAKE).
@@ -16,6 +16,7 @@ These six statements are the entire claim:
 4. Send as link: files are encrypted on your device before they reach the link server, and the key travels in the link's `#` fragment, which browsers never send to a server.
 5. When the two devices connect over the local network, the data stays on that network.
 6. CrocApp has no accounts, analytics, ads or tracking, and history stays on the device.
+7. `relay.crocapp.dev`, the developer's optional relay, keeps no logs.
 
 :::warning
 CrocApp has **not had a formal third-party security audit**. Do not treat it as audited or certified.
@@ -36,7 +37,7 @@ You stay in control: a receive shows the file list and waits for you to accept o
 | Server | When | What it can see |
 |---|---|---|
 | croc public relays (`1.getcroc.com` to `4.getcroc.com`) | Every transfer with a code, unless you use your own relay or **Local Network Only** | Both devices' IP addresses, timing, amount of data, and a room name hashed from the code's first word. The data is ciphertext |
-| `relay.crocapp.dev`, run by CrocApp's developer | Only if you enter it as your relay in Settings | The same as a croc public relay. It runs without debug logging, so it writes no IP addresses to disk ([details](https://crocapp.dev/privacy/#relay)) |
+| `relay.crocapp.dev`, run by CrocApp's developer | Only if you enter it as your relay in Settings | The same as a croc public relay. It keeps no logs, so it writes no IP addresses to disk ([details](https://crocapp.dev/privacy/#relay)) |
 | Link server (`getcroc.com` by default) | **Send as Link**, and opening or revoking a link | The encrypted files and their size, the lifetime and download count you chose, and your IP address |
 | `github.com` | Update checks in the Mac disk image build only | The usual details of a web request. The request carries no system profile |
 
