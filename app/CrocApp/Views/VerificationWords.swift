@@ -15,11 +15,17 @@ struct VerificationWords: View {
 
     var body: some View {
         GroupBox {
-            Text(verbatim: words.joined(separator: "\n"))
-                .font((compact ? Font.title2 : .largeTitle).monospaced().weight(.semibold))
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+            VStack {
+                // croc draws the two words from separate lists, so they never repeat.
+                ForEach(words, id: \.self) { word in
+                    // A word up to 11 letters shrinks to fit at large text sizes
+                    // instead of breaking across lines.
+                    Text(verbatim: word).lineLimit(1).minimumScaleFactor(0.4)
+                }
+            }
+            .font((compact ? Font.title2 : .largeTitle).monospaced().weight(.semibold))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Verification words")
@@ -27,10 +33,11 @@ struct VerificationWords: View {
     }
 }
 
-#Preview {
+#Preview("Longest words, largest text") {
     VStack {
-        VerificationWords(words: ["lantern", "orbit"])
+        VerificationWords(words: ["stethoscope", "performance"])
         Text(VerificationWords.instruction).multilineTextAlignment(.center)
     }
     .padding()
+    .dynamicTypeSize(.accessibility5)
 }
