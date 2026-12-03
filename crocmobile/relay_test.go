@@ -125,7 +125,7 @@ func TestGeneratePublicCodeMapsToProbedRelay(t *testing.T) {
 	for idx := range wantPool {
 		forgetPublicRelay()
 		var calls atomic.Int32
-		code, err := generatePublicCode(context.Background(), probeOnly(idx, &calls))
+		code, err := generatePublicCode(context.Background(), probeOnly(idx, &calls), false)
 		if err != nil {
 			t.Fatalf("index %d: %v", idx, err)
 		}
@@ -164,7 +164,7 @@ func TestSelectPublicRelayFailureIsNotCached(t *testing.T) {
 	down := func(context.Context, string, time.Duration) (time.Duration, error) {
 		return 0, errors.New("unreachable")
 	}
-	if _, err := generatePublicCode(context.Background(), down); err == nil {
+	if _, err := generatePublicCode(context.Background(), down, false); err == nil {
 		t.Fatal("generatePublicCode with every relay down: want error")
 	}
 	var calls atomic.Int32

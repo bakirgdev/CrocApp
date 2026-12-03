@@ -1,7 +1,7 @@
 // croctest exercises crocmobile from the command line for interop verification.
 //
-//	croctest send [-relay ADDR] [-no-local] [-only-local] [-text MSG] [-code CODE] [-relay-index N] [-throttle RATE] [ADVANCED] [PATH...]
-//	croctest receive [-relay ADDR] [-no-local] [-only-local] [-out DIR] [-answer y|n] [-yes] [-policy keepBoth|replace] [-cancel-after MS] [ADVANCED] CODE
+//	croctest send [-relay ADDR] [-no-local] [-only-local] [-text MSG] [-code CODE] [-letters] [-relay-index N] [-throttle RATE] [VERIFY] [ADVANCED] [PATH...]
+//	croctest receive [-relay ADDR] [-no-local] [-only-local] [-out DIR] [-answer y|n] [-yes] [-policy keepBoth|replace] [-cancel-after MS] [VERIFY] [ADVANCED] CODE
 //	croctest store-send [-server URL] [-downloads N] [-lifetime SECONDS] [-socks5 ADDR] [-connect ADDR] PATH...
 //	croctest store-receive [-out DIR] [-answer y|n] [-policy keepBoth|replace] [-cancel-after MS] [-socks5 ADDR] [-connect ADDR] LINK
 //	croctest store-revoke [-socks5 ADDR] [-connect ADDR] ORIGIN ID TOKEN
@@ -17,6 +17,10 @@
 //
 // -policy is what a receive does with a file whose name already exists: on the
 // Options for -yes, in the accept answer otherwise.
+//
+// VERIFY is -confirm (croc --confirm: compare verification words) and
+// -verify match|nomatch, the answer to EVENT verify, which comes whenever
+// either side asked for the comparison. -letters draws a letter code.
 //
 // ADVANCED are the Options of the app's Advanced settings, named like croc's
 // own flags: -ip, -socks5, -connect.
@@ -58,6 +62,7 @@ import (
 
 type printDelegate struct {
 	answer   string
+	verify   string
 	policy   string
 	pool     bool
 	transfer **crocmobile.Transfer
@@ -91,6 +96,14 @@ func (p *printDelegate) OnDone(j string) {
 	os.Exit(0)
 }
 func (p *printDelegate) OnStored(j string) { fmt.Fprintf(os.Stderr, "EVENT stored %s\n", j) }
+func (p *printDelegate) OnVerify(j string) {
+	fmt.Fprintf(os.Stderr, "EVENT verify %s\n", j)
+	<-p.ready
+	if *p.transfer != nil {
+		(*p.transfer).Verify(p.verify == "match")
+		fmt.Fprintf(os.Stderr, "EVENT verified %s\n", p.verify)
+	}
+}
 func (p *printDelegate) OnError(m string) {
 	fmt.Fprintf(os.Stderr, "EVENT error %s\n", m)
 	os.Exit(1)
@@ -175,10 +188,17 @@ func main() {
 	peerIP := fs.String("ip", "", "sender ip:port, skipping relays (receive)")
 	socks5 := fs.String("socks5", "", "SOCKS5 proxy")
 	connect := fs.String("connect", "", "HTTP proxy")
+	confirm := fs.Bool("confirm", false, "ask both sides to compare verification words")
+	verify := fs.String("verify", "match", "verification words answer match|nomatch")
+	letters := fs.Bool("letters", false, "generated code of letters (send)")
 	_ = fs.Parse(os.Args[2:])
 
 	if *policy != crocmobile.PolicyKeepBoth && *policy != crocmobile.PolicyReplace {
 		fmt.Fprintln(os.Stderr, "-policy must be keepBoth or replace")
+		os.Exit(2)
+	}
+	if *verify != "match" && *verify != "nomatch" {
+		fmt.Fprintln(os.Stderr, "-verify must be match or nomatch")
 		os.Exit(2)
 	}
 	if *relayIndex >= 0 {
@@ -207,10 +227,12 @@ func main() {
 	opts.PeerIP = *peerIP
 	opts.Socks5Proxy = *socks5
 	opts.HTTPProxy = *connect
+	opts.Confirm = *confirm
+	opts.Letters = *letters
 	proxies := &crocmobile.StoreOptions{Socks5Proxy: *socks5, HTTPProxy: *connect}
 
 	var tr *crocmobile.Transfer
-	d := &printDelegate{answer: *answer, policy: *policy, pool: *relay == "" && !*onlyLocal && *peerIP == "", transfer: &tr, ready: make(chan struct{})}
+	d := &printDelegate{answer: *answer, verify: *verify, policy: *policy, pool: *relay == "" && !*onlyLocal && *peerIP == "", transfer: &tr, ready: make(chan struct{})}
 	var err error
 	switch mode {
 	case "store-send":

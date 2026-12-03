@@ -46,6 +46,9 @@ func drive(_ transfer: EngineTransfer, answer: Bool) async -> Bool {
         case .progress(let p):
             print("EVENT progress \(p.step) \(p.fileSent)/\(p.fileSize)")
         case .text(let t): print("EVENT text \(t)")
+        case .verify(let words):
+            print("EVENT verify \(words.joined(separator: " "))")
+            await engine.verify(transfer.id, match: answer)
         case .stored(let receipt): print("EVENT stored \(receipt.id)")
         case .done(let s):
             print("EVENT done success=\(s.success)")

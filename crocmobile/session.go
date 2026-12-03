@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"path"
@@ -120,6 +121,10 @@ type session struct {
 
 	storeAnswer chan storeReply // stored receive only: carries Respond to the goroutine waiting at the preview
 
+	verifyM      sync.Mutex
+	verifyAnswer chan bool   // the pending verification's answer, nil when none is pending (verifySAS)
+	verifyShown  atomic.Bool // OnVerify ran: the code was right, so a drop is not a wrong code (unsecuredDrop)
+
 	terminal  atomic.Bool // the terminal OnDone or OnError was claimed, by run (or runStore) or by the cancel watchdog
 	watchOnce sync.Once   // starts the cancel watchdog once
 }
@@ -154,6 +159,7 @@ func buildCrocOptions(sender bool, secret string, o *Options) (croc.Options, err
 		Exclude:          splitNonEmpty(o.Exclude, "\n"),
 		NoPrompt:         sender || o.AutoAccept, // sender-side prompts only exist for Ask
 		Ask:              o.Ask,
+		Confirm:          o.Confirm,
 		IgnoreStdin:      true,
 		DisableClipboard: true,
 		Quiet:            false, // Quiet=true nukes process stderr globally
@@ -320,9 +326,12 @@ func startSession(sender bool, code string, paths []string, text string, o *Opti
 		generatedPublic := secret == "" && usesPublicRelay(o)
 		if secret == "" {
 			var err error
-			if generatedPublic {
-				secret, err = generatePublicCode(ctx, relayProbe)
-			} else {
+			switch {
+			case generatedPublic:
+				secret, err = generatePublicCode(ctx, relayProbe, o.Letters)
+			case o.Letters:
+				secret, err = codephrase.GenerateLetters()
+			default:
 				secret, err = codephrase.Generate()
 			}
 			if err != nil {
@@ -484,6 +493,9 @@ func (s *session) run(xfer func() error, origWD string, release func()) {
 		defer recoverInto(&err)
 		err = xfer()
 	}()
+	if s.client != nil { // nil only in tests
+		err = unsecuredDrop(err, s.client.Step1ChannelSecured, s.verifyShown.Load())
+	}
 	if err != nil && !s.sender && s.offer.Load() != nil && classify(err) == codeRefused {
 		// The drop ended the transfer, not the user: croc re-asked with an
 		// offer other than the one they accepted. Report what they can retry.
@@ -524,6 +536,28 @@ func (s *session) run(xfer func() error, origWD string, release func()) {
 		s.delegate.OnText(text)
 	}
 	s.delegate.OnDone(s.summaryJSON())
+}
+
+// unsecuredDrop restores croc 11.6.7's reading of a control connection that
+// closes before the channel is secured: the peer gave up on the handshake,
+// which in practice means the code phrases differ ("could not secure channel").
+// croc 11.6.8's control reader cancels the attempt before its loop can map the
+// error, so it arrives as "transfer disconnected". Words already shown mean the
+// handshake succeeded: then the peer ended the comparison, which over a real
+// relay often reaches this side as the closed connection (a bare EOF on a
+// sender) rather than croc's "peer refused SAS verification".
+func unsecuredDrop(err error, secured, verifyShown bool) error {
+	if err == nil || secured {
+		return err
+	}
+	disconnected := classify(err) == codeConnectionLost && strings.Contains(err.Error(), "transfer disconnected")
+	switch {
+	case verifyShown && (disconnected || errors.Is(err, io.EOF)):
+		return &codedError{code: codeVerifyDeclined, err: fmt.Errorf("peer ended the verification: %w", err)}
+	case disconnected:
+		return &codedError{code: codeWrongCode, err: fmt.Errorf("could not secure channel: %w", err)}
+	}
+	return err
 }
 
 // removeTempFiles deletes the zip croc builds for a zipped-folder send. croc
@@ -646,6 +680,9 @@ func unmarkStuck(s *session) {
 func newSession(c *croc.Client, cancel context.CancelFunc, d Delegate, sender bool) *session {
 	s := &session{client: c, ctxCancel: cancel, delegate: d, sender: sender, answered: make(chan struct{}), done: make(chan struct{}), pollDone: make(chan struct{})}
 	c.Options.Prompt = s.prompt
+	// Always set, even with Confirm off: a peer's --confirm asks this side too,
+	// and croc refuses the transfer without a verifier.
+	c.Options.VerifySAS = s.verifySAS
 	return s
 }
 
@@ -699,6 +736,61 @@ func (s *session) prompt(ctx context.Context, q croc.Question) (bool, error) {
 		return s.client.Options.Overwrite, nil
 	}
 	return false, nil
+}
+
+type verifyPayload struct {
+	Words []string `json:"words"`
+}
+
+// verifySAS is croc's VerifySAS: it shows the words (OnVerify) and waits for
+// Verify or the end of ctx. Each call is its own comparison: croc asks again
+// after a reconnect, with new words. AutoAccept never answers it.
+func (s *session) verifySAS(ctx context.Context, ch croc.SASChallenge) (match bool, err error) {
+	answer := make(chan bool, 1)
+	s.verifyM.Lock()
+	s.verifyAnswer = answer
+	s.verifyM.Unlock()
+	defer func() {
+		s.verifyM.Lock()
+		if s.verifyAnswer == answer {
+			s.verifyAnswer = nil
+		}
+		s.verifyM.Unlock()
+	}()
+	s.verifyShown.Store(true)
+	b, _ := json.Marshal(verifyPayload{Words: ch.Words[:]})
+	if !s.notifyVerify(string(b)) {
+		return false, errors.New("verification words could not be shown")
+	}
+	select {
+	case match = <-answer:
+		return match, nil
+	case <-ctx.Done():
+		return false, ctx.Err()
+	}
+}
+
+// notifyVerify reports false when the delegate panicked: nobody saw the words,
+// so the comparison is refused rather than left waiting.
+func (s *session) notifyVerify(payload string) (ok bool) {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("crocmobile: panic in OnVerify: %v", r)
+			ok = false
+		}
+	}()
+	s.delegate.OnVerify(payload)
+	return true
+}
+
+// verify answers the pending comparison once; with none pending it is dropped.
+func (s *session) verify(match bool) {
+	s.verifyM.Lock()
+	defer s.verifyM.Unlock()
+	if s.verifyAnswer != nil {
+		s.verifyAnswer <- match // buffered: never blocks
+		s.verifyAnswer = nil
+	}
 }
 
 // sameOffer reports whether croc re-asked after a reconnect with the offer the
@@ -816,6 +908,7 @@ type fileListPayload struct {
 	EmptyFolders int         `json:"emptyFolders"`
 	Files        []fileEntry `json:"files"`
 	TotalSize    int64       `json:"totalSize"`
+	Text         bool        `json:"text"` // a text transfer: croc names its one file croc-stdin-*, not the sender's
 }
 
 func (p fileListPayload) json() string {
@@ -844,7 +937,17 @@ func (s *session) fileListJSON() string {
 		files = append(files, fileEntry{Name: name, Size: addReported(0, f.Size)})
 		total = addReported(total, f.Size)
 	}
-	return fileListPayload{len(c.EmptyFoldersToTransfer), files, total}.json()
+	return fileListPayload{len(c.EmptyFoldersToTransfer), files, total, isTextOffer(c)}.json()
+}
+
+// isTextOffer reports a text transfer. croc sets SendingText a moment after it
+// fills FilesToTransfer (processSenderInfo), so poll can read the list first;
+// the one croc-stdin-* file at the root, which croc's text check also keys on,
+// covers that gap.
+func isTextOffer(c *croc.Client) bool {
+	f := c.FilesToTransfer
+	return c.Options.SendingText ||
+		len(f) == 1 && f[0].FolderRemote == rootFolder && strings.HasPrefix(f[0].Name, "croc-stdin-")
 }
 
 // progressState is the whole progress payload as comparable scalars, so poll
