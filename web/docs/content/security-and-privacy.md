@@ -57,7 +57,7 @@ The link page offers **Receive in Your Browser**, which opens `https://getcroc.c
 
 - The code is in the query string, so it reaches the getcroc.com server, along with your IP address.
 - getcroc.com serves the JavaScript that decrypts the file, so this path trusts that site fully.
-- That site's own pages also load third-party analytics and advertising scripts (Umami and Google AdSense when last checked), which CrocApp does not control.
+- That site's own pages also load third-party analytics and advertising scripts (Umami, Cloudflare Web Analytics and Google AdSense when last checked), which CrocApp does not control.
 - It reaches only croc's default relays.
 
 The CrocApp and croc command line paths have none of these dependencies. If that is more than you want to trust, receive in CrocApp.
