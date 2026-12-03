@@ -5,7 +5,8 @@
 # receive onto existing files with Keep Both and Replace, a 130 MiB transfer
 # in each direction that must not use Tailcat, stored transfers against a
 # local store server, the Advanced options that change the wire (sender IP,
-# proxies), a small-file bundle in each direction, and, with PUBLIC_POOL=1,
+# proxies), a small-file bundle in each direction, verification words (croc
+# --confirm) matched and refused from each side, a letter code, and, with PUBLIC_POOL=1,
 # every public pool relay (custom, wrapper-generated and CLI-generated codes).
 # Exits non-zero on first failure.
 #
@@ -167,6 +168,7 @@ CROC_SECRET="$C" timeout 60 "$CROC" ${CLI_R:+"$CLI_R"} --disable-clipboard --ign
 await_sender
 timeout 60 "$CT" receive ${CT_R:+"$CT_R"} -out "$TMP/dst" -answer y "$C" > "$TMP/4.log" 2>&1 || true
 grep -q "EVENT text cli text" "$TMP/4.log" || fail "receive text"
+grep -q 'EVENT filelist .*"text":true' "$TMP/4.log" || fail "receive text: file list not marked text"
 wait
 pass "receive text"
 
@@ -447,7 +449,7 @@ kill "$STORE_PID"
 wait "$STORE_PID" 2> /dev/null || true
 
 # 15. Advanced options that change the wire, against the croc v11 CLI with
-# the matching flag. What each case pins down was observed with croc v11.6.7:
+# the matching flag. What each case pins down was observed with croc v11.6.8:
 #  - sender IP: the sender's local relay listens on croc's default ports, 9009
 #    and the four after it, so a receiver given the sender IP reaches it
 #    there, and the banner it reads lists the data ports. A CLI sender on
@@ -507,7 +509,7 @@ pass "sender IP: a sender IP with nothing listening fails with relayUnreachable"
 # croc_no_tailcat tag, so a transfer of 128 MiB or more, which the stock CLI
 # would race over Tailcat against a Tailcat-capable peer, goes over the relay
 # here. The CLI runs with its default --transport auto. Its --debug log tells
-# the two cases apart (observed with croc v11.6.7):
+# the two cases apart (observed with croc v11.6.8):
 #  - a Tailcat-capable peer: "tailcat-offer", "starting Tailcat server", and a
 #    "selected staged croc relay data transport" or "... after Tailcat
 #    fallback" line;
@@ -676,6 +678,61 @@ diff -r "$TMP/many/many" "$TMP/16s/many" > /dev/null || fail "bundle send: files
 moved=$(bundle_progress "$TMP/16s.log") || fail "bundle send: $moved"
 [ "$moved" -ge 5 ] || fail "bundle send: bytes moved in only $moved progress events"
 pass "bundle send: bytes moved in $moved progress events, never falling or passing the total"
+
+# 17. verification words (croc 11.6.8 --confirm). Either side's request makes
+# both compare two words before any file data moves; croctest answers EVENT
+# verify with -verify, the CLI reads y or n on stdin (--ignore-stdin keeps its
+# piped-content probe off the answer). A refusal fails both sides: the refusing
+# side with verifyRefused, the other with verifyDeclined. A CLI on that other
+# side prints "peer refused SAS verification" or, over a real relay where the
+# closed connection can arrive first, "EOF"; either way no file arrives.
+SCENARIO=17
+C=$(code v1)
+mkdir -p "$TMP/17a"
+mark_relay
+(cd "$TMP/src" && printf 'y\n' | CROC_SECRET="$C" timeout 60 "$CROC" ${CLI_R:+"$CLI_R"} --disable-clipboard --ignore-stdin --confirm send a.txt) > "$TMP/17a.cli" 2>&1 &
+await_sender
+timeout 60 "$CT" receive ${CT_R:+"$CT_R"} -out "$TMP/17a" -answer y -verify match "$C" > "$TMP/17a.log" 2>&1 || true
+wait
+grep -q 'EVENT verify {"words":\["[a-z]*","[a-z]*"\]}' "$TMP/17a.log" || fail "CLI --confirm sender: no EVENT verify with two words"
+diff "$TMP/src/a.txt" "$TMP/17a/a.txt" > /dev/null || fail "CLI --confirm sender, words match: file differs"
+pass "CLI --confirm sender, words match: received"
+
+C=$(code v2)
+mkdir -p "$TMP/17b"
+mark_relay
+(cd "$TMP/src" && printf 'y\n' | CROC_SECRET="$C" timeout 60 "$CROC" ${CLI_R:+"$CLI_R"} --disable-clipboard --ignore-stdin send a.txt) > "$TMP/17b.cli" 2>&1 &
+await_sender
+timeout 60 "$CT" receive ${CT_R:+"$CT_R"} -out "$TMP/17b" -answer y -confirm -verify nomatch "$C" > "$TMP/17b.log" 2>&1 || true
+wait
+grep -q 'EVENT error {"code":"verifyRefused"' "$TMP/17b.log" || fail "wrapper -confirm refuses: not verifyRefused"
+grep -qE 'peer refused SAS verification|EOF$' "$TMP/17b.cli" || fail "wrapper -confirm refuses: CLI did not fail"
+[ ! -e "$TMP/17b/a.txt" ] || fail "wrapper -confirm refuses: file arrived"
+pass "wrapper -confirm receiver says the words differ: both sides fail"
+
+C=$(code v3)
+mkdir -p "$TMP/17c"
+mark_relay
+timeout 60 "$CT" send ${CT_R:+"$CT_R"} -code "$C" -confirm -verify match "$TMP/src/a.txt" > "$TMP/17c.log" 2>&1 &
+sender_ready "$TMP/17c.log"
+(cd "$TMP/17c" && printf 'n\n' | CROC_SECRET="$C" timeout 60 "$CROC" ${CLI_R:+"$CLI_R"} --ignore-stdin --yes --overwrite) > "$TMP/17c.cli" 2>&1 || true
+wait
+grep -q 'EVENT error {"code":"verifyDeclined"' "$TMP/17c.log" || fail "CLI receiver refuses: wrapper sender not verifyDeclined"
+[ ! -e "$TMP/17c/a.txt" ] || fail "CLI receiver refuses: file arrived"
+pass "CLI receiver says the words differ: wrapper sender reports verifyDeclined"
+
+# 18. letter code (croc 11.6.8 --letters): three groups of eight letters.
+SCENARIO=18
+mkdir -p "$TMP/18"
+mark_relay
+timeout 60 "$CT" send ${CT_R:+"$CT_R"} -letters "$TMP/src/a.txt" > "$TMP/18.log" 2>&1 &
+sender_ready "$TMP/18.log"
+C=$(await_code "$TMP/18.log")
+[[ "$C" =~ ^[a-z]{8}-[a-z]{8}-[a-z]{8}$ ]] || fail "letter code: '$C' is not three groups of eight letters"
+(cd "$TMP/18" && CROC_SECRET="$C" timeout 60 "$CROC" ${CLI_R:+"$CLI_R"} --yes --overwrite) > "$TMP/18.cli" 2>&1 || true
+wait
+diff "$TMP/src/a.txt" "$TMP/18/a.txt" > /dev/null || fail "letter code: CLI did not receive"
+pass "letter code: CLI receives"
 
 if [ -z "${PUBLIC_POOL:-}" ]; then # use_relay accepted only empty or 1
   echo "SKIP: public relay pool (11): set PUBLIC_POOL=1"

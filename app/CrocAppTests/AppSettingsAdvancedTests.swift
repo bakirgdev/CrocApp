@@ -19,6 +19,7 @@ import Testing
         s.socks5Proxy = "socks5://user:secret@proxy.example:1080"
         s.httpProxy = "http://user:secret@proxy.example:3128"
         s.disableLocal = true
+        s.letterCodes = true
         s.flushSecrets()
     }
 
@@ -27,6 +28,7 @@ import Testing
         #expect(s.throttleUpload == "")
         #expect(s.peerIP == "")
         #expect(!s.disableLocal)
+        #expect(!s.letterCodes)
         #expect(s.socks5Proxy == "")
         #expect(s.httpProxy == "")
         #expect(s.advancedIsDefault)
@@ -39,6 +41,7 @@ import Testing
         #expect(r.throttleUpload == "500k")
         #expect(r.peerIP == "10.0.0.1:9100")
         #expect(r.disableLocal)
+        #expect(r.letterCodes)
         #expect(r.socks5Proxy == "socks5://user:secret@proxy.example:1080")
         #expect(r.httpProxy == "http://user:secret@proxy.example:3128")
         #expect(!r.advancedIsDefault)
@@ -50,6 +53,7 @@ import Testing
             ("throttle", { $0.throttleUpload = "2m" }),
             ("peerIP", { $0.peerIP = "10.0.0.1:9009" }),
             ("disableLocal", { $0.disableLocal = true }),
+            ("letterCodes", { $0.letterCodes = true }),
             ("socks5", { $0.socks5Proxy = "proxy.example:1080" }),
             ("http", { $0.httpProxy = "proxy.example:3128" }),
         ]
@@ -63,6 +67,7 @@ import Testing
             let changed = [
                 "throttle": r.throttleUpload != "",
                 "peerIP": r.peerIP != "", "disableLocal": r.disableLocal,
+                "letterCodes": r.letterCodes,
                 "socks5": r.socks5Proxy != "", "http": r.httpProxy != "",
             ]
             for (other, isChanged) in changed {
@@ -146,6 +151,7 @@ import Testing
         #expect(r.advancedIsDefault)
         #expect(r.throttleUpload == "")
         #expect(!r.disableLocal)
+        #expect(!r.letterCodes)
         #expect(r.socks5Proxy == "")
         #expect(secrets.items.isEmpty, "reset deletes the saved proxies")
         #expect(r.relayAddress == "relay.example:9009", "reset leaves the other settings alone")

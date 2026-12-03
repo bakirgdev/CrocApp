@@ -339,7 +339,7 @@ func storeFileListJSON(m storecrypto.Manifest) string {
 	for i, f := range m.Files {
 		files[i] = fileEntry{Name: f.Name, Size: f.Size}
 	}
-	return fileListPayload{0, files, manifestTotal(m)}.json()
+	return fileListPayload{0, files, manifestTotal(m), false}.json()
 }
 
 func manifestTotal(m storecrypto.Manifest) int64 {

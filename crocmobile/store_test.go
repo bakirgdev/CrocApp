@@ -51,6 +51,7 @@ func (r *storeRecorder) OnProgress(j string) {
 	r.progress = append(r.progress, j)
 	r.mu.Unlock()
 }
+func (r *storeRecorder) OnVerify(string) {}
 func (r *storeRecorder) OnStored(j string) {
 	r.mu.Lock()
 	r.receipt = j

@@ -1,6 +1,6 @@
 # What is croc
 
-Facts checked against croc **v11.6.7**, the pinned version: the source read in the Go module cache, and CLI behaviour read in `src/cli`. Before trusting any of this against a newer croc, follow `croc-upgrade-playbook.md`. Terms: `../GLOSSARY.md`.
+Facts checked against croc **v11.6.8**, the pinned version: the source read in the Go module cache, and CLI behaviour read in `src/cli`. Before trusting any of this against a newer croc, follow `croc-upgrade-playbook.md`. Terms: `../GLOSSARY.md`.
 
 Source: https://github.com/schollz/croc
 
@@ -16,7 +16,8 @@ Source: https://github.com/schollz/croc
 
 ### 1. Code phrase
 
-- A generated code is three random words from the EFF short wordlist #1 (1296 words), joined by hyphens (`codephrase.Generate`).
+- A generated code is three random words from croc's Google English list (7223 words of 3 to 8 lowercase letters, `wordlists/google-english-no-swears.txt`), joined by hyphens (`codephrase.Generate`). Before 11.6.8 the list was the EFF short wordlist #1 (1296 words); codes from it still parse, including the hyphenated `yo-yo`.
+- `send --letters` generates three groups of eight random lowercase letters instead (`codephrase.GenerateLetters`, `GenerateLettersForRelay` on the pool). It applies to generated live codes only and is refused with `--store`.
 - A custom code comes from `--code` (at least 6 characters) or the `CROC_SECRET` environment variable. Older `NNNN-word-word` codes still parse (legacy split, see step 2).
 - On Unix, `send --code X` in the default (non-classic) mode exits without sending and tells you to use `CROC_SECRET=X croc send ...`. A receive code given as an argument is refused the same way. `croc --classic` lifts both. Prefer `CROC_SECRET` for scripting.
 - The receiver takes the code as one argument, or as three or four arguments joined with hyphens.
@@ -26,7 +27,7 @@ Source: https://github.com/schollz/croc
 Both sides connect to a relay and join a room named `SHA-256(selector + "croc")`.
 
 - The selector is the first word of a three-word code, the first two words of a four-word code, and the first 4 characters of any other code (legacy).
-- Two concurrent transfers whose codes share the selector, on the same relay, collide into one room ("room full"). With generated codes that is about 1 in 1296 per relay. Custom codes and test scripts must differ in the selector.
+- Two concurrent transfers whose codes share the selector, on the same relay, collide into one room ("room full"). With generated word codes that is about 1 in 7223 per relay. Custom codes and test scripts must differ in the selector.
 
 Relay choice:
 
@@ -53,8 +54,17 @@ Everything is end to end.
 - Each side proves it holds the key (HMAC-SHA256 tags) before data flows.
 - After that, everything on the wire is **AES-256-GCM** (`crypt.NewAESGCM`, a random 12-byte nonce prepended to each message).
 - `crypt.New` (PBKDF2-HMAC-SHA256, 100 iterations) protects only the client-to-relay password handshake (`src/tcp`), not transfer data.
-- `crypt.NewArgon2` (Argon2id with XChaCha20-Poly1305) and `EncryptChaCha` / `DecryptChaCha` exist in the same file but have no non-test call site in v11.6.7. Do not describe croc as Argon2- or ChaCha-based.
+- `crypt.NewArgon2` (Argon2id with XChaCha20-Poly1305) and `EncryptChaCha` / `DecryptChaCha` exist in the same file but have no non-test call site in v11.6.8. Do not describe croc as Argon2- or ChaCha-based.
 - The relay sees ciphertext only. It is untrusted by design.
+
+### Verification words (SAS)
+
+- `--confirm` (`Options.Confirm`) makes both people compare two words before any file metadata or data moves. Either side asking is enough; peers that both support it always exchange the extension's opening messages, and skip the comparison when neither asks (`src/croc/sas.go`, `src/sas`).
+- The words come from a separate HKDF root of the PAKE transcript plus a fresh 32-byte nonce from each side, committed before either is revealed, then mapped through the PGP word list (one even word, one odd word). That is 16 bits per attempt: it catches an intermediary who knows the code only if the people really compare the words over a channel they trust.
+- A library caller supplies `Options.VerifySAS(ctx, SASChallenge) (bool, error)`, which runs on a croc goroutine and must return when `ctx` ends. A missing callback or an error refuses. `--yes` (file consent) never approves it, and the comparison has no timeout of its own (the commitment and reveal exchange has 30 s).
+- A refusal fails both sides: the refusing side with `SAS verification refused`, the other with `peer refused SAS verification`. A side that asks while its peer lacks the capability fails with `--confirm requires SAS support; upgrade both croc clients`; a peer without `--confirm` keeps working with old clients.
+- No trust is cached: a reconnect derives new keys and asks again, with new words. A comparison in progress blocks croc's automatic reconnect.
+- Stored transfers refuse `--confirm`.
 
 ### 5. Transport
 
@@ -96,8 +106,10 @@ A dropped transfer is retried up to 10 times, with a backoff of 100 ms doubling 
 ## Feature surface
 
 - **Send**: files, folders, multiple files, raw text (`--text`), piped stdin, zip before send (`--zip`), exclusions (`--exclude`, `--exclude-file`, `--git`).
+- **Symlinks** (11.6.8): a link whose target stays inside the sent tree is sent as a link, also inside `--zip`, and recreated inside the receive folder. A link with an absolute target is skipped on both sides with a warning on stderr. A link that would escape the receive folder fails the transfer.
+- **Verify**: `--confirm`, two verification words both people compare (see "Verification words (SAS)").
 - **Receive**: `--yes` auto-accept, `--overwrite`, `--rename` (receive an existing name as `name (1).ext` instead of prompting), output dir (`--out`), `--stdout`.
-- **Code**: random, custom (`--code`), env (`CROC_SECRET`), a QR code of the web receive URL `https://getcroc.com/?code=...` (`--qrcode`; `--web-url` or `CROC_WEB_URL` changes the origin), and the code copied to the clipboard by default (`--disable-clipboard`).
+- **Code**: random words, random letters (`--letters`), custom (`--code`), env (`CROC_SECRET`), a QR code of the web receive URL `https://getcroc.com/?code=...` (`--qrcode`; `--web-url` or `CROC_WEB_URL` changes the origin), and the code copied to the clipboard by default (`--disable-clipboard`).
 - **Transport**:
   - custom relay (`--relay`, `--relay6`, `--pass`);
   - self-hosted relay (`croc relay`, at least 2 TCP ports, `--ports`, `--transfers`, admission limits);

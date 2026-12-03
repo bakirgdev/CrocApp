@@ -8,7 +8,7 @@ Terms a new contributor hits in this repo and cannot infer from the name: croc v
 | --- | --- |
 | `--ask` | croc flag that makes both sides confirm before a transfer starts. The app calls it **Confirm on Both Sides**. It uses the same prompt-pipe trick as receive (`docs/knowledge/crocmobile-bridge.md`). |
 | classic mode | croc's `--classic` flag. It is the only mode where `--code` takes a custom secret directly, and it is insecure by design. CrocApp does not support it. |
-| code phrase | The `word-word-word` string (three random words from the EFF short wordlist) that both devices use to find each other and derive the session key. A custom one comes from `CROC_SECRET`, at least 6 characters (`docs/knowledge/what-is-croc.md`). croc calls it the "secret"; the UI says only "code phrase" (`design/voice.md`, "Terminology"). |
+| code phrase | The `word-word-word` string (three random words from croc's 7223-word list, or with `--letters` three groups of eight letters) that both devices use to find each other and derive the session key. A custom one comes from `CROC_SECRET`, at least 6 characters (`docs/knowledge/what-is-croc.md`). croc calls it the "secret"; the UI says only "code phrase" (`design/voice.md`, "Terminology"). |
 | compression | croc compresses file data with DEFLATE (HuffmanOnly) by default. `--no-compress` turns it off. |
 | `CROC_SECRET` | Environment variable that sets a custom code phrase. Outside classic mode it is the only way to do that, for both send and receive. |
 | `--ignore-stdin` | croc flag for non-interactive runs. The library option `IgnoreStdin` is always true in `crocmobile/session.go`; croc's questions go through `Options.Prompt` instead (see prompt). |
@@ -25,6 +25,7 @@ Terms a new contributor hits in this repo and cannot infer from the name: croc v
 | stored transfer | croc's upload-and-link mode (`croc send --store`, default server `https://getcroc.com`). Files are encrypted on the device, uploaded, and fetched later from `https://<host>/s/<id>#v1.<key>`, where the fragment is the key. There is no peer, relay or code phrase. The app calls it **Send as Link** (`docs/knowledge/app-ui-architecture.md`, "Stored transfers"). |
 | Tailcat | croc v11's peer-to-peer data path (`docs/knowledge/what-is-croc.md`, "Transport"). CrocApp is built without it (`croc_no_tailcat`), so `auto` means the relay and the LAN (`docs/knowledge/crocmobile-bridge.md`, "Transport").
 | transport | croc's sender-only `--transport` (`auto`, `relay`, `derp`). CrocApp has no setting for it: the relay-only build makes `auto` the relay and the LAN, and a CLI sender that asks for `derp` makes a CrocApp receiver fail (`docs/knowledge/crocmobile-bridge.md`, "Transport"). |
+| verification words | Two words (one even and one odd word of the PGP word list, 16 bits) that both people compare before any file moves, when either side ran croc's `--confirm`. The app calls the setting **Compare Verification Words**, answers with **They Match** or **They Don't Match**, and never lets auto-accept answer them. A mismatch fails both sides (`verifyRefused`, `verifyDeclined`). Also called SAS in croc's source. See `docs/knowledge/crocmobile-bridge.md`, "Verification words", and `docs/THREAT-MODEL.md`. |
 
 ## Go bridge
 

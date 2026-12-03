@@ -82,6 +82,7 @@
     "Back to croc's defaults. Also removes the saved proxies." : {},
     "Blocked: unsafe file names in this transfer." : {},
     "Both devices run PAKE (password-authenticated key exchange) to turn the code phrase into a strong encryption key. The code itself never crosses the network, and a wrong code fails immediately." : {},
+    "Both devices show two words before anything moves, and you compare them with the other person. Send as Link does not use them." : {},
     "Both sides need croc 11 or newer, so update croc there." : {
       "comment" : "croc is the name of the file-transfer tool and stays untranslated."
     },
@@ -126,10 +127,15 @@
     "Clear History…" : {},
     "Clear all history?" : {},
     "Clear link" : {},
+    "Code" : {},
     "Code Hint" : {},
     "Code or Link" : {},
     "Code phrase" : {},
     "Code scanned" : {},
+    "Compare Verification Words" : {},
+    "Compare these words with the other person, on a call or in person. Do both match?" : {
+      "comment" : "Shown under two words. The person answers with They Match or They Don't Match."
+    },
     "Completed" : {
       "comment" : "VoiceOver label of a history row's status icon."
     },
@@ -242,6 +248,7 @@
     "Folder" : {},
     "Folders can't be sent as a link. Remove the folders, or send them with a code." : {},
     "General" : {},
+    "Generated codes become three groups of eight letters, harder to read aloud and harder to guess. Sending only." : {},
     "Get Started" : {},
     "HTTP Proxy" : {},
     "Haptics" : {},
@@ -252,6 +259,7 @@
     "It expired, was revoked or has no downloads left, so ask the sender for a new link." : {},
     "It no longer works for anyone." : {},
     "Keep Both" : {},
+    "Letter Codes" : {},
     "Link" : {
       "comment" : "VoiceOver label of the text that shows a link."
     },
@@ -284,6 +292,10 @@
     "None, or host:port" : {},
     "Nothing is saved without your OK: a transfer you receive shows a file preview you accept or decline. Auto-Accept Transfers is off unless you turn it on." : {},
     "Nothing left to send" : {},
+    "Nothing was received, and someone else may have had the code, so ask them to send again with a new code." : {},
+    "Nothing was received, and they may have said the words differ, so ask them to send again with a new code." : {},
+    "Nothing was sent, and someone else may have had the code, so start again with a new code." : {},
+    "Nothing was sent, and they may have said the words differ, so start again with a new code." : {},
     "Notifications" : {},
     "OK" : {},
     "On the other device, enter this code or scan the QR." : {},
@@ -464,8 +476,11 @@
     "Strong keys from short codes" : {},
     "Support" : {},
     "Support CrocApp" : {},
-    "Text" : {},
+    "Text" : {
+      "comment" : "What a text transfer is called."
+    },
     "Text can't be sent as a link. Switch to Files." : {},
+    "Text is waiting for your answer" : {},
     "Text snippet" : {},
     "Text to send" : {},
     "That code is already in use" : {},
@@ -487,7 +502,9 @@
     "The link still works. Revoke it to delete the files from the link server now, or they stay until it expires." : {},
     "The most this device sends per second, such as 500k, 2m or 1g." : {},
     "The originals were moved or deleted since that transfer." : {},
+    "The other device can't compare words" : {},
     "The other device declined or cancelled" : {},
+    "The other device ended the comparison" : {},
     "The other device is connected" : {},
     "The other device is connected. Send now?" : {},
     "The other device is waiting for you to send" : {},
@@ -497,7 +514,10 @@
     "The relay is just a pipe" : {},
     "The relay rejected its password" : {},
     "The transfer failed" : {},
+    "The word comparison failed" : {},
     "There is nothing to send." : {},
+    "They Don't Match" : {},
+    "They Match" : {},
     "This also removes the saved proxies." : {},
     "This device couldn't save the link to the Keychain, so revoke it before you quit if you want it ended early." : {},
     "This is taking longer than usual. Double-check the code, or the other device may not be ready." : {},
@@ -545,9 +565,14 @@
     "Turn on Save Transfer History in Settings to list finished transfers here." : {},
     "Type or paste the text to send." : {},
     "Unsafe file names were blocked" : {},
+    "Update croc there to 11.6.8 or later, or turn off Compare Verification Words in Settings." : {
+      "comment" : "croc is the name of the file-transfer tool and stays untranslated. Compare Verification Words is the label of a switch in Settings."
+    },
     "Use CrocApp's Relay" : {},
     "Use Public Relay Pool" : {},
     "Used unless a SOCKS5 proxy is set. Your local network skips it." : {},
+    "Verification words" : {},
+    "Verification words are waiting for your answer" : {},
     "Version" : {},
     "Via custom relay %@, which sees only encrypted data" : {
       "comment" : "Line of the trust badge. The placeholder is the relay's address."
@@ -581,6 +606,7 @@
       }
     },
     "You declined the transfer" : {},
+    "You said the words differ" : {},
     "You stay in control" : {},
     "Your receive folder was reset" : {
       "comment" : "Settings banner: the chosen receive folder could no longer be opened."

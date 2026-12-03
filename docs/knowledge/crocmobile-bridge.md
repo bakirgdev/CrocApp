@@ -25,7 +25,8 @@ Go side: `crocmobile/session.go`. Swift side: `CrocKit/Sources/CrocKit/Models.sw
 
 | Event | Payload |
 |---|---|
-| fileList | `{"files":[{"name","size"}],"emptyFolders","totalSize"}` |
+| fileList | `{"files":[{"name","size"}],"emptyFolders","totalSize","text"}` |
+| verify | `{"words":["w1","w2"]}` (see "Verification words") |
 | progress | `{"currentFile","totalFiles","fileName","fileSent","fileSize","bytesFinished","totalSize","step"}` |
 | summary (`done`) | `{"success","files","totalSize"}` |
 | error | `{"code","message"}` (see "Failure codes") |
@@ -37,6 +38,8 @@ Rules that follow from the payloads:
 - `fileSent` counts bytes of the current file only, because croc resets `TotalSent` for each single file. During a bundle the current file is inferred from the byte count (see "Small-file bundles").
 - `bytesFinished + fileSent` never passes `totalSize`.
 - An undecodable `done` summary becomes a `.failed` event (code `other`, message `malformed done payload`) and finishes the stream.
+- `text` is true for a text transfer. Its one file is croc's `croc-stdin-*` placeholder, which croc creates empty in the receive folder before the offer reaches the app (`processSenderInfo`, `utils.RandomFileName`), so it is no name to show or to scan for a conflict. croc sets `SendingText` a moment after it fills the list, so a receiver's list waits for croc's accept question, which croc asks after setting it (and asks under AutoAccept too, because `Prompt` is set): `prompt` records the flag there and `poll` sends the list only then. The file name is never consulted, so a real file named `croc-stdin-*` stays a file. A stored list always sends `false`.
+- An undecodable `verify` payload, or one without two words, becomes a `.failed` event (code `other`) and finishes the stream, like a `fileList`: nobody could answer it.
 - An undecodable `progress` payload is dropped silently. Progress is advisory and the next tick retries.
 - A transfer under about 100 ms can deliver `done` with no `connected`, `progress` or `fileList` event. The UI keys off `done` and `failed` only.
 
@@ -54,14 +57,23 @@ Rules that follow from the payloads:
 - Only the first answer counts (`session.answered`); a second, such as a double tap, is dropped. It may come before croc asks: the app shows the send confirm on `connected`, ahead of croc's question.
 - croc asks through `Options.Prompt` (`session.prompt`), which waits for that answer or the end of the transfer's context. With it set, croc reads no stdin. "Ask (both sides confirm)" and "File policy" say how each question is answered.
 
+### Verification words
+
+`Options.Confirm` maps to croc's `Options.Confirm` (`--confirm`). `newSession` always sets croc's `VerifySAS` to `session.verifySAS`, whatever `Confirm` is: a peer's `--confirm` asks this side too, and croc refuses a transfer when no verifier is set (`what-is-croc.md`, "Verification words (SAS)").
+
+- `verifySAS` sends `OnVerify` with the two words and waits for `Transfer.Verify(match)` or the end of croc's context (`false, ctx.Err()`). `AutoAccept` never answers it: croc's `NoPrompt` is file consent only.
+- Each call is its own comparison with its own answer channel (`session.verifyAnswer`), apart from `Respond`'s single-shot answer, which the sender's Ask already uses. croc asks again with new words after a reconnect. A `Verify` with no comparison pending is dropped, so a late tap never answers the next one.
+- A delegate that panics in `OnVerify` refuses the comparison: nobody saw the words.
+- Stored transfers ignore `Confirm` (croc refuses `--confirm` for them). `Options.Letters` makes a generated send code three groups of eight letters (`codephrase.GenerateLetters`, or `GenerateLettersForRelay` on the public pool); a custom code and stored transfers ignore it.
+
 ## Failure codes
 
 `OnError` receives `{"code","message"}` JSON (`crocmobile/errors.go`). `StartSend` and `StartReceive` errors carry the same JSON as their text, because gobind exposes only the text (as `NSError.localizedDescription`). CrocKit decodes both into `EngineFailure`.
 
-- `code` is one of `peerVersion`, `relayUnreachable`, `noPublicRelay`, `declined`, `refused`, `roomFull`, `badPassword`, `wrongCode`, `cancelled`, `connectionLost`, `storeLimit`, `storeExpired`, `invalidSetting`, `transferActive`, `engineStuck`, `joinedEarly`, `textTooLong`, `other`. `TestFailureCodesMatchSwift` reads `EngineFailure.Code` from `Models.swift` and fails when the two sets differ (`invalidFileName` is Swift-only).
+- `code` is one of `peerVersion`, `relayUnreachable`, `noPublicRelay`, `declined`, `refused`, `roomFull`, `badPassword`, `wrongCode`, `cancelled`, `connectionLost`, `storeLimit`, `storeExpired`, `invalidSetting`, `transferActive`, `engineStuck`, `joinedEarly`, `textTooLong`, `nothingToSend`, `verifyRefused`, `verifyDeclined`, `verifyUnsupported`, `verifyFailed`, `other`. `TestFailureCodesMatchSwift` reads `EngineFailure.Code` from `Models.swift` and fails when the two sets differ (`invalidFileName` is Swift-only).
 - An unknown code, or a payload that is not JSON, decodes as `other` with the raw text.
 - `message` is croc's text and is for logs only. The UI maps wording from the code.
-- A recovered panic reports `other`, except one in `Cancel` or `Respond`: the transfer still runs and `run` owns its single final event, so that panic is only logged (`logRecovered`).
+- A recovered panic reports `other`, except one in `Cancel`, `Respond` or `Verify`: the transfer still runs and `run` owns its single final event, so that panic is only logged (`logRecovered`).
 - `invalidFileName` is set by CrocKit, never by the engine: `CrocEngine` refuses a send path with a line break before the start, because the Go side splits the path list on `\n`.
 
 How `classify` picks a code:
@@ -74,7 +86,11 @@ How `classify` picks a code:
 | `cancelled` | `errors.Is(err, context.Canceled)`. croc returns the context error unwrapped. |
 | `roomFull` | `room full`, and the control connection's `relay admission rejected` |
 | `badPassword` | the relay rejected the relay password (`bad password`), not the code phrase |
-| `wrongCode` | peers met with different codes: `password mismatch` (sender), `could not secure channel` (receiver), `pake not successful`, `message authentication failed` |
+| `wrongCode` | peers met with different codes: `password mismatch` (sender), `could not secure channel` (receiver), `pake not successful`, `message authentication failed`. croc 11.6.8 reports the receiver's side as `transfer disconnected` (its control reader cancels the attempt before the loop maps the error), so `run` maps a disconnect before the channel was secured back to `wrongCode` (`unsecuredDrop`). After verification words were shown it maps to `verifyDeclined` instead |
+| `verifyRefused` | this side said the verification words differ: `SAS verification refused` |
+| `verifyDeclined` | the peer said they differ: `peer refused SAS verification`, or the connection closed while the words were shown and before the channel was secured: over a real relay the close can arrive before croc's refusal message, as `transfer disconnected` on a receiver and a bare `EOF` on a sender (`unsecuredDrop`). Matched before `verifyRefused` and before `cancelled` |
+| `verifyUnsupported` | this side asked and the peer's croc cannot compare words: `--confirm requires SAS support` |
+| `verifyFailed` | the exchange broke: `SAS commitment mismatch`, `SAS initialization/reveal timed out`, an unexpected or out-of-order SAS message, or an `OnVerify` delegate panic |
 | `relayUnreachable` | `croc.ErrRelayConnection`, `croc.ErrDERPConnection`, `tcp.ErrAdmissionLimited`, rate limiting, dial and DNS failures |
 | `connectionLost` | unexpected EOF, reset, broken pipe, `transfer disconnected`, and this side's `refused files` after the user accepted (see "File policy") |
 | `joinedEarly` | text `local discovery failed` with `i/o timeout`: a receiver that waited 5 s for the sender (see "Start order: sender first"). It is matched before the plain `i/o timeout` of `relayUnreachable` |

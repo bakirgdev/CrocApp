@@ -56,9 +56,13 @@ struct HistoryDraft {
     /// A receive learns its names, count and size from the offer. A name
     /// comes from the sender and is checked only after this, so the record
     /// keeps it in its shown form (`ReceivedName.shown`), never raw.
+    /// A text offer keeps no name: its file is croc's `croc-stdin-*` placeholder.
     mutating func offer(_ list: FileList) {
-        names = Array(
-            list.files.map { ReceivedName.shown($0.name) }.prefix(TransferRecord.maxNames))
+        if list.isText { isText = true }
+        names =
+            list.isText
+            ? []
+            : Array(list.files.map { ReceivedName.shown($0.name) }.prefix(TransferRecord.maxNames))
         fileCount = list.files.count
         totalBytes = list.totalSize
     }

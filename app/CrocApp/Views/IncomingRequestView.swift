@@ -16,7 +16,9 @@ struct IncomingRequestView: View {
     let blocked: [String]
 
     private var summary: String {
-        inflected(
+        // A text offer is one row called Text: no count, no placeholder name.
+        if list.isText { return list.totalSize.formatted(.byteCount(style: .file)) }
+        return inflected(
             AttributedString(
                 localized:
                     "^[\(list.files.count) file](inflect: true) • \(list.totalSize.formatted(.byteCount(style: .file)))"
@@ -27,17 +29,23 @@ struct IncomingRequestView: View {
         VStack(spacing: 16) {
             GroupBox {
                 VStack(spacing: 0) {
-                    ForEach(Array(list.files.enumerated()), id: \.element.name) {
-                        index, entry in
-                        FileRow(name: entry.name, size: entry.size)
-                        if index < list.files.count - 1 { Divider() }
+                    if list.isText {
+                        FileRow(textSize: list.totalSize)
+                    } else {
+                        ForEach(Array(list.files.enumerated()), id: \.element.name) {
+                            index, entry in
+                            FileRow(name: entry.name, size: entry.size)
+                            if index < list.files.count - 1 { Divider() }
+                        }
                     }
                 }
             }
-            Text(summary)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
+            if !list.isText {  // the Text row already shows the size
+                Text(summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
             if !blocked.isEmpty {
                 StatusBanner(
                     kind: .error,
@@ -65,7 +73,9 @@ struct IncomingRequestView: View {
         // the blocked banner's own announcement instead of cutting it off.
         .onAppear {
             var message = AttributedString(
-                String(localized: "Files are waiting for your answer") + ". " + summary)
+                (list.isText
+                    ? String(localized: "Text is waiting for your answer")
+                    : String(localized: "Files are waiting for your answer")) + ". " + summary)
             message.accessibilitySpeechAnnouncementPriority = .low
             AccessibilityNotification.Announcement(message).post()
         }

@@ -49,6 +49,8 @@ public protocol TransferEngine: Sendable {
 
     func respond(_ id: TransferID, accept: Bool, policy: FilePolicy) async
 
+    func verify(_ id: TransferID, match: Bool) async
+
     func cancel(_ id: TransferID) async
 
     func revokeStored(_ receipt: StoredReceipt, proxy: ProxySettings) async throws
@@ -143,6 +145,13 @@ public actor CrocEngine {
     public func respond(_ id: TransferID, accept: Bool, policy: FilePolicy) {
         guard id == activeID else { return }
         activeTransfer?.respond(accept, policy: policy.rawValue)
+    }
+
+    /// Answers the `.verify` event of the transfer `id`: `match` only when the
+    /// user said both words match. A stale ID is ignored.
+    public func verify(_ id: TransferID, match: Bool) {
+        guard id == activeID else { return }
+        activeTransfer?.verify(match)
     }
 
     /// Cancels the transfer `id` if it is still the active one; a stale ID is
@@ -270,6 +279,8 @@ public actor CrocEngine {
         opts.gitIgnore = o.gitIgnore
         opts.exclude = o.exclude.joined(separator: "\n")
         opts.ask = o.ask
+        opts.confirm = o.confirm
+        opts.letters = o.letters
         opts.throttleUpload = o.throttleUpload
         opts.peerIP = o.peerIP
         opts.socks5Proxy = o.socks5Proxy

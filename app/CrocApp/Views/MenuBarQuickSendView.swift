@@ -45,6 +45,22 @@ struct MenuBarQuickSendView: View {
                         .buttonStyle(.glassProminent)
                 }
             }
+        case .verify(let words):
+            VStack {
+                VerificationWords(words: words, compact: true)
+                Text(VerificationWords.instruction)
+                    .font(.caption)
+                    .multilineTextAlignment(.center)
+                Button("They Match") { controller.verify(match: true) }
+                    .buttonStyle(.glassProminent)
+                Button(role: .destructive) {
+                    controller.verify(match: false)
+                } label: {
+                    Text("They Don't Match").foregroundStyle(.red)
+                }
+                .buttonStyle(.glass)
+                cancelButton
+            }
         case .incoming:
             VStack {
                 Label("Files are waiting for your answer", systemImage: "arrow.down.circle")
@@ -142,7 +158,12 @@ struct MenuBarQuickSendView: View {
         let fraction = min(1, Double(done) / Double(total))
         return VStack {
             DirectionHeader(direction: direction)
-            Text(p.fileName).lineLimit(1).truncationMode(.middle)
+            Text(
+                controller.isTextTransfer
+                    ? String(localized: "Text", comment: "What a text transfer is called.")
+                    : p.fileName
+            )
+            .lineLimit(1).truncationMode(.middle)
             ForwardProgressBar(fraction: fraction, resetKey: p.totalSize)
                 .accessibilityLabel(progressLabel)
                 .accessibilityValue(fraction.formatted(.percent.precision(.fractionLength(0))))

@@ -33,7 +33,7 @@ struct MenuBarIcon: Equatable {
             label =
                 percent.map { describe(String(localized: "transferring, \($0) percent")) }
                 ?? describe(String(localized: "transferring"))
-        case .confirmSend, .incoming:
+        case .confirmSend, .verify, .incoming:
             symbol = "exclamationmark.circle.fill"
             label = describe(String(localized: "waiting for your answer"))
         case .done(let summary, _):

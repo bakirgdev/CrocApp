@@ -3,7 +3,9 @@ import Foundation
 
 /// Receives with a code or any link CrocApp opens (`TransferLink`), then
 /// returns the files. The incoming-files prompt still appears in the app
-/// unless auto-accept is on in Settings: a shortcut does not answer it.
+/// unless auto-accept is on in Settings: a shortcut does not answer it. The
+/// verification words, when either person asked for them, always appear in the
+/// app, auto-accept or not.
 struct ReceiveIntent: AppIntent {
     static let title: LocalizedStringResource = "Receive with CrocApp"
     static let description = IntentDescription(

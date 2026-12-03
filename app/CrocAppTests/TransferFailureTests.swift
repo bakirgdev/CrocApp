@@ -37,6 +37,10 @@ import Testing
         (.textTooLong, nil),
         (.nothingToSend, .openSettings(.general)),
         (.invalidFileName, nil),
+        (.verifyRefused, .tryAgain),
+        (.verifyDeclined, .tryAgain),
+        (.verifyUnsupported, .openSettings(.general)),
+        (.verifyFailed, .tryAgain),
         (.other, .tryAgain),
     ]
 
@@ -48,6 +52,29 @@ import Testing
 
     @Test func everyCodeHasARemedy() {
         #expect(Set(Self.remedies.map(\.0)) == Set(EngineFailure.Code.allCases))
+    }
+
+    /// A mismatch is a security signal: a failure on both sides, even the one
+    /// this person tapped, and nothing a receiver can retry (the sender's code
+    /// is spent).
+    @Test(arguments: [EngineFailure.Code.verifyRefused, .verifyDeclined])
+    func wordsThatDifferAreAFailureAndAReceiverCannotRetry(code: EngineFailure.Code) {
+        let send = failure(code, .init(direction: .send))
+        let receive = failure(code, .init(direction: .receive))
+        #expect(!send.endedByUser && !receive.endedByUser)
+        #expect(send.remedy == .tryAgain)
+        #expect(receive.remedy == nil)
+        #expect(send.detail?.contains("new code") == true)
+        #expect(receive.detail?.contains("new code") == true)
+    }
+
+    /// `verifyDeclined` also arrives when the other device cancels or drops,
+    /// so it must not say what the other person said.
+    @Test func theOtherDevicesEndingClaimsNothingTheyDid() {
+        let declined = failure(.verifyDeclined)
+        #expect(failure(.verifyRefused).title != declined.title)
+        #expect(!declined.title.contains("different"), "\(declined.title)")
+        #expect(declined.detail?.contains("may have") == true)
     }
 
     /// A cancel or decline the user made is not a failure: a title alone,
