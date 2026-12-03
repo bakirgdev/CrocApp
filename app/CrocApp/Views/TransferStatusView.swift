@@ -123,7 +123,9 @@ struct TransferStatusView: View {
             cancelAction
             resultAction("Send") { controller.respond(accept: true) }
         case .verify:
-            cancelAction
+            // Plain, not red: only the mismatch answer reads as a warning here.
+            resultAction("Cancel", prominent: false) { controller.cancel() }
+                .keyboardShortcut(.cancelAction)
             destructiveAction("They Don't Match") { controller.verify(match: false) }
             resultAction("They Match") { controller.verify(match: true) }
         default:

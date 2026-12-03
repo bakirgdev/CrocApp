@@ -40,10 +40,12 @@ struct IncomingRequestView: View {
                     }
                 }
             }
-            Text(summary)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
+            if !list.isText {  // the Text row already shows the size
+                Text(summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
             if !blocked.isEmpty {
                 StatusBanner(
                     kind: .error,
