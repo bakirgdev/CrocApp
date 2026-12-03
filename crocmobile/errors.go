@@ -113,8 +113,7 @@ func classify(err error) string {
 		strings.Contains(m, "invalid sas initialization"),
 		strings.Contains(m, "invalid or duplicate sas initialization"),
 		strings.Contains(m, "unknown sas message"),
-		strings.Contains(m, "transfer message before sas verification completed"),
-		strings.Contains(m, "verification words could not be shown"):
+		strings.Contains(m, "transfer message before sas verification completed"):
 		return codeVerifyFailed
 	case strings.Contains(m, "refusing files"):
 		return codeDeclined

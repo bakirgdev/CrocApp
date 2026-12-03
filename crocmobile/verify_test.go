@@ -93,6 +93,9 @@ func TestVerifySASRefusesWhenTheDelegatePanics(t *testing.T) {
 	if r := awaitResult(t, startVerify(context.Background(), s, challenge("a", "b"))); r.match || r.err == nil {
 		t.Fatalf("panicking delegate = %+v, want no match and an error", r)
 	}
+	if !s.verifyBroken.Load() {
+		t.Fatal("verifyBroken unset: croc's refusal would read as the user's no")
+	}
 }
 
 func TestSessionAlwaysSetsAVerifier(t *testing.T) {
@@ -121,6 +124,8 @@ func TestUnsecuredDrop(t *testing.T) {
 		{"sender's bare EOF while comparing words", io.EOF, false, true, codeVerifyDeclined},
 		{"bare EOF without words", io.EOF, false, false, codeOther},
 		{"other error", errors.New("bad password"), false, false, codeBadPassword},
+		{"failed reconnect after comparing words", errors.New("transfer disconnected: EOF (reconnect attempt 1 failed: could not reconnect to any relay)"), false, true, codeConnectionLost},
+		{"reconnects used up", errors.New("transfer disconnected after 3 reconnect attempts: EOF"), false, false, codeConnectionLost},
 	}
 	for _, c := range cases {
 		if got := classify(unsecuredDrop(c.err, c.secured, c.wordsSeen)); got != c.want {

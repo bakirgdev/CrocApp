@@ -293,7 +293,7 @@ func TestFileListJSONCapsDeclaredSizes(t *testing.T) {
 		Files     []fileEntry `json:"files"`
 		TotalSize int64       `json:"totalSize"`
 	}
-	if err := json.Unmarshal([]byte(s.fileListJSON()), &got); err != nil {
+	if err := json.Unmarshal([]byte(s.fileListJSON(false)), &got); err != nil {
 		t.Fatal(err)
 	}
 	if got.TotalSize != maxReportedBytes {
@@ -369,7 +369,7 @@ func TestFileListJSON(t *testing.T) {
 	}}
 
 	var got map[string]any
-	if err := json.Unmarshal([]byte(s.fileListJSON()), &got); err != nil {
+	if err := json.Unmarshal([]byte(s.fileListJSON(false)), &got); err != nil {
 		t.Fatal(err)
 	}
 	assertKeys(t, got, "files", "emptyFolders", "totalSize", "text")
@@ -410,23 +410,28 @@ func TestFileListJSON(t *testing.T) {
 	}
 }
 
-// croc sets SendingText a moment after it fills the list, so the croc-stdin-*
-// name alone marks a text offer too.
-func TestFileListMarksText(t *testing.T) {
-	text := croc.FileInfo{Name: "croc-stdin-123", FolderRemote: "./", Size: 5}
-	for _, c := range []struct {
-		name   string
-		client *croc.Client
-		want   bool
-	}{
-		{"SendingText set", &croc.Client{FilesToTransfer: []croc.FileInfo{{Name: "x", FolderRemote: "./"}}, Options: croc.Options{SendingText: true}}, true},
-		{"before SendingText", &croc.Client{FilesToTransfer: []croc.FileInfo{text}}, true},
-		{"file in a folder", &croc.Client{FilesToTransfer: []croc.FileInfo{{Name: "croc-stdin-1", FolderRemote: "sub"}}}, false},
-		{"two files", &croc.Client{FilesToTransfer: []croc.FileInfo{text, {Name: "b", FolderRemote: "./"}}}, false},
-	} {
-		if got := isTextOffer(c.client); got != c.want {
-			t.Errorf("%s: isTextOffer = %v, want %v", c.name, got, c.want)
-		}
+// The receiver's list waits for croc's accept question, where prompt records
+// SendingText; the file name never decides.
+func TestFileListWaitsForTheAcceptQuestion(t *testing.T) {
+	c := &croc.Client{FilesToTransfer: []croc.FileInfo{{Name: "croc-stdin-123", FolderRemote: ".", Size: 5}}}
+	s := &session{client: c, answered: make(chan struct{})}
+	if s.offerAsked.Load() {
+		t.Fatal("offer asked before croc asked")
+	}
+	if strings.Contains(s.fileListJSON(s.offerText.Load()), `"text":true`) {
+		t.Fatal("a croc-stdin-* name alone must not mark text")
+	}
+	s.respond(false, keepBoth)
+	c.Options.SendingText = true
+	if _, err := s.prompt(context.Background(), croc.Question{Kind: croc.QuestionAccept, Required: true}); err != nil {
+		t.Fatal(err)
+	}
+	if !s.offerAsked.Load() || !s.offerText.Load() || !s.everSecured.Load() {
+		t.Fatalf("after the accept question: asked=%v text=%v secured=%v, want all true",
+			s.offerAsked.Load(), s.offerText.Load(), s.everSecured.Load())
+	}
+	if !strings.Contains(s.fileListJSON(s.offerText.Load()), `"text":true`) {
+		t.Fatal("text offer not marked")
 	}
 }
 

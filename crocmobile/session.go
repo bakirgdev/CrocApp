@@ -124,6 +124,16 @@ type session struct {
 	verifyM      sync.Mutex
 	verifyAnswer chan bool   // the pending verification's answer, nil when none is pending (verifySAS)
 	verifyShown  atomic.Bool // OnVerify ran: the code was right, so a drop is not a wrong code (unsecuredDrop)
+	verifyBroken atomic.Bool // OnVerify panicked: nobody saw the words, so croc's refusal is a failure, not a no
+	// everSecured latches once a channel was secured (poll) or croc asked about
+	// an offer: croc resets Step1ChannelSecured on every reconnect attempt, so
+	// only this tells a failed reconnect from a drop before the first handshake.
+	everSecured atomic.Bool
+	// offerText is croc's SendingText, read in prompt on croc's goroutine right
+	// after croc sets it; offerAsked publishes it to poll, which sends the
+	// receiver's file list only then.
+	offerText  atomic.Bool
+	offerAsked atomic.Bool
 
 	terminal  atomic.Bool // the terminal OnDone or OnError was claimed, by run (or runStore) or by the cancel watchdog
 	watchOnce sync.Once   // starts the cancel watchdog once
@@ -494,7 +504,10 @@ func (s *session) run(xfer func() error, origWD string, release func()) {
 		err = xfer()
 	}()
 	if s.client != nil { // nil only in tests
-		err = unsecuredDrop(err, s.client.Step1ChannelSecured, s.verifyShown.Load())
+		err = unsecuredDrop(err, s.client.Step1ChannelSecured || s.everSecured.Load(), s.verifyShown.Load())
+	}
+	if err != nil && s.verifyBroken.Load() {
+		err = &codedError{code: codeVerifyFailed, err: fmt.Errorf("verification words could not be shown: %w", err)}
 	}
 	if err != nil && !s.sender && s.offer.Load() != nil && classify(err) == codeRefused {
 		// The drop ended the transfer, not the user: croc re-asked with an
@@ -547,7 +560,9 @@ func (s *session) run(xfer func() error, origWD string, release func()) {
 // relay often reaches this side as the closed connection (a bare EOF on a
 // sender) rather than croc's "peer refused SAS verification".
 func unsecuredDrop(err error, secured, verifyShown bool) error {
-	if err == nil || secured {
+	// A reconnect only follows a secured attempt (croc sets its room in
+	// processSenderInfo), so its failure is a lost connection whatever the flags.
+	if err == nil || secured || strings.Contains(err.Error(), "reconnect attempt") {
 		return err
 	}
 	disconnected := classify(err) == codeConnectionLost && strings.Contains(err.Error(), "transfer disconnected")
@@ -704,6 +719,13 @@ func (s *session) respond(accept bool, policy filePolicy) {
 func (s *session) prompt(ctx context.Context, q croc.Question) (bool, error) {
 	switch q.Kind {
 	case croc.QuestionAccept, croc.QuestionSend:
+		s.everSecured.Store(true)
+		if q.Kind == croc.QuestionAccept {
+			// croc has set SendingText by now and asks this with Prompt set even
+			// under NoPrompt, so the receiver's list waits for it (poll).
+			s.offerText.Store(s.client.Options.SendingText)
+			s.offerAsked.Store(true)
+		}
 		if !q.Required {
 			return true, nil // an accept under AutoAccept
 		}
@@ -760,6 +782,7 @@ func (s *session) verifySAS(ctx context.Context, ch croc.SASChallenge) (match bo
 	s.verifyShown.Store(true)
 	b, _ := json.Marshal(verifyPayload{Words: ch.Words[:]})
 	if !s.notifyVerify(string(b)) {
+		s.verifyBroken.Store(true)
 		return false, errors.New("verification words could not be shown")
 	}
 	select {
@@ -861,7 +884,8 @@ func (s *session) poll() {
 			if !s.sender && !listSent && len(s.client.FilesToTransfer) > 0 {
 				func() {
 					defer ignorePanic() // a delegate panic must not skip close(pollDone)
-					s.delegate.OnFileList(s.fileListJSON())
+					// croc has returned, so its SendingText is safe to read here.
+					s.delegate.OnFileList(s.fileListJSON(s.client.Options.SendingText))
 				}()
 			}
 			return
@@ -874,11 +898,12 @@ func (s *session) poll() {
 			c := s.client
 			if !connected && c.Step1ChannelSecured {
 				connected = true
+				s.everSecured.Store(true)
 				s.delegate.OnConnected()
 			}
-			if !s.sender && !listSent && len(c.FilesToTransfer) > 0 {
+			if !s.sender && !listSent && s.offerAsked.Load() && len(c.FilesToTransfer) > 0 {
 				listSent = true
-				s.delegate.OnFileList(s.fileListJSON())
+				s.delegate.OnFileList(s.fileListJSON(s.offerText.Load()))
 			}
 			// Skip unchanged ticks: idle stretches (unanswered accept prompt,
 			// a stalled connection) would otherwise marshal and cross the
@@ -927,7 +952,9 @@ func (p summaryPayload) json() string {
 	return string(b)
 }
 
-func (s *session) fileListJSON() string {
+// fileListJSON reports text as given: croc's SendingText, read where no croc
+// goroutine still writes it.
+func (s *session) fileListJSON(text bool) string {
 	c := s.client
 	// Not nil: an empty list must marshal as [], which DelegateBridge expects.
 	files := make([]fileEntry, 0, len(c.FilesToTransfer))
@@ -937,17 +964,7 @@ func (s *session) fileListJSON() string {
 		files = append(files, fileEntry{Name: name, Size: addReported(0, f.Size)})
 		total = addReported(total, f.Size)
 	}
-	return fileListPayload{len(c.EmptyFoldersToTransfer), files, total, isTextOffer(c)}.json()
-}
-
-// isTextOffer reports a text transfer. croc sets SendingText a moment after it
-// fills FilesToTransfer (processSenderInfo), so poll can read the list first;
-// the one croc-stdin-* file at the root, which croc's text check also keys on,
-// covers that gap.
-func isTextOffer(c *croc.Client) bool {
-	f := c.FilesToTransfer
-	return c.Options.SendingText ||
-		len(f) == 1 && f[0].FolderRemote == rootFolder && strings.HasPrefix(f[0].Name, "croc-stdin-")
+	return fileListPayload{len(c.EmptyFoldersToTransfer), files, total, text}.json()
 }
 
 // progressState is the whole progress payload as comparable scalars, so poll
