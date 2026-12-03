@@ -64,6 +64,19 @@ final class DelegateBridge: NSObject, CrocmobileDelegateProtocol, @unchecked Sen
     func onText(_ text: String?) {
         continuation.yield(.text(text ?? ""))
     }
+    func onVerify(_ wordsJSON: String?) {
+        struct Words: Codable { let words: [String] }
+        guard let json = wordsJSON, let payload = decode(json, as: Words.self),
+            payload.words.count == 2
+        else {
+            // Like a malformed fileList: nobody could answer, and croc would wait.
+            continuation.yield(
+                .failed(EngineFailure(code: .other, message: "malformed verify payload")))
+            continuation.finish()
+            return
+        }
+        continuation.yield(.verify(words: payload.words))
+    }
     func onStored(_ receiptJSON: String?) {
         guard let data = receiptJSON?.data(using: .utf8),
             let receipt = try? receiptDecoder.decode(StoredReceipt.self, from: data)

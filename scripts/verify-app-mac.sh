@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Verifies the macOS app's UI state machine end-to-end via launch arguments,
-# in 13 scenarios: CLI -> app receive (+ history), app -> CLI send, local-only
+# in 15 scenarios: CLI -> app receive (+ history), app -> CLI send, local-only
 # send, custom-relay send, no-compress send, both-sides-confirm send, a receive
 # onto an existing file with Keep Both and with Replace, a 130 MiB transfer in
 # each direction that must not use Tailcat, stored transfers against a
 # local store server, menu-bar quick send, Open at login, the Shortcuts
-# actions and a small-file bundle in each direction. Every transfer gates on a byte-identical diff AND the app's
-# verify-result.txt.
+# actions, a small-file bundle in each direction, verification words (the app
+# sends, the CLI asks with --confirm) and a text the CLI sends. Every transfer
+# gates on a byte-identical diff AND the app's verify-result.txt.
 #
 # Every relay transfer goes through a `croc relay` this script starts on free
 # loopback ports (scripts/lib.sh, "The relay a harness sends through"), so a run
@@ -39,7 +40,7 @@ SAVED_PASTE=""
 cleanup() {
   kill_jobs
   if [ -n "$SAVED_PASTE" ]; then pbcopy < "$SAVED_PASTE"; fi
-  rm -rf "$DOCS"/{macfile,sendme,localme,relayme,nocompme,collide,menubar,intentsend}.txt \
+  rm -rf "$DOCS"/{macfile,sendme,localme,relayme,nocompme,collide,menubar,intentsend,wordsme}.txt "$DOCS"/croc-stdin-* \
     "$DOCS/collide (1).txt" "$DOCS"/{bigsend,bigrecv,storeme}.bin "$DOCS"/{askdir,store-src,bundleme,bundlesend} \
     "$DOCS"/verify-*
   rm -f "$RECV_DIR/$RECV_NAME"
@@ -481,3 +482,58 @@ await_app 30
 check_result bundle-send
 diff -r "$DOCS/bundlesend" "$TMP/d13/bundlesend" > /dev/null || fail "bundle-send: received files differ"
 echo MAC-BUNDLE-OK
+
+# --- 14: verification words, app -> CLI -----------------------------
+# The app sends with Compare Verification Words on (--confirm), and the CLI
+# receives with --confirm and answers y on stdin (--yes is file consent only;
+# the words still need approval). AutoVerify answers the app's side "match" and
+# writes the words it showed to verify-words.txt, which must be the words the
+# CLI printed. Every other scenario here has no --confirm, so none of them ever
+# shows words; this one must.
+C=$(code wrds)
+rm -f "$RESULT" "$HISTORY" "$DOCS/verify-words.txt"
+echo "mac words send $$" > "$DOCS/wordsme.txt"
+run_app --auto-send "$DOCS/wordsme.txt" --code "$C" --confirm > "$TMPROOT/mac-app-words.log" 2>&1
+await_ready
+mkdir -p "$TMP/d14"
+printf 'y\n' > "$TMP/words-answers"
+(cd "$TMP/d14" && CROC_SECRET="$C" timeout 120 "$CROC" ${CLI_R:+"$CLI_R"} --yes --confirm < "$TMP/words-answers") \
+  > "$TMPROOT/mac-cli-words.log" 2>&1 || fail "words: croc receive exited $? (log: $TMPROOT/mac-cli-words.log)"
+await_app 30
+check_result words
+cmp -s "$DOCS/wordsme.txt" "$TMP/d14/wordsme.txt" || fail "words: received bytes differ"
+WORDS=$(cat "$DOCS/verify-words.txt" 2> /dev/null || true)
+[ -n "$WORDS" ] || fail "words: the app never showed the verification words"
+for w in $WORDS; do
+  grep -qF "$w" "$TMPROOT/mac-cli-words.log" || fail "words: the app showed '$w', which the CLI did not (log: $TMPROOT/mac-cli-words.log)"
+done
+echo "words shown on both sides: $WORDS"
+echo MAC-WORDS-OK
+
+# --- 15: a text the CLI sends, received with no conflict -------------
+# croc creates its empty croc-stdin-* placeholder in the receive folder before
+# the offer reaches the app, and the app used to find it in its own conflict
+# scan and ask "Replace?" on every first text. --hold parks the app at the
+# incoming prompt until verify-accept.go appears, so the script reads the phase
+# the user would see: no conflict, and the text arrives as text.
+C=$(code txtr)
+TEXT="mac text receive $$"
+rm -f "$RESULT" "$HISTORY" "$DOCS/verify-phase.txt" "$DOCS/verify-accept.go" "$DOCS/verify-text.txt"
+mark_relay
+(cd "$TMP" && CROC_SECRET="$C" timeout 120 "$CROC" ${CLI_R:+"$CLI_R"} --disable-clipboard --ignore-stdin send --text "$TEXT") \
+  > "$TMPROOT/mac-cli-text-send.log" 2>&1 &
+await_sender
+run_app --auto-receive "$C" --hold > "$TMPROOT/mac-app-text-recv.log" 2>&1
+await_log "$DOCS/verify-phase.txt" '^incoming' 60 || fail "text receive: the app never reached the incoming prompt (phase: $(cat "$DOCS/verify-phase.txt" 2> /dev/null))"
+sleep 1 # the conflict scan runs after the prompt is up
+got=$(cat "$DOCS/verify-phase.txt")
+echo "text receive phase: $got"
+[ "$got" = "incoming conflicts=0" ] || fail "text receive: expected 'incoming conflicts=0', got '$got'"
+touch "$DOCS/verify-accept.go"
+await_app 60
+check_result text-receive
+[ "$(cat "$DOCS/verify-text.txt" 2> /dev/null)" = "$TEXT" ] || fail "text receive: the app did not receive the text"
+# croc's placeholder file: report what is left in the receive folder.
+LEFT=$(find "$DOCS" -maxdepth 1 -name 'croc-stdin-*' -exec basename {} \;)
+echo "croc-stdin files left in the receive folder: ${LEFT:-none}"
+echo MAC-TEXT-OK

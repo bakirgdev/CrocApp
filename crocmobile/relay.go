@@ -71,13 +71,17 @@ func customRelays(o *Options) (v4, v6 string) {
 // first relay to answer a ping wins, and the code is drawn so that it maps to
 // that relay. With none answering, the send fails as the CLI's does. A
 // cancelled ctx ends the probe at once and returns the context's error.
-func generatePublicCode(ctx context.Context, probe publicrelay.Probe) (string, error) {
+// letters draws a letter code (croc --letters) instead of words.
+func generatePublicCode(ctx context.Context, probe publicrelay.Probe, letters bool) (string, error) {
 	index, err := selectPublicRelay(ctx, probe)
 	if err != nil {
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return "", ctxErr
 		}
 		return "", &codedError{code: codeNoPublicRelay, err: err}
+	}
+	if letters {
+		return codephrase.GenerateLettersForRelay(index, len(publicrelay.Relays()))
 	}
 	return codephrase.GenerateForRelay(index, len(publicrelay.Relays()))
 }

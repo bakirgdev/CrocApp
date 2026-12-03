@@ -148,6 +148,60 @@ extension TransferFailure {
             remedy: nil)
     }
 
+    /// This side found the words different, so the code may not be private any
+    /// more. Nothing moved. A send starts again with a new code
+    /// (Try Again makes one unless the code was typed); a receive cannot, so
+    /// it asks the other device.
+    private static func wordsDiffer(
+        direction: TransferController.Direction
+    ) -> TransferFailure {
+        let title = String(localized: "You said the words differ")
+        return switch direction {
+        case .send:
+            TransferFailure(
+                title: title,
+                detail: String(
+                    localized:
+                        "Nothing was sent, and someone else may have had the code, so start again with a new code."
+                ),
+                remedy: .tryAgain)
+        case .receive:
+            TransferFailure(
+                title: title,
+                detail: String(
+                    localized:
+                        "Nothing was received, and someone else may have had the code, so ask them to send again with a new code."
+                ),
+                remedy: nil)
+        }
+    }
+
+    /// The other device ended the comparison: it may have said the words
+    /// differ, or cancelled, or dropped. The copy claims none of them.
+    private static func comparisonEnded(
+        direction: TransferController.Direction
+    ) -> TransferFailure {
+        let title = String(localized: "The other device ended the comparison")
+        return switch direction {
+        case .send:
+            TransferFailure(
+                title: title,
+                detail: String(
+                    localized:
+                        "Nothing was sent, and they may have said the words differ, so start again with a new code."
+                ),
+                remedy: .tryAgain)
+        case .receive:
+            TransferFailure(
+                title: title,
+                detail: String(
+                    localized:
+                        "Nothing was received, and they may have said the words differ, so ask them to send again with a new code."
+                ),
+                remedy: nil)
+        }
+    }
+
     private static func askAgain(_ direction: TransferController.Direction) -> String {
         direction == .receive
             ? String(localized: "Ask them to send it again.")
@@ -326,6 +380,29 @@ extension TransferFailure {
                 detail: String(
                     localized: "Rename the file so its name has no line break, then send it again."),
                 remedy: nil)
+        case .verifyRefused:
+            // This side tapped "Don't Match". Not endedByUser: a mismatch is a
+            // security signal, so it reads as a failure, not a neutral decline.
+            return Self.wordsDiffer(direction: direction)
+        case .verifyDeclined:
+            // Also what a peer's cancel, or a connection that drops while the
+            // words are on screen, looks like: never say what they said.
+            return Self.comparisonEnded(direction: direction)
+        case .verifyUnsupported:
+            return TransferFailure(
+                title: String(localized: "The other device can't compare words"),
+                detail: String(
+                    localized:
+                        "Update croc there to 11.6.8 or later, or turn off Compare Verification Words in Settings.",
+                    comment:
+                        "croc is the name of the file-transfer tool and stays untranslated. Compare Verification Words is the label of a switch in Settings."
+                ),
+                remedy: .openSettings(.general))
+        case .verifyFailed:
+            return TransferFailure(
+                title: String(localized: "The word comparison failed"),
+                detail: String(localized: "Check your connection and try again."),
+                remedy: .tryAgain)
         case .other:
             return TransferFailure(
                 title: String(localized: "The transfer failed"),

@@ -111,6 +111,13 @@ public struct EngineOptions: Sendable {
     /// Both-sides confirm (croc --ask). respond(_:accept:policy:) answers the
     /// sender's question.
     public var ask = false
+    /// Both people compare two verification words before any file data moves
+    /// (croc --confirm). `.verify` asks; `verify(_:match:)` answers. A peer's
+    /// own request asks this side too, whatever this is.
+    public var confirm = false
+    /// Send with a generated code: three groups of eight letters
+    /// (croc --letters) instead of three words. Ignored with `customCode`.
+    public var letters = false
 
     // Advanced options. The defaults are croc's own (`EngineOptionsDefaultsTests`
     // checks them against the engine).
@@ -143,6 +150,9 @@ public enum TransferEvent: Sendable {
     case fileList(FileList)
     case progress(TransferProgress)
     case text(String)
+    /// Compare these two words with the other person, then answer with
+    /// `verify(_:match:)`. Comes again, with new words, after a reconnect.
+    case verify(words: [String])
     /// A stored upload finished: the receipt arrives just before `.done`.
     case stored(StoredReceipt)
     case done(Summary)
@@ -225,6 +235,14 @@ public struct EngineFailure: Error, Equatable, Sendable {
         case textTooLong
         /// Sending: the exclude patterns left nothing in the picked folders to send.
         case nothingToSend
+        /// This side said the verification words do not match.
+        case verifyRefused
+        /// The other person said the verification words do not match.
+        case verifyDeclined
+        /// Compare verification words is on, and the other device's croc cannot compare them.
+        case verifyUnsupported
+        /// The verification exchange broke (a mismatched commitment, a timeout, a message out of order).
+        case verifyFailed
         /// A path to send has a line break in its name. Set by `CrocEngine`, never by the engine (the Go side would split the list on it).
         case invalidFileName
     }
@@ -265,6 +283,13 @@ public struct FileList: Codable, Sendable, Equatable {
     public let files: [Entry]
     public let emptyFolders: Int
     public let totalSize: Int64
+    /// Absent from older payloads and from the app's test fixtures.
+    private let text: Bool?
+
+    /// A text transfer: its one file is croc's `croc-stdin-*` placeholder,
+    /// which croc creates in the receive folder before the offer arrives, so it
+    /// is no name to show or to check for a conflict.
+    public var isText: Bool { text ?? false }
 }
 
 public struct TransferProgress: Codable, Sendable, Equatable {

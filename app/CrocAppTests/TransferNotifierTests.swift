@@ -66,6 +66,7 @@ private final class FakeNotificationCenter: NotificationPosting {
                 == "Transfer failed")
         #expect(title(.incoming(Self.list, conflicts: [], blocked: [])) != nil)
         #expect(title(.confirmSend) != nil)
+        #expect(title(.verify(["lantern", "orbit"])) != nil)
         for quiet in [
             TransferController.Phase.idle, .starting, .waiting(code: "wiry-alpha-bravo"),
             .connecting, .transferring,
@@ -83,6 +84,27 @@ private final class FakeNotificationCenter: NotificationPosting {
             for: phase, direction: .receive, offeredNames: [], showNames: true)
         #expect(off?.body == nil)
         #expect(on?.body == "secret-plans.pdf")
+    }
+
+    /// A notification can show on a lock screen: neither the words nor the
+    /// placeholder name croc gives a text may reach one.
+    @Test func neitherTheWordsNorATextPlaceholderReachANotice() throws {
+        let words = TransferNotifier.notice(
+            for: .verify(["lantern", "orbit"]), direction: .send, offeredNames: [],
+            showNames: true)
+        #expect(words?.title.isEmpty == false)
+        #expect(words?.body == nil)
+        #expect(words?.title.contains("lantern") == false)
+
+        let text = try JSONDecoder().decode(
+            FileList.self,
+            from: Data(
+                #"{"files":[{"name":"croc-stdin-1","size":5}],"emptyFolders":0,"totalSize":5,"text":true}"#
+                    .utf8))
+        let notice = TransferNotifier.notice(
+            for: .incoming(text, conflicts: [], blocked: []), direction: .receive,
+            offeredNames: [], showNames: true)
+        #expect(notice?.body == nil)
     }
 
     @Test func aNameTheAppBlocksIsNeverShown() {
@@ -146,6 +168,7 @@ private final class FakeNotificationCenter: NotificationPosting {
         #expect(TransferNotifier.dockBadge(for: .transferring, percent: 42) == "42%")
         #expect(TransferNotifier.dockBadge(for: .transferring, percent: nil) == nil)
         #expect(TransferNotifier.dockBadge(for: .confirmSend, percent: nil) == "1")
+        #expect(TransferNotifier.dockBadge(for: .verify(["a", "b"]), percent: nil) == "1")
         #expect(
             TransferNotifier.dockBadge(
                 for: .incoming(Self.list, conflicts: [], blocked: []), percent: nil) == "1")

@@ -75,6 +75,7 @@ import Testing
             from: Data(
                 #"{"files":[{"name":"a.txt","size":10}],"emptyFolders":0,"totalSize":10}"#.utf8))
         #expect(TransferHaptic(.incoming(list, conflicts: [], blocked: [])) == .incoming)
+        #expect(TransferHaptic(.verify(["lantern", "orbit"])) == .incoming)
     }
 
     @Test func everyOtherPhaseIsSilent() {

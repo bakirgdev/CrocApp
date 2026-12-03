@@ -48,6 +48,15 @@ struct FileRow: View {
         self.onRemove = nil
     }
 
+    /// A text offer: one row called Text. croc's own `croc-stdin-*` file name
+    /// is not the sender's and never shown.
+    init(textSize size: Int64) {
+        self.name = String(localized: "Text", comment: "What a text transfer is called.")
+        self.size = size
+        self.symbolName = "doc.text"
+        self.onRemove = nil
+    }
+
     /// An item a completed receive wrote. Its name passed `ReceivedName`
     /// before anything was saved, and is still drawn in its shown form.
     init(

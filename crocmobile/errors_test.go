@@ -83,12 +83,21 @@ func testClientOptions(sender bool, relay, password, secret string) croc.Options
 // runClient runs one real croc client to completion and returns its error.
 func runClient(t *testing.T, ctx context.Context, o croc.Options) error {
 	t.Helper()
+	err, _ := runClientState(t, ctx, o)
+	return err
+}
+
+// runClientState also reports whether the client secured its channel, which
+// session.run hands to unsecuredDrop.
+func runClientState(t *testing.T, ctx context.Context, o croc.Options) (err error, secured bool) {
+	t.Helper()
 	c, err := croc.NewCtx(ctx, o)
 	if err != nil {
 		t.Fatalf("croc.NewCtx: %v", err)
 	}
+	defer func() { secured = c.Step1ChannelSecured }()
 	if !o.IsSender {
-		return c.Receive()
+		return c.Receive(), false
 	}
 	f := filepath.Join(t.TempDir(), "f.txt")
 	if err := os.WriteFile(f, []byte("hi"), 0o644); err != nil {
@@ -98,7 +107,7 @@ func runClient(t *testing.T, ctx context.Context, o croc.Options) error {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return c.Send(files, empty, folders)
+	return c.Send(files, empty, folders), false
 }
 
 func timeout(t *testing.T, d time.Duration) context.Context {
@@ -144,8 +153,10 @@ func TestClassifyLiveCrocErrors(t *testing.T) {
 			sendErr <- runClient(t, ctx, testClientOptions(true, relay, testRelayPassword, "kilo-bravo-charlie"))
 		}()
 		time.Sleep(500 * time.Millisecond)
-		recv := runClient(t, ctx, testClientOptions(false, relay, testRelayPassword, "kilo-delta-echo"))
-		wantCode(t, "receive", recv, codeWrongCode)
+		// croc 11.6.8 reports this receive as "transfer disconnected"; session.run
+		// maps it back through unsecuredDrop.
+		recv, secured := runClientState(t, ctx, testClientOptions(false, relay, testRelayPassword, "kilo-delta-echo"))
+		wantCode(t, "receive", unsecuredDrop(recv, secured, false), codeWrongCode)
 		wantCode(t, "send", <-sendErr, codeWrongCode)
 	})
 
@@ -230,7 +241,8 @@ func TestClassifyLiveCrocErrors(t *testing.T) {
 
 // Errors croc only produces with a peer we cannot run in-process (a v10 peer,
 // a question answered no) or at an exact network moment. The text is copied
-// from croc v11.6.7; verify-interop.sh covers the first three end to end.
+// from croc v11.6.8; verify-interop.sh covers the first three and the two
+// verification refusals end to end.
 func TestClassifyCrocErrorText(t *testing.T) {
 	cases := []struct {
 		err  error
@@ -248,7 +260,14 @@ func TestClassifyCrocErrorText(t *testing.T) {
 		{context.Canceled, codeCancelled},
 		{errors.New("local discovery failed: read tcp 127.0.0.1:60003->127.0.0.1:59988: i/o timeout"), codeJoinedEarly},
 		{errors.New("dial tcp 192.0.2.1:9009: i/o timeout"), codeRelayUnreachable},
-		{errors.New("received archive failed validation or extraction"), codeOther},
+		{errors.New(`received archive "a.zip" failed validation or extraction (archive retained): zip: not a valid zip file`), codeOther},
+		{errors.New("SAS verification refused"), codeVerifyRefused},
+		{errors.New("peer refused SAS verification"), codeVerifyDeclined},
+		{errors.New("--confirm requires SAS support; upgrade both croc clients"), codeVerifyUnsupported},
+		{errors.New("SAS commitment mismatch"), codeVerifyFailed},
+		{errors.New("SAS initialization/reveal timed out"), codeVerifyFailed},
+		{errors.New("unexpected SAS reveal"), codeVerifyFailed},
+		{errors.New("transfer message before SAS verification completed"), codeVerifyFailed},
 	}
 	for _, c := range cases {
 		if got := classify(c.err); got != c.want {
@@ -263,7 +282,7 @@ func TestNoPublicRelayHasItsOwnCode(t *testing.T) {
 	down := func(context.Context, string, time.Duration) (time.Duration, error) {
 		return 0, errors.New("unreachable")
 	}
-	_, err := generatePublicCode(context.Background(), down)
+	_, err := generatePublicCode(context.Background(), down, false)
 	wantCode(t, "generatePublicCode", fmt.Errorf("could not generate code phrase: %w", err), codeNoPublicRelay)
 }
 

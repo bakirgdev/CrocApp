@@ -75,6 +75,7 @@ func TestBuildCrocOptionsFieldMapping(t *testing.T) {
 		GitIgnore:      true,
 		Overwrite:      true,
 		Ask:            true,
+		Confirm:        true,
 	}
 	got := mustBuildCrocOptions(t, false, "secret-code", o)
 
@@ -98,6 +99,7 @@ func TestBuildCrocOptionsFieldMapping(t *testing.T) {
 		Overwrite:        true,
 		NoPrompt:         false,
 		Ask:              true,
+		Confirm:          true,
 		IgnoreStdin:      true,
 		DisableClipboard: true,
 		Quiet:            false,
@@ -121,6 +123,7 @@ func TestBuildCrocOptionsBoolsMapIndependently(t *testing.T) {
 		{"GitIgnore", func(o *Options) { o.GitIgnore = true }, func(c croc.Options) bool { return c.GitIgnore }},
 		{"Overwrite", func(o *Options) { o.Overwrite = true }, func(c croc.Options) bool { return c.Overwrite }},
 		{"Ask", func(o *Options) { o.Ask = true }, func(c croc.Options) bool { return c.Ask }},
+		{"Confirm", func(o *Options) { o.Confirm = true }, func(c croc.Options) bool { return c.Confirm }},
 	}
 	for i, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -290,7 +293,7 @@ func TestFileListJSONCapsDeclaredSizes(t *testing.T) {
 		Files     []fileEntry `json:"files"`
 		TotalSize int64       `json:"totalSize"`
 	}
-	if err := json.Unmarshal([]byte(s.fileListJSON()), &got); err != nil {
+	if err := json.Unmarshal([]byte(s.fileListJSON(false)), &got); err != nil {
 		t.Fatal(err)
 	}
 	if got.TotalSize != maxReportedBytes {
@@ -366,10 +369,13 @@ func TestFileListJSON(t *testing.T) {
 	}}
 
 	var got map[string]any
-	if err := json.Unmarshal([]byte(s.fileListJSON()), &got); err != nil {
+	if err := json.Unmarshal([]byte(s.fileListJSON(false)), &got); err != nil {
 		t.Fatal(err)
 	}
-	assertKeys(t, got, "files", "emptyFolders", "totalSize")
+	assertKeys(t, got, "files", "emptyFolders", "totalSize", "text")
+	if got["text"] != false {
+		t.Errorf("text = %v, want false", got["text"])
+	}
 
 	if got["emptyFolders"] != float64(2) {
 		t.Errorf("emptyFolders = %v, want 2", got["emptyFolders"])
@@ -401,6 +407,31 @@ func TestFileListJSON(t *testing.T) {
 		if entry["size"] != w.size {
 			t.Errorf("files[%d].size = %v, want %v", i, entry["size"], w.size)
 		}
+	}
+}
+
+// The receiver's list waits for croc's accept question, where prompt records
+// SendingText; the file name never decides.
+func TestFileListWaitsForTheAcceptQuestion(t *testing.T) {
+	c := &croc.Client{FilesToTransfer: []croc.FileInfo{{Name: "croc-stdin-123", FolderRemote: ".", Size: 5}}}
+	s := &session{client: c, answered: make(chan struct{})}
+	if s.offerAsked.Load() {
+		t.Fatal("offer asked before croc asked")
+	}
+	if strings.Contains(s.fileListJSON(s.offerText.Load()), `"text":true`) {
+		t.Fatal("a croc-stdin-* name alone must not mark text")
+	}
+	s.respond(false, keepBoth)
+	c.Options.SendingText = true
+	if _, err := s.prompt(context.Background(), croc.Question{Kind: croc.QuestionAccept, Required: true}); err != nil {
+		t.Fatal(err)
+	}
+	if !s.offerAsked.Load() || !s.offerText.Load() || !s.everSecured.Load() {
+		t.Fatalf("after the accept question: asked=%v text=%v secured=%v, want all true",
+			s.offerAsked.Load(), s.offerText.Load(), s.everSecured.Load())
+	}
+	if !strings.Contains(s.fileListJSON(s.offerText.Load()), `"text":true`) {
+		t.Fatal("text offer not marked")
 	}
 }
 
@@ -445,7 +476,7 @@ func TestPayloadKeyOrder(t *testing.T) {
 	if got, want := (summaryPayload{2, true, 42}).json(), `{"files":2,"success":true,"totalSize":42}`; got != want {
 		t.Errorf("summary = %s, want %s", got, want)
 	}
-	if got, want := (fileListPayload{1, []fileEntry{{"a", 3}}, 3}).json(), `{"emptyFolders":1,"files":[{"name":"a","size":3}],"totalSize":3}`; got != want {
+	if got, want := (fileListPayload{1, []fileEntry{{"a", 3}}, 3, true}).json(), `{"emptyFolders":1,"files":[{"name":"a","size":3}],"totalSize":3,"text":true}`; got != want {
 		t.Errorf("fileList = %s, want %s", got, want)
 	}
 }
@@ -721,6 +752,7 @@ func (d *errorDelegate) OnText(string)      {}
 func (d *errorDelegate) OnDone(string)      {}
 func (d *errorDelegate) OnError(m string)   { d.errors = append(d.errors, m) }
 func (d *errorDelegate) OnStored(string)    {}
+func (d *errorDelegate) OnVerify(string)    {}
 
 func mkSendFolder(t *testing.T, dir string) string {
 	t.Helper()
@@ -855,6 +887,7 @@ func (r *lifecycleRecorder) OnFileList(string) {}
 func (r *lifecycleRecorder) OnProgress(string) {}
 func (r *lifecycleRecorder) OnText(string)     {}
 func (r *lifecycleRecorder) OnStored(string)   {}
+func (r *lifecycleRecorder) OnVerify(string)   {}
 func (r *lifecycleRecorder) OnDone(string)     { r.end("done") }
 func (r *lifecycleRecorder) OnError(m string) {
 	var f failure

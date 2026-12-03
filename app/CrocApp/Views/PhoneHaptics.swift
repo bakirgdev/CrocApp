@@ -52,7 +52,7 @@ enum TransferHaptic: Equatable {
         case .failed(let failure):
             if failure.endedByUser { return nil }
             self = .failed
-        case .incoming: self = .incoming
+        case .incoming, .verify: self = .incoming
         default: return nil
         }
     }

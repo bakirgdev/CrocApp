@@ -15,6 +15,8 @@ import Testing
         #expect(!o.overwrite)
         #expect(o.rename, "Keep Both is the default")
         #expect(!o.ask)
+        #expect(!o.confirm)
+        #expect(!o.letters)
     }
 
     /// `respond` passes the raw value to Go, where an unknown policy means Keep Both.
@@ -49,6 +51,8 @@ import Testing
         e.gitIgnore = true
         e.exclude = ["node_modules", ".git"]
         e.ask = true
+        e.confirm = true
+        e.letters = true
 
         let o = try CrocEngine.crocOptions(from: e)
         #expect(o.relayAddress == "relay.example:9009")
@@ -67,6 +71,8 @@ import Testing
         #expect(o.gitIgnore)
         #expect(o.exclude == "node_modules\n.git", "Go splits exclude on newlines")
         #expect(o.ask)
+        #expect(o.confirm)
+        #expect(o.letters)
     }
 
     /// One non-default value per Advanced option, and one assert per field.
@@ -117,6 +123,8 @@ import Testing
             Flag(name: "zipFolder", source: \.zipFolder, target: \.zipFolder),
             Flag(name: "gitIgnore", source: \.gitIgnore, target: \.gitIgnore),
             Flag(name: "ask", source: \.ask, target: \.ask),
+            Flag(name: "confirm", source: \.confirm, target: \.confirm),
+            Flag(name: "letters", source: \.letters, target: \.letters),
         ]
         for flag in flags {
             var e = EngineOptions()

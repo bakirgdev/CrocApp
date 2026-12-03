@@ -13,6 +13,7 @@ import Testing
             (.connecting, .connecting),
             (.waiting(code: "wiry-alpha-bravo"), .waiting),
             (.confirmSend, .review),
+            (.verify(["lantern", "orbit"]), .review),
             (.transferring, .transferring),
         ]
         for (phase, kind) in cases {
@@ -51,6 +52,7 @@ import Testing
             spoken(.waiting(code: "wiry-alpha-bravo"), .send)
                 == "Send, waiting for the other device")
         #expect(spoken(.confirmSend, .send) == "Send, needs your answer")
+        #expect(spoken(.verify(["lantern", "orbit"]), .receive) == "Receive, needs your answer")
         #expect(spoken(.transferring, .receive) == "Receive, transferring")
     }
 
@@ -61,6 +63,7 @@ import Testing
             "files": [["name": "a.txt", "size": 10]], "emptyFolders": 0, "totalSize": 10,
         ])
         #expect(TransferController.Phase.confirmSend.needsAnswer)
+        #expect(TransferController.Phase.verify(["a", "b"]).needsAnswer)
         #expect(TransferController.Phase.incoming(list, conflicts: [], blocked: []).needsAnswer)
         #expect(!TransferController.Phase.transferring.needsAnswer)
         #expect(!TransferController.Phase.idle.needsAnswer)
@@ -73,7 +76,7 @@ import Testing
         let summary: Summary = try Self.decode(["success": true, "files": 1, "totalSize": 10])
         for phase in [
             TransferController.Phase.starting, .waiting(code: "wiry-alpha-bravo"), .connecting,
-            .confirmSend, .transferring,
+            .confirmSend, .verify(["a", "b"]), .transferring,
         ] {
             #expect(phase.canCancel)
         }
@@ -87,6 +90,9 @@ import Testing
             TransferController.Phase.waiting(code: "a-b-c").kind
                 == TransferController.Phase.waiting(code: "d-e-f").kind)
         #expect(TransferController.Phase.waiting(code: "a-b-c").kind != .connecting)
+        #expect(
+            TransferController.Phase.verify(["a", "b"]).kind
+                == TransferController.Phase.verify(["c", "d"]).kind)
     }
 
     @Test func onlyAWaitingSendHasACodeToCopy() {

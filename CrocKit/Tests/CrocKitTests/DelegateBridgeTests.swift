@@ -29,6 +29,44 @@ private func events(_ drive: (DelegateBridge) -> Void) async -> [TransferEvent] 
         #expect(list.files.map(\.size) == [3, 5])
         #expect(list.emptyFolders == 1)
         #expect(list.totalSize == 8)
+        #expect(!list.isText, "a payload without text is not a text offer")
+    }
+
+    @Test func decodesTextOffer() async throws {
+        let got = await events {
+            $0.onFileList(
+                #"{"emptyFolders":0,"files":[{"name":"croc-stdin-123","size":5}],"totalSize":5,"text":true}"#
+            )
+        }
+        guard case .fileList(let list) = try #require(got.first) else {
+            Issue.record("expected .fileList, got \(got)")
+            return
+        }
+        #expect(list.isText)
+    }
+
+    @Test func decodesVerify() async throws {
+        let got = await events { $0.onVerify(#"{"words":["aimless","istanbul"]}"#) }
+        guard case .verify(let words) = try #require(got.first) else {
+            Issue.record("expected .verify, got \(got)")
+            return
+        }
+        #expect(words == ["aimless", "istanbul"])
+    }
+
+    /// Nobody could answer a comparison without its words, and croc would wait.
+    @Test(arguments: ["not json", #"{"words":["one"]}"#])
+    func malformedVerifyFailsAndFinishes(_ payload: String) async throws {
+        let got = await events {
+            $0.onVerify(payload)
+            $0.onConnected()  // after finish: never reaches the stream
+        }
+        #expect(got.count == 1)
+        guard case .failed(let failure) = try #require(got.first) else {
+            Issue.record("expected .failed, got \(got)")
+            return
+        }
+        #expect(failure.code == .other)
     }
 
     @Test func decodesProgress() async throws {

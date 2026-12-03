@@ -39,7 +39,7 @@ struct TransferTabState: Equatable {
         switch phase {
         case .starting, .connecting: kind = .connecting
         case .waiting: kind = .waiting
-        case .confirmSend, .incoming: kind = .review
+        case .confirmSend, .verify, .incoming: kind = .review
         case .transferring: kind = .transferring
         case .idle, .done, .stored, .failed: return nil
         }

@@ -32,6 +32,8 @@ type Options struct {
 	Rename         bool // receive: keep both, croc names the new file "name (1).ext"; also the default when neither is set
 	AutoAccept     bool // maps to croc NoPrompt; default false (product pillar)
 	Ask            bool
+	Confirm        bool // croc --confirm: both people compare two verification words before any file data
+	Letters        bool // send with a generated code: three groups of eight letters (croc --letters) instead of words
 
 	// Advanced options. Zero values mean croc's defaults.
 	PeerIP      string // receive: the sender's ip:port (croc --ip); skips relays, discovery and the public pool
@@ -77,6 +79,10 @@ type Delegate interface {
 	OnError(message string)
 	// OnStored delivers a finished stored upload's receipt, just before OnDone.
 	OnStored(receiptJSON string)
+	// OnVerify asks the user to compare two verification words with the other
+	// person ({"words":["w1","w2"]}); answer with Transfer.Verify. It comes
+	// whenever either side set Confirm, and again after each reconnect.
+	OnVerify(wordsJSON string)
 }
 
 // Transfer is a handle to one active transfer.
@@ -102,6 +108,14 @@ func (t *Transfer) Cancel() {
 func (t *Transfer) Respond(accept bool, policy string) {
 	defer logRecovered("Respond")
 	t.s.respond(accept, parsePolicy(policy))
+}
+
+// Verify answers the pending OnVerify: match is true only when the user said
+// both words match. Dropped when no comparison is pending. See Cancel for why
+// this recovers.
+func (t *Transfer) Verify(match bool) {
+	defer logRecovered("Verify")
+	t.s.verify(match)
 }
 
 // SetTempDir points $TMPDIR, where croc v11.6 spools small-file bundles

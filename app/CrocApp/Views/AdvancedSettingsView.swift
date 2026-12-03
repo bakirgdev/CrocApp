@@ -74,6 +74,15 @@ struct AdvancedSettingsView: View {
                 }
             }
 
+            Section("Code") {
+                AdvancedRow(
+                    footnote:
+                        "Generated codes become three groups of eight letters, harder to read aloud and harder to guess. Sending only."
+                ) {
+                    Toggle("Letter Codes", isOn: $settings.letterCodes)
+                }
+            }
+
             Section("Performance") {
                 AdvancedRow(
                     footnote: "The most this device sends per second, such as 500k, 2m or 1g.",

@@ -111,6 +111,60 @@ import Testing
         #expect(start.autoAccept == expected)
     }
 
+    /// Words are compared by both people, so both directions carry the option;
+    /// letters make a generated code, so only a send does.
+    @Test func verificationWordsReachASendAndAReceiveAndLettersOnlyASend() {
+        settings.compareVerificationWords = true
+        settings.letterCodes = true
+        guard
+            case .send(_, _, let send) = EngineStart(
+                .sendText(text: "hi", code: ""), settings: settings),
+            case .receive(_, let receive) = EngineStart(
+                .receive(code: "wiry-alpha-bravo", folder: folder, folderIsScoped: false),
+                settings: settings),
+            case .send(_, _, let files) = EngineStart(
+                .sendFiles(urls: [file], code: ""), settings: settings)
+        else {
+            Issue.record("built the wrong kind of start")
+            return
+        }
+        #expect(send.confirm && receive.confirm && files.confirm)
+        #expect(send.letters && files.letters)
+        #expect(!receive.letters, "a receive makes no code")
+    }
+
+    @Test func bothAreOffByDefault() {
+        guard
+            case .send(_, _, let send) = EngineStart(
+                .sendText(text: "hi", code: ""), settings: settings),
+            case .receive(_, let receive) = EngineStart(
+                .receive(code: "wiry-alpha-bravo", folder: folder, folderIsScoped: false),
+                settings: settings)
+        else {
+            Issue.record("built the wrong kind of start")
+            return
+        }
+        #expect(!send.confirm && !send.letters && !receive.confirm)
+    }
+
+    /// A stored transfer has no second person and no generated code: neither
+    /// setting changes its call, and the engine ignores both anyway.
+    @Test func storedTransfersCarryNeither() throws {
+        settings.compareVerificationWords = true
+        settings.letterCodes = true
+        let link = try #require(URL(string: "https://store.example/s/up1#v1.key"))
+        let sends = EngineStart(
+            .storedSend(urls: [file], downloads: 1, lifetimeSeconds: 3600), settings: settings)
+        let receives = EngineStart(
+            .storedReceive(link: link, folder: folder, folderIsScoped: false), settings: settings)
+        guard case .storeSend(_, let options) = sends, case .storeReceive = receives else {
+            Issue.record("built the wrong kind of start")
+            return
+        }
+        // StoredSendOptions has no confirm or letters member to set.
+        #expect(options.downloads == 1)
+    }
+
     @Test func aStoredSendGoesToTheTrimmedServer() {
         settings.storedServer = " https://store.example "
         settings.socks5Proxy = "socks5://proxy.example:1080"

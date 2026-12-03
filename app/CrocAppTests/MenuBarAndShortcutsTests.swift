@@ -135,7 +135,7 @@ import AppKit
         let failure = TransferFailure(title: "T", detail: nil, remedy: nil)
         let phases: [TransferController.Phase] = [
             .idle, .starting, .waiting(code: "wiry-alpha-bravo"), .connecting, .confirmSend,
-            .transferring, .failed(failure),
+            .verify(["lantern", "orbit"]), .transferring, .failed(failure),
             .done(testSummary(success: true), receivedText: nil),
             .done(testSummary(success: false), receivedText: nil),
         ]
@@ -143,6 +143,7 @@ import AppKit
             let icon = icon(phase)
             #expect(NSImage(systemSymbolName: icon.symbol, accessibilityDescription: nil) != nil)
             #expect(!icon.label.contains("wiry"))
+            #expect(!icon.label.contains("lantern"))
         }
     }
 

@@ -29,7 +29,7 @@ Type or paste into the text box, or tap **Paste** to insert the clipboard. CrocA
 
 ## Custom code
 
-Leave the code field empty for a generated code phrase. To choose your own, type it into the field marked **Custom code (optional)**. It needs at least 6 characters. See [Code phrases and links](code-phrases.md#custom-codes) before you do.
+Leave the code field empty for a generated code phrase, three words, or three groups of eight letters with **Letter Codes** on in [Settings](settings.md#advanced). To choose your own, type it into the field marked **Custom code (optional)**. It needs at least 6 characters. See [Code phrases and links](code-phrases.md#custom-codes) before you do.
 
 ## Start the send
 
@@ -40,6 +40,8 @@ Tap **Send**. The screen shows **Ready to send** with:
 - **Share Link**, which shares a `crocapp.dev/r/` link that opens the app on the other device, or a page that explains the options if it is not installed (see [Code phrases and links](code-phrases.md#receiving-a-link))
 
 The screen reads **Waiting for the other device…** until the other device connects. A note appears when a custom relay or **Local Network Only** is on, because receiving in a browser needs the default relays.
+
+If **Compare Verification Words** is on, or the other device asks for them, two words appear before anything else. Compare them with the other person, then tap **They Match** or **They Don't Match** (see [Code phrases and links](code-phrases.md#verification-words)).
 
 If **Confirm on Both Sides** is on, a prompt reading **The other device is connected** appears when it connects, and nothing moves until you tap **Send**. Once the transfer runs, CrocApp shows per-file and overall progress, speed and **Cancel**.
 

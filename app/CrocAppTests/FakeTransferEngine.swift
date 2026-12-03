@@ -28,6 +28,8 @@ actor FakeTransferEngine: TransferEngine {
     /// The ID of every transfer a start returned, oldest first.
     private(set) var transferIDs: [TransferID] = []
     private(set) var responses: [Response] = []
+    /// Every `verify(_:match:)` answer, oldest first.
+    private(set) var verifications: [(id: TransferID, match: Bool)] = []
     private(set) var cancels: [TransferID] = []
     private(set) var revokes: [StoredReceipt] = []
     /// How many held starts found their calling task cancelled on release.
@@ -75,6 +77,10 @@ actor FakeTransferEngine: TransferEngine {
 
     func respond(_ id: TransferID, accept: Bool, policy: FilePolicy) {
         responses.append(Response(id: id, accept: accept, policy: policy))
+    }
+
+    func verify(_ id: TransferID, match: Bool) {
+        verifications.append((id, match))
     }
 
     func cancel(_ id: TransferID) {

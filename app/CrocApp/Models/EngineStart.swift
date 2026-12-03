@@ -78,6 +78,7 @@ enum EngineStart {
     private static func sendOptions(_ settings: AppSettings, code: String) -> EngineOptions {
         var options = baseOptions(settings)
         options.customCode = code
+        options.letters = settings.letterCodes
         options.workDir = FileManager.default.temporaryDirectory.path
         return options
     }
@@ -92,6 +93,7 @@ enum EngineStart {
         o.disableLocal = settings.disableLocal
         o.noCompress = settings.noCompress
         o.ask = settings.bothSidesConfirm
+        o.confirm = settings.compareVerificationWords
         o.throttleUpload = settings.throttleUpload
         let proxies = proxies(settings)
         o.socks5Proxy = proxies.socks5
