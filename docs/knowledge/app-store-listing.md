@@ -211,7 +211,7 @@ Sending arbitrary files to another person is not content the app hosts or shows.
 
 ## Review notes
 
-Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 2784 bytes, the macOS block 3589. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
+Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 2852 bytes, the macOS block 3657. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
 
 iOS:
 
@@ -222,7 +222,7 @@ WHAT CHANGED IN 1.3.2: the engine is croc 11.6.7. No interface changes. Permissi
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
-NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs both, not CrocApp. Settings lets a user pick their own, such as relay.crocapp.dev, an optional relay the developer runs that keeps no logs; the app never contacts it unless the user enters it. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
+NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs both, not CrocApp. Settings lets a user pick their own. One button there, Use CrocApp's Relay, selects relay.crocapp.dev, an optional relay the developer runs that keeps no logs; the app never contacts it unless the user taps that button or enters its address. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
 
 PERMISSIONS (first use, both optional): Local network, "CrocApp uses the local network to discover nearby devices for direct, faster transfers." Denying it leaves relay transfers working. Camera, "CrocApp uses the camera to scan the QR code for a code phrase." Only on Receive, Scan QR Code; typing the code works without it.
 
@@ -246,7 +246,7 @@ WHAT CHANGED IN 1.3.2: the engine is croc 11.6.7. No interface changes. Permissi
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
-NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs both, not CrocApp. Settings lets a user pick their own, such as relay.crocapp.dev, an optional relay the developer runs that keeps no logs; the app never contacts it unless the user enters it. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
+NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs both, not CrocApp. Settings lets a user pick their own. One button there, Use CrocApp's Relay, selects relay.crocapp.dev, an optional relay the developer runs that keeps no logs; the app never contacts it unless the user taps that button or enters its address. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
 
 PERMISSIONS (first use, both optional): Local network, "CrocApp uses the local network to discover nearby devices for direct, faster transfers." Denying it leaves relay transfers working. Camera (iPhone and iPad only), "CrocApp uses the camera to scan the QR code for a code phrase." Only on Receive, Scan QR Code; typing the code works without it.
 

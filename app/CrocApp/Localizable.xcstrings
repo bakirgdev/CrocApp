@@ -491,6 +491,7 @@
     "The other device is connected" : {},
     "The other device is connected. Send now?" : {},
     "The other device is waiting for you to send" : {},
+    "The other device needs the same relay, set in CrocApp or with `--relay %@` in croc. [How the relay is used](https://crocapp.dev/privacy/#relay)" : {},
     "The other device wasn't ready" : {},
     "The other device's croc is outdated" : {},
     "The relay is just a pipe" : {},
@@ -544,6 +545,8 @@
     "Turn on Save Transfer History in Settings to list finished transfers here." : {},
     "Type or paste the text to send." : {},
     "Unsafe file names were blocked" : {},
+    "Use CrocApp's Relay" : {},
+    "Use Public Relay Pool" : {},
     "Used unless a SOCKS5 proxy is set. Your local network skips it." : {},
     "Version" : {},
     "Via custom relay %@, which sees only encrypted data" : {

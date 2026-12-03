@@ -9,6 +9,8 @@ import Testing
         ("wiry-buzz-grope", "wiry-…"),
         (" wiry-buzz-grope\t", "wiry-…"),
         ("7020-alpha-beta-gamma", "7020-…"),
+        ("abcdefgh-ijklmnop-qrstuvwx", "abcdefgh-…"),
+        ("correct-horse-battery", "correct-…"),
     ])
     func generatedShapeKeepsTheFirstWord(code: String, hint: String) {
         #expect(CodeHint.code(code) == hint)
@@ -17,7 +19,7 @@ import Testing
     @Test(arguments: [
         ("averylongsecret-1", "av…"),
         ("abcdef", "ab…"),
-        ("correct-horse-battery", "co…"),
+        ("abcdefghi-horse-battery", "ab…"),
         ("my-secret", "my…"),
     ])
     func customCodesKeepTwoCharacters(code: String, hint: String) {

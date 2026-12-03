@@ -75,7 +75,7 @@ struct CodeField: View {
                 }
                 .contentShape(.rect)
                 .onTapGesture { isFocused = true }
-                .font(.subheadline.monospaced())
+                .font(.title3.monospaced())
                 .tracking(0.5)
                 .focused($isFocused)
                 .submitLabel(submitLabel)

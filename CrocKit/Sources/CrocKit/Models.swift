@@ -6,6 +6,9 @@ import Foundation
 public enum RelayDefaults {
     public static var address: String { CrocmobileDefaultRelayAddress() }
     public static var address6: String { CrocmobileDefaultRelayAddress6() }
+    /// The developer's optional relay, which Settings offers as one tap. The
+    /// app never contacts it until the user chooses it.
+    public static let crocAppAddress = "relay.crocapp.dev:9009"
 }
 
 /// Limits the engine enforces, read from its constants so the UI cannot drift.
