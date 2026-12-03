@@ -106,16 +106,27 @@ croc,transfer,share,encrypted,secure,qr,p2p,link,folder,nearby,e2ee,clipboard,cl
 
 App Store Connect shows no What's New field on an app's first version. From the second App Store release on, write it from that release's `[x.y.z]` section of `CHANGELOG.md`, in the voice of the description: short, what a user sees first, and honest about what was removed. The text is per platform: a change only one platform has, such as iPhone Duo support, stays out of the other's. The first lines show before "more", so the most visible change leads.
 
-Version 1.3.2, iOS (41 characters):
+Version 1.4.0, iOS (635 characters):
 
 ```text
-• The transfer engine is now croc 11.6.7.
+• Compare Verification Words (Settings > Confirmation): both devices show the same two words before anything moves, so you can check you reached the right person.
+• Letter Codes (Settings > Advanced): a generated code phrase becomes three groups of eight letters.
+• Use CrocApp's Relay: one tap in Settings picks a relay run by CrocApp's developer that keeps no logs.
+• Receiving text no longer asks whether to replace a file.
+• The keyboard over the text you send now has a Done button, and dragging the screen down puts it away.
+• The code phrase fields are larger and follow your text size.
+• The transfer engine is now croc 11.6.8.
 ```
 
-Version 1.3.2, macOS (41 characters):
+Version 1.4.0, macOS (505 characters, without the keyboard line, which is iPhone and iPad only):
 
 ```text
-• The transfer engine is now croc 11.6.7.
+• Compare Verification Words (Settings > Confirmation): both devices show the same two words before anything moves, so you can check you reached the right person.
+• Letter Codes (Settings > Advanced): a generated code phrase becomes three groups of eight letters.
+• Use CrocApp's Relay: one tap in Settings picks a relay run by CrocApp's developer that keeps no logs.
+• Receiving text no longer asks whether to replace a file.
+• The code phrase fields are larger.
+• The transfer engine is now croc 11.6.8.
 ```
 
 ## URLs, category, price
@@ -211,14 +222,14 @@ Sending arbitrary files to another person is not content the app hosts or shows.
 
 ## Review notes
 
-Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 2852 bytes, the macOS block 3657. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
+Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 3138 bytes, the macOS block 3943. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
 
 iOS:
 
 ```text
 CrocApp is a free, open-source file-transfer app: it sends files, folders and text to another device with a short code phrase, end-to-end encrypted. It is a native front end for the open-source croc tool (https://github.com/schollz/croc, MIT, by Zack Scholl). CrocApp is unofficial and unaffiliated with croc or its author; the croc maintainer was informed by email. Source: https://github.com/bakirgdev/CrocApp
 
-WHAT CHANGED IN 1.3.2: the engine is croc 11.6.7. No interface changes. Permissions and App Privacy answers are unchanged from 1.3.1.
+WHAT CHANGED IN 1.4.0: the engine is croc 11.6.8. Two new settings, both off by default: Compare Verification Words (Settings, Confirmation), where both devices show two words to compare before a transfer starts, and Letter Codes (Settings, Advanced). Settings, Relay gains Use CrocApp's Relay (see NETWORK). Receiving text no longer asks to replace a file. Permissions and App Privacy answers are unchanged from 1.3.2.
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
@@ -242,7 +253,7 @@ macOS (the iOS text with the Mac differences and the entitlement paragraph):
 ```text
 CrocApp is a free, open-source file-transfer app: it sends files, folders and text to another device with a short code phrase, end-to-end encrypted. It is a native front end for the open-source croc tool (https://github.com/schollz/croc, MIT, by Zack Scholl). CrocApp is unofficial and unaffiliated with croc or its author; the croc maintainer was informed by email. Source: https://github.com/bakirgdev/CrocApp
 
-WHAT CHANGED IN 1.3.2: the engine is croc 11.6.7. No interface changes. Permissions, entitlements and App Privacy answers are unchanged from 1.3.1.
+WHAT CHANGED IN 1.4.0: the engine is croc 11.6.8. Two new settings, both off by default: Compare Verification Words (Settings, Confirmation), where both devices show two words to compare before a transfer starts, and Letter Codes (Settings, Advanced). Settings, Relay gains Use CrocApp's Relay (see NETWORK). Receiving text no longer asks to replace a file. Permissions, entitlements and App Privacy answers are unchanged from 1.3.2.
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
@@ -304,7 +315,7 @@ Before every submission:
 - Read getcroc.com's current labels (Send, Receive, Choose files, "Croc code or stored link", Copy code) and compare them with the review notes. The page belongs to the croc project and can change.
 - Check the contact name, phone and email in App Review Information. They are not in the repo, and the developer-account address is not necessarily the public support contact.
 - Confirm `https://crocapp.dev/support/` and `https://crocapp.dev/privacy/` return HTTP 200.
-- Re-check that getcroc.com still runs its own analytics (Umami) and ads (Google AdSense), as the privacy page says, and update the page's date for that check. The reviewer opens getcroc.com, and the `/r/` page links to it. The app does not load it (no web view).
+- Re-check that getcroc.com still runs its own analytics (Umami, Cloudflare Web Analytics) and ads (Google AdSense), as the privacy page says, and update the page's date for that check. The reviewer opens getcroc.com, and the `/r/` page links to it. The app does not load it (no web view).
 - Keep France out of availability until the ANSSI declaration exists (see "Export compliance").
 - Answer any age rating question still unanswered, such as Shared Location and Dating and Relationships (see "Age rating"), once the new version exists.
 - After the upload, rename the new Asset Library images and archive or delete the replaced ones (see "Screenshots").
@@ -353,5 +364,5 @@ Apple's pages change. Re-read them before you rely on a limit or a rule.
 - Manage availability: https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-for-your-app-on-the-app-store
 - View China mainland compliance information (Security Assessment, AIGC, when to select No): https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information/
 - CAC provisions on the security assessment of internet information services with public opinion attributes or social mobilization capability: https://www.cac.gov.cn/2018-11/15/c_1123716072.htm
-- getcroc.com page and its bundled script (labels, Umami, AdSense): https://getcroc.com
+- getcroc.com page and its bundled script (labels, Umami, Cloudflare Web Analytics, AdSense): https://getcroc.com
 - Local: `app/Config/*.plist`, `app/CrocApp/PrivacyInfo.xcprivacy`, `app/CrocApp.xcodeproj/project.pbxproj` (purpose strings, category), `LICENSE`, `../RELEASING.md`.
