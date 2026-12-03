@@ -222,6 +222,83 @@ import Testing
         await engine.finish()
     }
 
+    // MARK: - Verification words
+
+    @Test func wordsOnASendWaitForAnAnswerAndReturnToConnecting() async throws {
+        settings.compareVerificationWords = true
+        controller.start(.sendFiles(urls: [file], code: ""))
+        try await waitForTransfer()
+        guard case .send(_, _, let options) = try await firstStart() else {
+            Issue.record("not a send")
+            return
+        }
+        #expect(options.confirm)
+        try await deliver(.codeReady(Self.code))
+
+        try await deliver(.verify(words: ["lantern", "orbit"]))
+        #expect(controller.phase == .verify(["lantern", "orbit"]))
+        #expect(controller.phase.needsAnswer)
+        #expect(controller.phase.canCancel)
+
+        try await deliver(.progress(Self.progress()))
+        try await deliver(.connected)
+        #expect(controller.phase == .verify(["lantern", "orbit"]), "nothing clobbers the words")
+
+        let id = try #require(await engine.transferIDs.last)
+        controller.verify(match: true)
+        #expect(controller.phase.name == "connecting")
+        try await waitUntil("the engine to get the answer") {
+            await engine.verifications.count == 1
+        }
+        let answer = try #require(await engine.verifications.first)
+        #expect(answer.id == id && answer.match)
+        #expect(await engine.responses.isEmpty, "the words are not the file prompt")
+
+        controller.verify(match: true)
+        #expect(await engine.verifications.count == 1, "a second tap answers nothing")
+        await engine.finish()
+    }
+
+    @Test func autoAcceptNeverAnswersTheWords() async throws {
+        settings.autoAccept = true
+        controller.start(.receive(code: Self.code, folder: folder, folderIsScoped: false))
+        try await waitForTransfer()
+        try await deliver(.verify(words: ["lantern", "orbit"]))
+        try await deliver(.progress(Self.progress()))
+        #expect(controller.phase == .verify(["lantern", "orbit"]))
+
+        // A reconnect brings new words, which replace the old ones.
+        try await deliver(.verify(words: ["quartz", "meadow"]))
+        #expect(controller.phase == .verify(["quartz", "meadow"]))
+        #expect(await engine.verifications.isEmpty)
+        #expect(await engine.responses.isEmpty)
+        await engine.finish()
+    }
+
+    @Test func wordsThatDifferEndTheTransferAsAFailure() async throws {
+        controller.start(.receive(code: Self.code, folder: folder, folderIsScoped: false))
+        try await waitForTransfer()
+        try await deliver(.verify(words: ["lantern", "orbit"]))
+
+        controller.verify(match: false)
+        try await waitUntil("the engine to get the answer") {
+            await engine.verifications.count == 1
+        }
+        #expect(await engine.verifications.first?.match == false)
+
+        try await deliver(.failed(EngineFailure(code: .verifyRefused, message: "refused")))
+        let failure = try #require(controller.phase.failure)
+        #expect(!failure.endedByUser, "a mismatch is not a neutral decline")
+        #expect(failure.remedy == nil, "a receiver cannot start again with a new code")
+        #expect(try onlyRecord().status == .failed)
+    }
+
+    @Test func answeringWithNoWordsOnScreenDoesNothing() async throws {
+        controller.verify(match: true)
+        #expect(await engine.verifications.isEmpty)
+        #expect(controller.phase == .idle)
+    }
+
     // MARK: - Receive
 
     @Test func manualReceiveShowsTheOfferAndRecordsADecline() async throws {
@@ -349,6 +426,52 @@ import Testing
         #expect(await engine.cancels.isEmpty)
         #expect(!failure.endedByUser)
         #expect(try onlyRecord().status == .failed)
+    }
+
+    @Test func aTextOfferHasNoConflictAndNoPlaceholderName() async throws {
+        // croc creates its empty croc-stdin file before the offer arrives.
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try Data().write(to: folder.appending(path: "croc-stdin-123"))
+
+        controller.start(.receive(code: Self.code, folder: folder, folderIsScoped: false))
+        try await waitForTransfer()
+        try await deliver(.fileList(Self.fileList(["croc-stdin-123"], text: true)))
+        // The conflict scan is asynchronous: give it the time it would need.
+        try await Task.sleep(for: .milliseconds(100))
+
+        let offer = try #require(controller.phase.offer)
+        #expect(offer.conflicts.isEmpty, "croc's own file is not a conflict")
+        #expect(offer.blocked.isEmpty)
+        #expect(controller.offeredFileNames.isEmpty)
+        #expect(controller.isTextTransfer)
+
+        try await deliver(.text("hello"))
+        try await deliver(.done(Self.summary(files: 1, totalSize: 5)))
+        let record = try onlyRecord()
+        #expect(record.isText)
+        #expect(record.names.isEmpty, "History never stores the croc-stdin name")
+        #expect(record.fileCount == 1)
+    }
+
+    @Test func aDeclinedTextOfferIsRecordedAsTextWithNoName() async throws {
+        controller.start(.receive(code: Self.code, folder: folder, folderIsScoped: false))
+        try await waitForTransfer()
+        try await deliver(.fileList(Self.fileList(["croc-stdin-123"], text: true)))
+        controller.respond(accept: false)
+        try await deliver(.failed(EngineFailure(code: .refused, message: "refused files")))
+
+        let record = try onlyRecord()
+        #expect(record.isText && record.names.isEmpty)
+        #expect(record.status == .declined)
+    }
+
+    @Test func aTextSendCarriesNoFileNameEither() async throws {
+        controller.start(.sendText(text: "hello", code: ""))
+        try await waitForTransfer()
+        #expect(controller.isTextTransfer)
+        #expect(controller.sentItemNames.isEmpty)
+        await engine.finish()
     }
 
     @Test func textReceiveEndsWithTheText() async throws {
@@ -796,12 +919,14 @@ import Testing
         try JSONDecoder().decode(T.self, from: JSONSerialization.data(withJSONObject: object))
     }
 
-    private static func fileList(_ names: [String]) throws -> FileList {
-        try decode([
+    private static func fileList(_ names: [String], text: Bool = false) throws -> FileList {
+        var object: [String: Any] = [
             "files": names.map { ["name": $0, "size": 10] as [String: Any] },
             "emptyFolders": 0,
             "totalSize": 10 * names.count,
-        ])
+        ]
+        if text { object["text"] = true }
+        return try decode(object)
     }
 
     private static func progress(step: String = "transferring", sent: Int = 0) throws
@@ -834,6 +959,7 @@ extension TransferController.Phase {
         case .waiting: "waiting"
         case .connecting: "connecting"
         case .confirmSend: "confirmSend"
+        case .verify: "verify"
         case .incoming: "incoming"
         case .transferring: "transferring"
         case .done: "done"

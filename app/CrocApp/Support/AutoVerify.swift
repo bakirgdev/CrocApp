@@ -27,6 +27,10 @@ import ServiceManagement
 ///   --local                        force croc local-only mode (LAN/sandbox listener check)
 ///   --no-compress                  disable croc compression
 ///   --ask                          require sender-side confirm before send
+///   --confirm                      turn on Compare Verification Words, so this side asks for the words
+///                                  (a peer's own --confirm asks it in any run). Every run answers the
+///                                  words "match" and writes them to verify-words.txt; --hold parks
+///                                  at them instead
 ///   --relay ADDR                   use a custom relay address (the LAN route stays on)
 ///   --disable-local                turn the LAN route off, so success provably went through the
 ///                                  relay; value-less, so on macOS it goes last
@@ -36,7 +40,10 @@ import ServiceManagement
 ///                                  https://getcroc.com) instead of the --store-server's; the upload
 ///                                  still goes to --store-server
 ///   --throttle RATE                cap the upload rate for a send, e.g. 4m (croc's --throttleUpload)
-///   --hold                         park at the incoming prompt instead of auto-accepting
+///   --hold                         park at the incoming prompt (or the verification words) instead of
+///                                  answering them; the incoming prompt is still answered once
+///                                  verify-accept.go appears in Documents (a script that must read
+///                                  the parked phase first)
 ///   --when-exists keepBoth|replace answer the incoming prompt with this file policy
 ///                                  (the setting stays Keep Both, so the late answer must reach croc)
 ///   --screen ROUTE                 navigate to send|receive|history|howItWorks|onboarding on launch,
@@ -109,6 +116,7 @@ enum AutoVerify {
         if args.contains("--local") { controller.settings.onlyLocal = true }
         if args.contains("--no-compress") { controller.settings.noCompress = true }
         if args.contains("--ask") { controller.settings.bothSidesConfirm = true }
+        if args.contains("--confirm") { controller.settings.compareVerificationWords = true }
         var sheetPolicy = FilePolicy.keepBoth
         if let i = args.firstIndex(of: "--when-exists"), i + 1 < args.count,
             let policy = FilePolicy(rawValue: args[i + 1])
@@ -157,7 +165,8 @@ enum AutoVerify {
         if let i = args.firstIndex(of: "--auto-receive"), i + 1 < args.count {
             controller.start(.receive(code: args[i + 1], folder: docs, folderIsScoped: false))
             await watch(
-                controller, resultURL: resultURL, autoAccept: !hold, sheetPolicy: sheetPolicy)
+                controller, resultURL: resultURL, autoAccept: !hold, sheetPolicy: sheetPolicy,
+                answersWords: !hold)
         } else if let i = args.firstIndex(of: "--auto-send"), i + 1 < args.count,
             let ci = args.firstIndex(of: "--code"), ci + 1 < args.count
         {
@@ -167,7 +176,7 @@ enum AutoVerify {
             let url =
                 path.hasPrefix("/") ? URL(fileURLWithPath: path) : docs.appendingPathComponent(path)
             controller.start(.sendFiles(urls: [url], code: args[ci + 1]))
-            await watch(controller, resultURL: resultURL, autoAccept: false)
+            await watch(controller, resultURL: resultURL, autoAccept: false, answersWords: !hold)
         } else if let i = args.firstIndex(of: "--auto-store-send"), i + 1 < args.count {
             if let j = args.firstIndex(of: "--store-server"), j + 1 < args.count {
                 controller.settings.storedServer = args[j + 1]
@@ -487,6 +496,7 @@ enum AutoVerify {
         case .waiting: "waiting"
         case .connecting: "connecting"
         case .confirmSend: "confirmSend"
+        case .verify(let words): "verify words=\(words.joined(separator: ","))"
         case .incoming(_, let conflicts, _): "incoming conflicts=\(conflicts.count)"
         case .transferring:
             if let p = controller.progress, p.totalSize > 0 {
@@ -503,7 +513,7 @@ enum AutoVerify {
     @MainActor
     private static func watch(
         _ controller: TransferController, resultURL: URL, autoAccept: Bool,
-        sheetPolicy: FilePolicy = .keepBoth
+        sheetPolicy: FilePolicy = .keepBoth, answersWords: Bool = true
     ) async {
         var codeReady = false
         var lastLabel = ""
@@ -534,11 +544,27 @@ enum AutoVerify {
                     to: resultURL.deletingLastPathComponent().appendingPathComponent(
                         "verify-code-ready.txt"),
                     atomically: true, encoding: .utf8)
-            case .incoming where autoAccept:
+            case .incoming
+            where autoAccept
+                || FileManager.default.fileExists(
+                    atPath: resultURL.deletingLastPathComponent()
+                        .appendingPathComponent("verify-accept.go").path):
                 controller.respond(accept: true, policy: sheetPolicy)
             case .confirmSend:
                 controller.respond(accept: true)
-            case .done(let summary, _):
+            case .verify(let words):
+                try? words.joined(separator: " ").write(
+                    to: resultURL.deletingLastPathComponent().appendingPathComponent(
+                        "verify-words.txt"),
+                    atomically: true, encoding: .utf8)
+                if answersWords { controller.verify(match: true) }
+            case .done(let summary, let text):
+                if let text {
+                    try? text.write(
+                        to: resultURL.deletingLastPathComponent().appendingPathComponent(
+                            "verify-text.txt"),
+                        atomically: true, encoding: .utf8)
+                }
                 finish("ok success=\(summary.success)")
                 return
             case .failed(let failure):

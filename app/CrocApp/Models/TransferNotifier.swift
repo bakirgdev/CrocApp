@@ -128,9 +128,15 @@ final class TransferNotifier {
                 title: String(localized: "Transfer failed"), body: failure.title,
                 direction: direction)
         case .incoming(let list, _, _):
+            // A text offer has no name to show: its file is croc's placeholder.
             return make(
-                String(localized: "Files are waiting for your answer"),
-                names: list.files.map(\.name))
+                list.isText
+                    ? String(localized: "Text is waiting for your answer")
+                    : String(localized: "Files are waiting for your answer"),
+                names: list.isText ? [] : list.files.map(\.name))
+        case .verify:
+            // Never the words: a notification can show on a lock screen.
+            return make(String(localized: "Verification words are waiting for your answer"))
         case .confirmSend:
             return make(String(localized: "The other device is waiting for you to send"))
         case .idle, .starting, .waiting, .connecting, .transferring:

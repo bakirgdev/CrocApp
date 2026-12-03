@@ -123,6 +123,7 @@ struct PowerSettingsSections: View {
 
         Section {
             Toggle("Confirm on Both Sides", isOn: $settings.bothSidesConfirm)
+            Toggle("Compare Verification Words", isOn: $settings.compareVerificationWords)
             Toggle("Auto-Accept Transfers", isOn: $settings.autoAccept)
             if settings.autoAccept {
                 Picker("When a File Already Exists", selection: $settings.whenFileExists) {
@@ -135,17 +136,21 @@ struct PowerSettingsSections: View {
         } footer: {
             // A Section footer is not a StatusBanner surface, so a status
             // color here would tint body text.
-            if settings.autoAccept {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(
-                    "Files from anyone who has your code are saved without a preview, unless Confirm on Both Sides is on. Replace overwrites existing files, and unsafe file names still cancel the transfer."
+                    "Both devices show two words before anything moves, and you compare them with the other person. Send as Link does not use them."
                 )
-                .foregroundStyle(.secondary)
-            } else {
-                Text(
-                    "Auto-Accept Transfers saves files without a preview, so leave it off unless you fully trust the sender."
-                )
-                .foregroundStyle(.secondary)
+                if settings.autoAccept {
+                    Text(
+                        "Files from anyone who has your code are saved without a preview, unless Confirm on Both Sides is on. Replace overwrites existing files, and unsafe file names still cancel the transfer."
+                    )
+                } else {
+                    Text(
+                        "Auto-Accept Transfers saves files without a preview, so leave it off unless you fully trust the sender."
+                    )
+                }
             }
+            .foregroundStyle(.secondary)
         }
     }
 }

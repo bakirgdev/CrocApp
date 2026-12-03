@@ -25,6 +25,7 @@ Terms a new contributor hits in this repo and cannot infer from the name: croc v
 | stored transfer | croc's upload-and-link mode (`croc send --store`, default server `https://getcroc.com`). Files are encrypted on the device, uploaded, and fetched later from `https://<host>/s/<id>#v1.<key>`, where the fragment is the key. There is no peer, relay or code phrase. The app calls it **Send as Link** (`docs/knowledge/app-ui-architecture.md`, "Stored transfers"). |
 | Tailcat | croc v11's peer-to-peer data path (`docs/knowledge/what-is-croc.md`, "Transport"). CrocApp is built without it (`croc_no_tailcat`), so `auto` means the relay and the LAN (`docs/knowledge/crocmobile-bridge.md`, "Transport").
 | transport | croc's sender-only `--transport` (`auto`, `relay`, `derp`). CrocApp has no setting for it: the relay-only build makes `auto` the relay and the LAN, and a CLI sender that asks for `derp` makes a CrocApp receiver fail (`docs/knowledge/crocmobile-bridge.md`, "Transport"). |
+| verification words | Two words (one even and one odd word of the PGP word list, 16 bits) that both people compare before any file moves, when either side ran croc's `--confirm`. The app calls the setting **Compare Verification Words**, answers with **They Match** or **They Don't Match**, and never lets auto-accept answer them. A mismatch fails both sides (`verifyRefused`, `verifyDeclined`). Also called SAS in croc's source. See `docs/knowledge/crocmobile-bridge.md`, "Verification words", and `docs/THREAT-MODEL.md`. |
 
 ## Go bridge
 

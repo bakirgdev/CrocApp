@@ -32,6 +32,10 @@ Every transfer uses a fresh code. Whoever has it before the transfer completes c
 
 You stay in control: a receive shows the file list and waits for you to accept or decline, unless you turn on **Auto-Accept Transfers**.
 
+## Verification words
+
+**Compare Verification Words** (off by default, or the other person's `--confirm`) shows both devices two words before anything moves. Compare them with the other person over a channel you trust: if the words differ, tap **They Don't Match** and the transfer stops. The words come from the same key exchange as the transfer, so someone who sits between the two devices and knows the code shows each of them different words, except with a chance of about 1 in 65,536 per attempt (16 bits). A match proves the two devices share one exchange, not who the other person is. CrocApp keeps no earlier answer: a reconnect asks again, with new words. They are never in a notification, **Auto-Accept Transfers** never answers them, and [Send as link](guide/send-as-link.md) does not use them. See [Code phrases and links](guide/code-phrases.md#verification-words).
+
 ## What each server sees
 
 | Server | When | What it can see |

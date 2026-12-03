@@ -69,6 +69,8 @@ croc send --transport relay file.txt
 | **Patterns, one per line** and **Respect .gitignore** | `--exclude` and `--git` |
 | **Auto-Accept Transfers** | `--yes` |
 | **Confirm on Both Sides** | `--ask` |
+| **Compare Verification Words** | `--confirm` (croc 11.6.8 or later) |
+| Advanced: **Letter Codes** | `--letters` |
 | Advanced: **SOCKS5 Proxy**, **HTTP Proxy** | `--socks5`, `--connect` |
 | Advanced: **Sender IP** | `--ip` |
 | Advanced: **Send Speed Limit** | `--throttleUpload` |

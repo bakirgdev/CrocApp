@@ -26,6 +26,7 @@ import Testing
         #expect(!s.useGitIgnore)
         #expect(!s.autoAccept)
         #expect(!s.bothSidesConfirm)
+        #expect(!s.compareVerificationWords)
         #expect(s.whenFileExists == .keepBoth)
         #expect(s.storedServer == "https://getcroc.com")
         #expect(s.showInMenuBar)
@@ -46,6 +47,7 @@ import Testing
         s.useGitIgnore = true
         s.autoAccept = true
         s.bothSidesConfirm = true
+        s.compareVerificationWords = true
         s.whenFileExists = .replace
         s.storedServer = "https://store.example"
         s.showInMenuBar = false
@@ -63,6 +65,7 @@ import Testing
         #expect(r.useGitIgnore)
         #expect(r.autoAccept)
         #expect(r.bothSidesConfirm)
+        #expect(r.compareVerificationWords)
         #expect(r.whenFileExists == .replace)
         #expect(r.storedServer == "https://store.example")
         #expect(!r.showInMenuBar)
@@ -97,6 +100,8 @@ import Testing
             ("useGitIgnore", \.useGitIgnore),
             ("autoAccept", \.autoAccept),
             ("bothSidesConfirm", \.bothSidesConfirm),
+            ("compareVerificationWords", \.compareVerificationWords),
+            ("letterCodes", \.letterCodes),
         ]
         for (name, path) in bools {
             let storage = MemorySettingsStorage()
@@ -133,10 +138,12 @@ import Testing
         #expect(
             Set(AppSettings.Key.allCases.map(\.rawValue)) == [
                 "settings.advanced.disableLocal",
+                "settings.advanced.letterCodes",
                 "settings.advanced.peerIP",
                 "settings.advanced.throttleUpload",
                 "settings.autoAccept",
                 "settings.bothSidesConfirm",
+                "settings.compareVerificationWords",
                 "settings.excludePatterns",
                 "settings.haptics",
                 "settings.lastReviewPromptVersion",

@@ -16,6 +16,10 @@ final class TransferController {
         case waiting(code: String)
         case connecting
         case confirmSend
+        /// croc asks this side to compare these two words with the other
+        /// person. Answered with `verify(match:)`; a second challenge (after a
+        /// reconnect) replaces the words.
+        case verify([String])
         case incoming(FileList, conflicts: [String], blocked: [String])
         /// Bytes are moving. How far is `progress`, so a tick leaves the
         /// phase alone.
@@ -27,7 +31,7 @@ final class TransferController {
         /// The case without its payload: what a view keys a cross-fade on, so
         /// a progress tick or a changed offer does not replay it.
         enum Kind: Hashable {
-            case idle, starting, waiting, connecting, confirmSend, incoming
+            case idle, starting, waiting, connecting, confirmSend, verify, incoming
             case transferring, done, stored, failed
         }
 
@@ -38,6 +42,7 @@ final class TransferController {
             case .waiting: .waiting
             case .connecting: .connecting
             case .confirmSend: .confirmSend
+            case .verify: .verify
             case .incoming: .incoming
             case .transferring: .transferring
             case .done: .done
@@ -48,17 +53,19 @@ final class TransferController {
 
         var needsAnswer: Bool {
             switch self {
-            case .confirmSend, .incoming: true
+            case .confirmSend, .verify, .incoming: true
             default: false
             }
         }
 
         /// Cancel is on screen, or would be: not at the accept gate, where it
         /// would answer the sender on the user's behalf (components.md →
-        /// AcceptGate), and not once the transfer has ended.
+        /// AcceptGate), and not once the transfer has ended. The words screen
+        /// has one: Cancel there ends the transfer without saying the words
+        /// differ.
         var canCancel: Bool {
             switch self {
-            case .starting, .waiting, .connecting, .confirmSend, .transferring: true
+            case .starting, .waiting, .connecting, .confirmSend, .verify, .transferring: true
             default: false
             }
         }
@@ -186,7 +193,12 @@ final class TransferController {
 
     /// Names (paths relative to the receive folder) the sender offered in the
     /// current or last receive. Shortcuts uses them to hand the files back.
+    /// Empty for a text offer, whose placeholder file is no name to show.
     private(set) var offeredFileNames: [String] = []
+
+    /// The transfer in flight, or the last one, carries text. croc names its
+    /// payload `croc-stdin-*`, so the screens say "Text" instead of that name.
+    private(set) var isTextTransfer = false
 
     /// File and folder names of the current or last send, from its request.
     /// Empty for a text send, whose payload must never be shown as a name.
@@ -243,6 +255,7 @@ final class TransferController {
         startedAt = .now
         direction = request.direction
         isStoredTransfer = request.isStored
+        if case .sendText = request { isTextTransfer = true } else { isTextTransfer = false }
         let call = EngineStart(request, settings: settings)
         let relay: AppSettings.RelayKind =
             if case .receive = request { settings.receiveRelayKind } else { settings.relayKind }
@@ -328,6 +341,19 @@ final class TransferController {
         }
         // Decline: croc notifies the sender (SendError path) and the session
         // ends with a failed/done event; phase advances from the stream.
+    }
+
+    /// Answer the verification words of `.verify`: `match` only when both
+    /// people saw the same two. A mismatch ends the transfer with
+    /// `verifyRefused` here and `verifyDeclined` on the other device, which
+    /// arrives as a failure (a mismatch is not a neutral decline). Does nothing
+    /// outside `.verify`, so a late tap cannot answer the next challenge.
+    func verify(match: Bool) {
+        guard case .verify = phase else { return }
+        if let id = run.transferID {
+            Task { await engine.verify(id, match: match) }
+        }
+        phase = .connecting
     }
 
     /// Stops the transfer for `reason`. Only a `.cancelled` one is the user's
@@ -431,7 +457,13 @@ final class TransferController {
                 run.pendingRecord?.codeHint = CodeHint.code(code)
             }
             phase = .waiting(code: code)
+        case .verify(let words):
+            // Always for a person: neither Auto-Accept nor anything else
+            // answers the words.
+            phase = .verify(words)
         case .connected:
+            // The words wait for the person, whatever else arrives.
+            if case .verify = phase { return }
             // Both-sides confirm: gate the send behind an explicit confirm. The engine
             // keeps the answer, so confirming before croc asks is safe.
             if direction == .send, run.sendConfirmArmed {
@@ -441,7 +473,11 @@ final class TransferController {
                 phase = .connecting
             }
         case .fileList(let list):
-            let names = list.files.map(\.name)
+            // A text offer's one file is croc's own placeholder, which croc has
+            // already created in the receive folder: not a name to show, record
+            // or check for a conflict.
+            let names = list.isText ? [] : list.files.map(\.name)
+            if list.isText { isTextTransfer = true }
             if run.pendingRecord?.isSend == false {
                 offeredFileNames = names
                 run.pendingRecord?.offer(list)
@@ -456,7 +492,7 @@ final class TransferController {
             // Show the sheet immediately; a 10k-file stat scan on the main
             // actor would freeze the accept UI, so conflicts fill in async.
             phase = .incoming(list, conflicts: [], blocked: blocked)
-            guard let dir = run.outDir else { return }
+            guard let dir = run.outDir, !names.isEmpty else { return }
             let token = run.token
             Task { [weak self] in
                 let conflicts = await Self.scanConflicts(names: names, in: dir)
@@ -469,15 +505,16 @@ final class TransferController {
             // step "waiting" ticks arrive while the code screen should stay up.
             guard !p.isWaiting else { return }
             // Progress ticks keep flowing while a prompt is unanswered --
-            // never clobber .incoming/.confirmSend; respond() moves the
-            // phase forward.
+            // never clobber .incoming/.confirmSend/.verify; respond() and
+            // verify(match:) move the phase forward.
             if phase.needsAnswer { return }
             let doneBytes = p.bytesDone
             run.speed.record(doneBytes)
             speedBytesPerSec = run.speed.bytesPerSecond
             if doneBytes > 0 { run.sawTransferBytes = true }
             background.progressChanged(
-                bytesDone: doneBytes, totalBytes: p.totalSize, fileName: p.fileName)
+                bytesDone: doneBytes, totalBytes: p.totalSize,
+                fileName: isTextTransfer ? "" : p.fileName)
             progress = p
             // Only the first tick sets the phase, so whatever observes just
             // the phase does not redraw at the tick rate. Observation may skip

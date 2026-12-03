@@ -64,7 +64,8 @@ Type patterns in **Patterns, one per line** to skip matching files when you send
 ## Confirmation
 
 - **Confirm on Both Sides**: the sender also approves each transfer, through the prompt **The other device is connected**, on top of the other device's accept step. It overrides **Auto-Accept Transfers**.
-- **Auto-Accept Transfers**: off by default. When on, files from anyone who has your code are saved without a preview. Turn it on only for senders you fully trust. **When a File Already Exists** then decides between **Keep Both** (the default) and **Replace**. Unsafe file names still cancel the transfer.
+- **Compare Verification Words**: off by default. Both devices show the same two words before anything moves, and you compare them with the other person on a call or in person. It applies to sending and receiving, and not to [Send as link](send-as-link.md). The other device needs croc 11.6.8 or later, or CrocApp's current version, and CrocApp says so if it cannot compare. The words also appear when the other device asks for them, with this setting off. See [Verification words](code-phrases.md#verification-words).
+- **Auto-Accept Transfers**: off by default. When on, files from anyone who has your code are saved without a preview. Turn it on only for senders you fully trust. **When a File Already Exists** then decides between **Keep Both** (the default) and **Replace**. Unsafe file names still cancel the transfer. It never answers the verification words: they always wait for you.
 
 ## Advanced
 
@@ -78,6 +79,7 @@ Type patterns in **Patterns, one per line** to skip matching files when you send
 | HTTP Proxy | None | This device | No |
 | Sender IP | None | Receiving | No, but it must be the sender's address and port |
 | Skip Local Network | Off | Both | No |
+| Letter Codes | Off | Sending | No |
 | Send Speed Limit | No limit | Sending | No |
 
 **Network.**
@@ -88,6 +90,10 @@ Type patterns in **Patterns, one per line** to skip matching files when you send
 **Connection.**
 
 - **Skip Local Network** (off by default) stops CrocApp from looking for the other device on your local network, so a transfer goes through a relay. It applies to sending and receiving. It cannot be on together with **Local Network Only**: each switch is disabled while the other is on. A sender with it on cannot be reached by **Sender IP**.
+
+**Code.**
+
+- **Letter Codes** (off by default) makes a generated code phrase three groups of eight letters, such as `abcdefgh-ijklmnop-qrstuvwx`, instead of three words. It is harder to read aloud and harder to guess. A code you type yourself is unchanged, and so is Send as link. The other device just types the code.
 
 **Performance.**
 

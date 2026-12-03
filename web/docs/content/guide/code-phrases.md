@@ -8,6 +8,8 @@ description: What a CrocApp code phrase is, how to share one by voice, QR code o
 
 A code phrase looks like `cape-junky-widow`: three random words, new for every transfer. Entering it on the other device is all that is needed. It finds the other device and proves both sides know the same phrase, so a wrong code fails at once. [Security and privacy](../security-and-privacy.md#how-a-transfer-is-protected) explains why.
 
+With **Letter Codes** on in [Settings](settings.md#advanced), a generated code is three groups of eight letters instead, such as `abcdefgh-ijklmnop-qrstuvwx`: harder to read aloud and harder to guess.
+
 Each code works for one transfer and expires with it. Anyone who has the code before the transfer completes can join it, so share it only over a channel you trust.
 
 ## Share a code
@@ -32,6 +34,15 @@ Opening, pasting or scanning a link takes you to **Receive** with the code fille
 The page at `crocapp.dev/r/` reads the code from the part of the address after the `#`. Browsers never send that part to a server, and the page makes no network request. It offers to open CrocApp, get it, or receive in a browser.
 
 **Receive in Your Browser** goes to croc's own web app, not part of CrocApp. See [Receiving in a browser](../security-and-privacy.md#receiving-in-a-browser) for what that means for your code.
+
+## Verification words
+
+With **Compare Verification Words** on in [Settings](settings.md#confirmation), or when the other person runs croc with `--confirm`, both devices show the same two words before anything moves. Compare them with the other person over a channel you already trust, such as a call or in person, not by sending them through the transfer. Tap **They Match** if both devices show the same two words. Tap **They Don't Match** if they differ: the transfer stops on both devices and nothing is sent. Someone else may have had the code, so start again with a new code.
+
+- The words appear on both devices, whichever one asked. A reconnect asks again, with new words, because CrocApp keeps no earlier answer.
+- **Auto-Accept Transfers** never answers them, and a notification never shows them.
+- The other device needs croc 11.6.8 or later to compare. Without it, the transfer fails with "The other device can't compare words": update croc there, or turn the setting off.
+- [Send as link](send-as-link.md) has no second person to compare with, so it does not use them.
 
 ## Custom codes
 

@@ -1,3 +1,4 @@
+import Accessibility
 import CrocKit
 import SwiftUI
 
@@ -121,6 +122,10 @@ struct TransferStatusView: View {
         case .confirmSend:
             cancelAction
             resultAction("Send") { controller.respond(accept: true) }
+        case .verify:
+            cancelAction
+            destructiveAction("They Don't Match") { controller.verify(match: false) }
+            resultAction("They Match") { controller.verify(match: true) }
         default:
             if controller.phase.canCancel { cancelAction }
         }
@@ -143,7 +148,7 @@ struct TransferStatusView: View {
         VStack(spacing: 16) {
             DirectionHeader(
                 direction: controller.direction, pulses: phaseKind == .waiting,
-                awaitsAnswer: phaseKind == .incoming)
+                awaitsAnswer: phaseKind == .incoming || phaseKind == .verify)
             // A stored transfer meets no relay, so only its send says where the
             // files are held; a stored receive says nothing.
             if controller.isStoredTransfer, controller.direction == .send {
@@ -165,6 +170,8 @@ struct TransferStatusView: View {
             earlyPhase("Connecting…")
         case .confirmSend:
             confirmSendView
+        case .verify(let words):
+            verifyView(words)
         case .waiting(let code):
             waitingView(code: code)
         case .incoming(let list, let conflicts, let blocked):
@@ -332,6 +339,23 @@ struct TransferStatusView: View {
         }
     }
 
+    // MARK: - Verification words
+
+    /// Always waits for a person: nothing answers it (not Auto-Accept, not a
+    /// timer), and it is not dismissible. A new challenge replaces the words.
+    private func verifyView(_ words: [String]) -> some View {
+        VStack(spacing: 16) {
+            VerificationWords(words: words)
+            Text(VerificationWords.instruction)
+                .multilineTextAlignment(.center)
+        }
+        .onChange(of: words, initial: true) {
+            AccessibilityNotification.Announcement(
+                String(localized: "Verification words are waiting for your answer")
+            ).post()
+        }
+    }
+
     // MARK: - Incoming (accept gate)
 
     @ViewBuilder private func incomingActions(conflicts: [String], blocked: [String]) -> some View {
@@ -360,10 +384,14 @@ struct TransferStatusView: View {
             VStack(alignment: .leading) {
                 // The sender's name until the transfer is cancelled, which an
                 // auto-accepted blocked name can reach first.
-                Text(ReceivedName.shown(p.fileName))
-                    .font(.callout)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                Text(
+                    controller.isTextTransfer
+                        ? String(localized: "Text", comment: "What a text transfer is called.")
+                        : ReceivedName.shown(p.fileName)
+                )
+                .font(.callout)
+                .lineLimit(1)
+                .truncationMode(.middle)
                 ForwardProgressBar(
                     fraction: fileFraction,
                     resetKey: ProgressScope(file: p.currentFile, size: p.fileSize)

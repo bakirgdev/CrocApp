@@ -42,6 +42,7 @@ final class AppSettings {
         case useGitIgnore = "settings.useGitIgnore"
         case autoAccept = "settings.autoAccept"
         case bothSidesConfirm = "settings.bothSidesConfirm"
+        case compareVerificationWords = "settings.compareVerificationWords"
         case whenFileExists = "settings.whenFileExists"
         case storedServer = "settings.storedServer"
         case showInMenuBar = "settings.showInMenuBar"
@@ -56,6 +57,7 @@ final class AppSettings {
         case throttleUpload = "settings.advanced.throttleUpload"
         case peerIP = "settings.advanced.peerIP"
         case disableLocal = "settings.advanced.disableLocal"
+        case letterCodes = "settings.advanced.letterCodes"
     }
 
     @ObservationIgnored private let storage: any SettingsStorage
@@ -74,6 +76,11 @@ final class AppSettings {
     var useGitIgnore: Bool { didSet { save(useGitIgnore, .useGitIgnore) } }
     var autoAccept: Bool { didSet { save(autoAccept, .autoAccept) } }
     var bothSidesConfirm: Bool { didSet { save(bothSidesConfirm, .bothSidesConfirm) } }
+    /// Both people compare two words before anything moves (croc `--confirm`).
+    /// Live sends and receives only; a stored transfer has no second person.
+    var compareVerificationWords: Bool {
+        didSet { save(compareVerificationWords, .compareVerificationWords) }
+    }
     /// Used under auto-accept; the incoming sheet asks instead.
     var whenFileExists: FilePolicy {
         didSet { save(whenFileExists.rawValue, .whenFileExists) }
@@ -133,6 +140,9 @@ final class AppSettings {
     /// Skips the local network for transfers: no LAN discovery or local relay.
     /// croc's `--no-local`. Excludes `onlyLocal`.
     var disableLocal: Bool { didSet { save(disableLocal, .disableLocal) } }
+    /// Send only: a generated code is three groups of eight letters instead of
+    /// three words (croc's `--letters`). A code the user types is unchanged.
+    var letterCodes: Bool { didSet { save(letterCodes, .letterCodes) } }
     /// Proxies may carry credentials: Keychain only, see `persistProxy`.
     var socks5Proxy: String {
         didSet { secretEdited(.socks5Proxy) }
@@ -219,6 +229,7 @@ final class AppSettings {
         useGitIgnore = Self.read(storage, .useGitIgnore, default: false)
         autoAccept = Self.read(storage, .autoAccept, default: false)
         bothSidesConfirm = Self.read(storage, .bothSidesConfirm, default: false)
+        compareVerificationWords = Self.read(storage, .compareVerificationWords, default: false)
         whenFileExists =
             (storage.object(forKey: Key.whenFileExists.rawValue) as? String)
             .flatMap(FilePolicy.init(rawValue:)) ?? .keepBoth
@@ -237,6 +248,7 @@ final class AppSettings {
         throttleUpload = Self.read(storage, .throttleUpload, default: croc.throttleUpload)
         peerIP = Self.read(storage, .peerIP, default: croc.peerIP)
         disableLocal = Self.read(storage, .disableLocal, default: croc.disableLocal)
+        letterCodes = Self.read(storage, .letterCodes, default: croc.letters)
         socks5Proxy = secrets.get(account: Self.socks5ProxyAccount) ?? ""
         httpProxy = secrets.get(account: Self.httpProxyAccount) ?? ""
     }
@@ -300,13 +312,14 @@ final class AppSettings {
         throttleUpload = croc.throttleUpload
         peerIP = croc.peerIP
         disableLocal = croc.disableLocal
+        letterCodes = croc.letters
         socks5Proxy = ""
         httpProxy = ""
         flushSecrets()
     }
 
     var advancedIsDefault: Bool {
-        throttleUpload.isEmpty && peerIP.isEmpty && !disableLocal
+        throttleUpload.isEmpty && peerIP.isEmpty && !disableLocal && !letterCodes
             && socks5Proxy.isEmpty && httpProxy.isEmpty
     }
 

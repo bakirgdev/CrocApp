@@ -31,6 +31,10 @@ If CrocApp can't use the folder you pick, it says so and keeps the current one.
 
 On a Mac you can also change it in [Settings](settings.md) under **Save Received Files To**.
 
+## Compare the words
+
+If **Compare Verification Words** is on, or the sender asked for them, two words appear first, before any file list. Compare them with the sender on a call or in person, then tap **They Match** or **They Don't Match**. A mismatch stops the transfer on both devices, and the sender needs a new code. **Auto-Accept Transfers** never answers them. See [Code phrases and links](code-phrases.md#verification-words).
+
 ## Accept or decline
 
 After you tap **Receive** and connect, CrocApp lists the files with sizes and a total. Tap **Accept** to start, or **Decline** to refuse. Both stay at the bottom of the screen while a long list scrolls above them. Decline is the only way out at this point. If the sender turned on **Confirm on Both Sides**, they confirm too.
@@ -64,7 +68,7 @@ If croc finishes without marking the transfer successful, CrocApp says **Transfe
 
 Open the folder with **Show in Finder** (Mac) or **Open in Files** (iOS). On iOS, **Open in Files** and **Show in Files** appear only when the destination is the default Documents folder. If you picked another folder, open it from the Files app.
 
-A received text snippet shows as **Received text** with **Copy Text**.
+A received text snippet shows as **Received text** with **Copy Text**. Before you accept it, the offer reads **Text** with its size, and it never asks whether to replace a file.
 
 The Mac **File** menu also has **Show Receive Folder in Finder**, and iPad has **Show Receive Folder in Files**. Both use ⇧⌘R.
 

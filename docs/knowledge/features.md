@@ -37,6 +37,8 @@ Statuses: **shipped** (in the code) and **skipped** (deliberately not offered).
 | Skip Local Network (Settings > Advanced; refused together with Local Network Only) | `--no-local` | all | shipped |
 | Auto-Accept Transfers (off by default, warning shown) | `--yes` | all | shipped |
 | Confirm on Both Sides | `--ask` | all | shipped |
+| Compare Verification Words (off by default): both people compare two words before any file moves. A peer's own `--confirm` asks this side too, and Auto-Accept never answers them | `--confirm` | all | shipped |
+| Letter Codes (Settings > Advanced, off by default): a generated code is three groups of eight letters; send only | `--letters` | all | shipped |
 | SOCKS5 proxy (Settings > Advanced) | `--socks5` | all | shipped |
 | HTTP proxy | `--connect` | all | shipped |
 | Upload speed limit (sender side) | `--throttleUpload` | all | shipped |
@@ -128,6 +130,7 @@ Details:
 | `--multicast`, `--internal-dns`, `--no-multi`, `--exclude-file` | Removed in 1.3.0 to keep Advanced to what people need: they were rare, and `--internal-dns` sends a relay's name to 18 public DNS servers in plain text. The engine uses croc's default for each (`buildCrocOptions` sets the multicast group `239.255.255.250`, as the CLI does). **Exclude from sends** in Settings still matches substrings (`--exclude`) |
 | `--port`, `--transfers` | The base port and the number of transfer ports matter only to a peer that dials this device directly, and the engine fixes them at croc's defaults (9009 and 4). A receiver reaches a CrocApp sender with **Sender IP** on 9009 |
 | `--debug`, `--quiet`, `--testing` | Developer output. `--debug` would put more into croc's stderr, and `--quiet` silences stderr for the whole process (`session.go`, `Quiet`) |
+| Symlink options | croc 11.6.8 sends a symlink whose target stays inside the sent folder as a link, and skips one with an absolute target (`what-is-croc.md`, "Feature surface"). CrocApp has no setting for it and lists whatever croc offers |
 | `--ignore-stdin`, `--disable-clipboard`, `--extended-clipboard` | The engine always sets the first two (no stdin, and the app has its own **Copy Code** with a clipboard expiry). The extended clipboard command is CLI only |
 | `croc ssh` | A shared terminal. It has no meaning in a file-transfer app |
 | `croc relay` | A relay server. CrocApp is a client: it uses a relay's address and password from Settings, and a relay is run with the croc CLI |

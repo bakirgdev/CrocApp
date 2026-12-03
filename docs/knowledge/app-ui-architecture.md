@@ -17,7 +17,7 @@ ContentView → one TabView, .tabViewStyle(.sidebarAdaptable), selection: $route
   How It Works: a sheet over any tab (router.showsHowItWorks)
   each transfer screen: controller.isActive and a matching direction ? TransferStatusView() : input form
 TransferStatusView renders every non-idle phase; IncomingRequestView = accept gate
-Shared pieces (Views/): DropZone, CodePhraseDisplay, DirectionHeader, ForwardProgressBar, PhoneHaptics; Support/Inflected.swift
+Shared pieces (Views/): DropZone, CodePhraseDisplay, VerificationWords, DirectionHeader, ForwardProgressBar, PhoneHaptics; Support/Inflected.swift
 QRCodeView (cross-platform gen) / QRScannerView.swift (whole file #if os(iOS), VisionKit)
 ```
 
@@ -53,7 +53,7 @@ Construction order in `CrocAppApp.init` matters: `AppSettings` (on in-memory sto
 
 It reaches the engine through the `TransferEngine` protocol. `init(settings:vault:engine:)` defaults to `CrocEngine()`, so the app passes none. `app/CrocAppTests/TransferControllerTests.swift` passes `FakeTransferEngine`, which emits events one at a time and records every call, and checks the rules below against it. `TransferFailureTests` and `EngineStartTests` check the failure mapping and the engine options with no engine at all. A change to one of these rules needs its test updated in the same change.
 
-`Phase`: `idle` → `starting` → `waiting(code)` / `connecting` → `confirmSend` | `incoming(FileList, conflicts, blocked)` → `transferring` → `done(Summary, receivedText?)` | `stored(StoredReceipt)` | `failed(TransferFailure)`. Views switch on it. `reset()` has no guard, but the UI offers it only from a terminal phase. The controller's per-transfer state (end reason, tasks, transfer ID, scopes, output folder, history draft) is one private `Run` that `start(_:)` and `reset()` replace. `currentCode`, `offeredFileNames` and `storedReceiptSaved` stay outside it, because a Shortcuts action reads them after the transfer ends, and `run()` clears them.
+`Phase`: `idle` → `starting` → `waiting(code)` / `connecting` → `verify([String])` | `confirmSend` | `incoming(FileList, conflicts, blocked)` → `transferring` → `done(Summary, receivedText?)` | `stored(StoredReceipt)` | `failed(TransferFailure)`. Views switch on it. `reset()` has no guard, but the UI offers it only from a terminal phase. The controller's per-transfer state (end reason, tasks, transfer ID, scopes, output folder, history draft) is one private `Run` that `start(_:)` and `reset()` replace. `currentCode`, `offeredFileNames` and `storedReceiptSaved` stay outside it, because a Shortcuts action reads them after the transfer ends, and `run()` clears them.
 
 The controller is the one `@Observable` the views use. Its pure pieces live in their own files under `Models/`:
 
@@ -71,7 +71,9 @@ The controller is the one `@Observable` the views use. Its pure pieces live in t
 
 ### Event handling
 
-- **`.progress` ticks (about 10 Hz) keep arriving while the accept prompt is unanswered, and must not clobber `.incoming`.** If they do, croc waits for an answer forever. The same guard protects `.confirmSend`. Ticks with `step == "waiting"` are ignored.
+- **`.progress` ticks (about 10 Hz) keep arriving while the accept prompt is unanswered, and must not clobber `.incoming`.** If they do, croc waits for an answer forever. The same guard protects `.confirmSend` and `.verify` (`Phase.needsAnswer`), and `.connected` leaves `.verify` alone too.
+- **`.verify(words:)` always waits for a person.** `handle(.verify)` sets `.verify(words)` in any direction and from any phase, so a second challenge replaces the words, and nothing answers it: not auto-accept (`autoAcceptActive` only skips the file prompt, croc's `NoPrompt`), not a timer. `verify(match:)` answers through `engine.verify(id, match:)` and moves to `.connecting`; outside `.verify` it does nothing, so a late tap cannot answer the next challenge. A mismatch sets no `EndReason`: the engine's `verifyRefused` (this side) or `verifyDeclined` (the other) arrives as a failure, and neither is `endedByUser`, because a mismatch is a security signal and not a neutral decline. **Cancel** on the words screen is the user's own and ends neutral.
+- **A text offer** (`FileList.isText`) has one file, croc's `croc-stdin-*` placeholder, which croc has already created in the receive folder. The controller sets `isTextTransfer`, keeps `offeredFileNames` empty, lists no blocked names, skips the conflict scan (it would find that file and ask "Replace?") and records a text snippet with no names (`HistoryDraft.offer`). Views draw "Text" instead of `p.fileName` while `isTextTransfer` is set, a notification of a text offer carries no name, and the Live Activity gets no file name. Ticks with `step == "waiting"` are ignored.
 - **A failure is picked by `EngineFailure.code`, never by text.** `TransferFailure(_:situation:)` checks the user's own cancel ("Transfer cancelled") and decline ("You declined the transfer") first, then maps the code. Those two set `endedByUser` and have no detail, because a cancel or decline the user made is not a failure (`design/voice.md`, "Errors").
 - It never shows `failure.message`: croc's wording changes per release, and a recovered panic carries a stack trace.
 - Each failure has a `remedy`: `.tryAgain`, `.openSettings(SettingsPlace)`, or nil when retrying would not help (`design/components.md`, "StatusBlock"). `TransferFailureTests` pins the remedy of every code.
@@ -83,6 +85,7 @@ The controller is the one `@Observable` the views use. Its pure pieces live in t
 - A cancel before the ID exists cancels `startTask`, the task awaiting the engine's start, and `CrocEngine` then cancels the start in Go (`CrocmobileCancelStart`). The start runs in its own task because cancelling `streamTask` would also end the event loop. `run()` still cancels by ID once a start returns, in case it finished first.
 - The auto-accept block cancels with `cancel(reason: .unsafeName)`, not the user's `.cancelled`. `TransferFailure.blockedAutoAccept` has `endedByUser` false, so the failure haptic plays: the user tapped nothing.
 - Why a transfer ended besides its result is one `TransferController.EndReason` (`declined`, `cancelled`, `backgroundExpired`, `unsafeName`), kept in the controller's private `Run`. When several apply, the later case in that order wins, so a Cancel tap after the block still reads as the block. The History status follows `EndReason.recordStatus`.
+- The four verification codes map in `TransferFailure.copy`: `verifyRefused` says this side found the words differ, and `verifyDeclined` says only that the other device ended the comparison, because it also arrives when the other device cancels or the connection drops while the words are shown. Both say nothing moved and that someone else may have had the code (a send offers **Try Again**, which makes a new code unless the code was typed, and a receive offers **Done** alone, because the sender's code is spent); `verifyUnsupported` says the other device needs croc 11.6.8 or later and offers **Open Settings** (**Compare Verification Words**); `verifyFailed` offers **Try Again**.
 - Failure precedence, highest first: code `engineStuck`, `unsafeName`, `backgroundExpired`, the auto-accept-versus-remote-`--ask` case, then `cancelled` and `declined`, then the code. `TransferFailure.Situation` carries the end reason, so `handle(.failed)` and the `catch` in `run()` share the one mapping, and a thrown expiry keeps the resume hint. `engineStuck` shows its copy over a Cancelled record.
 - `engineStuck` outranks a Cancel tap too. Only a relaunch frees the engine, and every later start fails the same way. It offers no **Try Again**, and `endedByUser` is false.
 - `textTooLong` (croc refused a text offer over its 1 MiB limit) asks the sender to send it as a file, with no **Try Again**: the same text would fail again.
@@ -157,6 +160,8 @@ Every automatic or stored behavior has a visible switch in Settings, or a stated
 | Update check, Direct build only | **Check for Updates Automatically**, which is Sparkle's own setting | off until the user answers Sparkle's prompt | Sparkle's defaults (`AppUpdater`). The App Store build has no check |
 | Receive folder | **Save Received Files To** (Change, Reset) | `~/Downloads/CrocApp`, or the app's Documents | bookmark in `UserDefaults` (`OutputFolderStore`) |
 | Haptics, iPhone | **Haptics** (`haptics`) | on | `phoneHaptic` |
+| Comparing two words with the other person before anything moves | **Compare Verification Words** (`compareVerificationWords`), in Confirmation. A peer's own `--confirm` asks this side whatever the switch says, and Auto-Accept never answers them | off | `EngineStart` (`EngineOptions.confirm`, live sends and receives only) |
+| Generated codes as three groups of eight letters | **Letter Codes** (`letterCodes`, key `settings.advanced.letterCodes`), in Advanced; send only, and a typed code or a stored transfer ignores it | off | `EngineStart` (`EngineOptions.letters`, sends only) |
 | Copied code or link leaves the pasteboard after 5 minutes (macOS clears it while the app runs; iOS sets an expiry) | none: it protects a secret and discards the user's data only if the user has not copied anything since | always | `Clipboard.copySecret` |
 | Staged copies of shared files and photos | none: deleted with the row, the screen or the next launch's sweep. Only the user's own staged files | n/a | `SendStaging` |
 | Receipt of a Send as Link upload, kept until the link expires so it can be revoked | none: the user started the upload, and the receipt is the only way to revoke it | n/a | Keychain (`StoredTransferVault`) |
@@ -176,6 +181,8 @@ Relay strings use `""` for "croc default" (the `TextField` prompt reads "Public 
 **About and privacy link.** `Views/AboutSection.swift` is the last `Form` section of the macOS General tab and of the iOS `SettingsScreen`. It shows the version (`CFBundleShortVersionString` and `CFBundleVersion`), **Privacy Policy**, **Support** and **croc License** links, then **Rate CrocApp** (App Store builds, `#if !DIRECT`) or **Support CrocApp** (disk image build, `#if DIRECT`), and a footer with the attribution croc's MIT license requires (`design/brand.md`, "Attribution and legal"). The app and Direct targets also set `NSHumanReadableCopyright`. The URLs and the version string live in `Support/AppInfo.swift`, and `AppInfoTests` checks that each link is a well-formed https URL.
 
 On macOS, `AppCommands` replaces the `.appInfo` group with an **About CrocApp** button. It calls `NSApplication.orderFrontStandardAboutPanel(options:)` with a linked "Privacy Policy" `.credits` string. The Direct build's `UpdateCommands` still attaches after that group.
+
+**Verification words** (`Phase.verify`, `Views/VerificationWords.swift`). croc asks this side to compare two words with the other person, on a send or a receive, before any file list or connection, because either side's `--confirm` asks both. The transfer screen shows the direction header (**Review**), the two words in a `GroupBox` (mono, `.largeTitle`, one per line, announced as "Verification words" with the words as the value), one instruction ("Compare these words with the other person, on a call or in person. Do both match?") and the actions **Cancel**, **They Don't Match** (destructive) and **They Match** (prominent). The screen is an `ActionScreen`, so it follows the iPhone Duo fold rules of the other answer screens. A new challenge announces once. It is not dismissible, its tab carries **Review**, the Dock badge shows "1", the notification says "Verification words are waiting for your answer" and never carries the words, the iPhone haptic is `.warning` as for an incoming request, and the menu bar window answers inline with the words and the same two buttons.
 
 `Phase.confirmSend` is the sender side of croc `--ask`. It is entered at `.connected` when **Confirm on Both Sides** is on, and it is progress-guarded like `.incoming`. Accept is `respond(true)`, decline is `cancel()`, and its Cancel button is a destructive `.glass` button.
 
@@ -253,7 +260,7 @@ Neither surface owns transfer state. Both drive the one `TransferController`, so
 - `awaitCode()` ends at `.waiting`, so the send actions return there and not at the end of the transfer. `awaitReceive()` ends at `.done`. `.failed` becomes `TransferIntentError.failed` with the failure's title and detail.
 - The action finds what a receive wrote with `ReceivedItems.locateFiles`, the files behind every offered name (folders expanded), resolved as `ReceivedItems.locate` resolves a file. croc keeps the sender's modification dates, so it tells new files apart by creation date: `name.ext`, or its Keep Both copy `name (n).ext`, created since the action started. `controller.offeredFileNames` gives the names.
 - `IntentStaging` writes files that arrive without a usable file URL, and a received text as `Received text.txt`, under `ShortcutsFiles` in the temporary directory. A send outlives its action, so nothing is deleted on return. `SendFilesIntent` sweeps the folder at the start of the next send.
-- A shortcut does not answer the accept prompt. Auto-accept applies as usual, and Keep Both or Replace follows the setting.
+- A shortcut does not answer the accept prompt or the verification words, which wait in the app. Auto-accept applies as usual, and Keep Both or Replace follows the setting.
 
 **History entities.**
 - `Intents/HistoryEntity.swift` is the `AppEntity` for a record: name, direction, status, date, file names, size. Never the code phrase or code hint. `HistoryEntityQuery` answers Shortcuts (by id, by name, and a Find Transfers action with date, direction, status and name filters). `OpenTransferIntent` opens the record's detail in History (`AppRouter.openHistory(record:)`), or the list when the record is gone.
@@ -302,7 +309,7 @@ What the app puts outside its windows. **On any glanceable surface, never show**
 
 **Notifications** are local only (`Models/TransferNotifier.swift`, `Platform/SystemNotificationCenter.swift`).
 - `TransferNotifier` observes the controller's phase with `Observations`, so `TransferController` knows nothing about it. `TransferNotifier.notice(for:)` decides which phase notifies and what it says; a fake `NotificationPosting` tests it.
-- Notifies for `.done`, `.stored`, `.failed` (not the user's own cancel or decline), `.incoming` and `.confirmSend`. Posted only while the app is not active, replaces the one on screen, and is removed when the phase leaves it.
+- Notifies for `.done`, `.stored`, `.failed` (not the user's own cancel or decline), `.incoming`, `.confirmSend` and `.verify`. Posted only while the app is not active, replaces the one on screen, and is removed when the phase leaves it.
 - Two settings: **Notifications** (on by default; the system prompt comes with the first transfer, or when the switch is turned on) and **Show File Names in Notifications** (off by default; the title is generic and a failure body is the failure's title, which names no file).
 - Interruption level is active, never time sensitive or critical, and there is no sound. The `transfer` category carries `hiddenPreviewsBodyPlaceholder`, so a body with names is hidden when the user hides previews.
 - A tap selects the Send or Receive tab of the transfer (`AppRouter.selection`). There are no notification actions: the accept gate must be on screen before a yes.
@@ -330,6 +337,8 @@ What the app puts outside its windows. **On any glanceable surface, never show**
 | --- | --- | --- |
 | Notification: a request waits | Files are waiting for your answer | the file name or count, if the switch is on |
 | Notification: both-sides confirm on a send | The other device is waiting for you to send | |
+| Notification: verification words wait | Verification words are waiting for your answer | never the words |
+| Notification: a text waits | Text is waiting for your answer | never the text |
 | Notification: a transfer finished | Transfer complete, or Transfer finished with errors | the file name or count of a receive, if the switch is on |
 | Notification: a link is ready | Link ready | |
 | Notification: a transfer failed | Transfer failed | the failure's title |
@@ -347,6 +356,8 @@ A row's label names the thing, in Title Case, as a noun phrase, never "Enable" o
 | --- | --- |
 | **Save Transfer History** | Finished transfers are listed in History, which stays on this device. |
 | **Notifications**, **Show File Names in Notifications** (the second is disabled while the first is off) | When CrocApp is in the background, a transfer that finishes, fails or needs your answer sends a notification. It never shows a code phrase or link, and shows file names only if you turn that on. CrocApp asks the system for permission when you start your first transfer. |
+| **Compare Verification Words** (in Confirmation, above the Auto-Accept footer) | Both devices show two words before anything moves, and you compare them with the other person. Send as Link does not use them. |
+| **Letter Codes** (in Advanced) | Generated codes become three groups of eight letters, harder to read aloud and harder to guess. Sending only. |
 | **Haptics** (iPhone only) | A short tap when you copy or scan a code, and when a transfer finishes, fails or needs your answer. |
 | Section "Saved codes": **Add Saved Code**, one row per name | A saved code is kept in this device's Keychain and never synced. Using it again means it is no longer single-use: anyone who learns it and connects first can receive your next transfer. |
 
@@ -426,6 +437,8 @@ Caps: a record keeps at most 20 names (`maxNames`) and 200 bookmarks (`maxBookma
 The scan is asynchronous. `.incoming` is shown immediately with `conflicts: []`. `Self.scanConflicts` runs in `Task.detached` and stats off the main actor. The write-back happens only when the result is non-empty, only `if case .incoming`, and only if `Run.token` still matches the value captured at `.fileList`.
 
 The shape check alone is not enough: a scan can outlive a whole fast transfer and land on the next one's `.incoming`. A synchronous scan froze the accept UI on large file lists.
+
+A text offer skips the scan: `names` is empty, so there is nothing to stat. croc created its `croc-stdin-*` placeholder in the receive folder before the offer, and the scan used to find it, so every first text receive asked "Replace?".
 
 With conflicts, the sheet offers Decline, Replace and Keep Both (Keep Both prominent) and a banner. Without conflicts, or while the scan runs, it offers a single Accept, which means Keep Both. A zipped folder arrives as one `.zip` name, so the scan sees none of its members (#225).
 
@@ -524,6 +537,7 @@ Launch arguments drive the real controller, not the engine directly, so the veri
 - On macOS the `--auto-send` source must be container-resident (sandbox).
 - The `.confirmSend` auto-answer happens in every harness mode, with or without `--ask`.
 - `--relay ADDR` sets only the relay, so the LAN route stays on. `--disable-local` sets `settings.disableLocal` (in memory, so Advanced shows it on), to kill the LAN race: the custom-relay scenario of `verify-app-mac.sh` and `capture-screenshots.sh` pass it. It has no value, so on macOS it goes last (`scripts/verify-app-mac.sh`, `run_app`).
+- `--confirm` turns **Compare Verification Words** on for this side, and is value-less like `--ask`, so on macOS it goes last. Every harness run answers the words "match" (a CLI peer's own `--confirm` asks it in any run) and writes them to `verify-words.txt`; `--hold` parks at them. `--hold` also parks at the incoming prompt until `verify-accept.go` appears in Documents, so a script can read the parked phase first (the text-receive scenario reads `incoming conflicts=0`). A received text lands in `verify-text.txt`.
 - `--when-exists` is the policy `AutoVerify` answers the incoming sheet with. The setting itself stays Keep Both, so the late answer must reach croc.
 - The screenshot flags (`--screen`, `--stage`, `--seed-history`, `--hold`) are documented in `screenshots.md`.
 
