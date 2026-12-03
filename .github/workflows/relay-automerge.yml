@@ -1,7 +1,7 @@
 name: Relay auto-merge
 
 # Turns on auto-merge for Dependabot's croc image bumps in relay/compose.yml, so
-# they land once `ci pass` is green and Dokploy redeploys the relay. Every
+# they land once `ci pass` is green and the relay host redeploys the relay. Every
 # other Dependabot PR stays a manual merge.
 on: pull_request
 
