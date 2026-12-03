@@ -75,7 +75,8 @@ struct CodeField: View {
                 }
                 .contentShape(.rect)
                 .onTapGesture { isFocused = true }
-                .font(.body.monospaced())  // a 26-character generated code fits an iPhone-width field
+                // A 26-character generated code fits an iPhone-width field.
+                .font(.body.monospaced())
                 .tracking(0.5)
                 .focused($isFocused)
                 .submitLabel(submitLabel)
