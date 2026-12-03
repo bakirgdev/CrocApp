@@ -377,6 +377,18 @@ struct SendView: View {
         VStack(spacing: 12) {
             TextEditor(text: $draft.text)
                 .focused($textFocused)
+                #if os(iOS)
+            // Return types a newline here, so the screen needs its own way out. It
+            // sits in the navigation bar, as in Notes: a keyboard toolbar button
+            // floats over the actions row above the keyboard.
+            .toolbar {
+                if textFocused {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Done") { textFocused = false }
+                    }
+                }
+            }
+                #endif
                 .accessibilityLabel("Text to send")
                 .font(.body.monospaced())
                 .frame(minHeight: DropZone.minHeight, maxHeight: Self.textMaxHeight)

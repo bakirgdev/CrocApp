@@ -259,6 +259,25 @@ final class AppSettings {
         return .publicDefault
     }
 
+    /// Whether any relay field is set, so Settings offers the way back.
+    var hasCustomRelay: Bool {
+        !relayAddress.isEmpty || !relayAddress6.isEmpty || !relayPassword.isEmpty
+    }
+
+    /// Sets the developer's relay, whose IPv6 address and password are unused.
+    func useCrocAppRelay() {
+        relayAddress = RelayDefaults.crocAppAddress
+        relayAddress6 = ""
+        relayPassword = ""
+    }
+
+    /// Clears all three relay fields, so the engine picks from the public pool.
+    func usePublicRelayPool() {
+        relayAddress = ""
+        relayAddress6 = ""
+        relayPassword = ""
+    }
+
     /// What a receive shows as its path: straight to the sender when a sender
     /// IP is set (the engine turns the public relay pool off for it).
     var receiveRelayKind: RelayKind {

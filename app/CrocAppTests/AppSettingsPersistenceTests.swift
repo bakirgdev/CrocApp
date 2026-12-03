@@ -252,6 +252,43 @@ import Testing
         #expect(secrets.items.isEmpty)
     }
 
+    @Test func theCrocAppRelayButtonSetsTheAddressAndClearsTheRest() {
+        secrets.items["relayPassword"] = "stored"
+        let s = makeSettings()
+        s.relayAddress = "relay.example:9009"
+        s.relayAddress6 = "[::1]:9009"
+
+        s.useCrocAppRelay()
+        s.flushSecrets()
+
+        #expect(s.relayAddress == "relay.crocapp.dev:9009")
+        #expect(s.relayAddress6 == "")
+        #expect(s.relayPassword == "")
+        #expect(s.relayKind == .custom("relay.crocapp.dev:9009"))
+        #expect(secrets.items.isEmpty, "the cleared password leaves no Keychain item")
+        #expect(s.unsavedSecrets.isEmpty)
+        #expect(makeSettings().relayAddress == "relay.crocapp.dev:9009")
+    }
+
+    @Test func thePublicPoolButtonClearsAllThreeFieldsAndOnlyShowsForACustomRelay() {
+        let s = makeSettings()
+        #expect(!s.hasCustomRelay)
+
+        s.relayPassword = "hunter2"
+        #expect(s.hasCustomRelay, "a password alone is a custom relay setting")
+        s.useCrocAppRelay()
+        s.relayAddress6 = "[::1]:9009"
+        #expect(s.hasCustomRelay)
+
+        s.usePublicRelayPool()
+        s.flushSecrets()
+
+        #expect(!s.hasCustomRelay)
+        #expect(s.relayKind == .publicDefault)
+        #expect(secrets.items.isEmpty)
+        #expect(makeSettings().relayAddress == "")
+    }
+
     @Test func aFailedPasswordWriteIsShownUntilAWriteSucceeds() {
         let s = makeSettings()
         secrets.failWrites = true

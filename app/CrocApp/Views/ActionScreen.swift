@@ -45,6 +45,8 @@ struct ActionScreen<Content: View, Actions: View>: View {
                 .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // Dragging the screen down puts the keyboard away, as in Messages.
+        .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
             // Side by side when each label fits on one line, so the row keeps its
             // height; stacked when not (large text sizes, a third button).

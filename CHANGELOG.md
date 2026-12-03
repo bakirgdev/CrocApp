@@ -12,7 +12,16 @@ extra sections where a release needs them, and the project follows
 
 ### Added
 
-- CrocApp's developer runs a relay you can use instead of croc's public relays: enter `relay.crocapp.dev:9009` as the relay **Address** in Settings on both devices. It keeps no logs. The [privacy policy](https://crocapp.dev/privacy/#relay) says what it can see, and [status.crocapp.dev](https://status.crocapp.dev/) shows whether it is up.
+- CrocApp's developer runs a relay you can use instead of croc's public relays: tap **Use CrocApp's Relay** under Relay in Settings on both devices, or enter `relay.crocapp.dev:9009` as the relay **Address**. **Use Public Relay Pool** clears the relay again. CrocApp contacts the relay only after you choose it. The relay keeps no logs. The [privacy policy](https://crocapp.dev/privacy/#relay) says what it can see, and [status.crocapp.dev](https://status.crocapp.dev/) shows whether it is up.
+
+### Changed
+
+- The code phrase fields on Send and Receive show their text and prompt larger, and follow your text size setting.
+
+### Fixed
+
+- On iPhone and iPad, the keyboard over the text you send could not be put away. The screen now has a **Done** button while you type, and dragging the screen down also closes it. **Return** still starts a new line.
+- History shows the first word of a generated code phrase that has a word of 6 to 8 letters, as it does for shorter ones. Before, it showed only two letters of such a code.
 
 ## [1.3.2] - 2026-11-27
 

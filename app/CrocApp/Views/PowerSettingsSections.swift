@@ -22,7 +22,7 @@ struct PowerSettingsSections: View {
     var body: some View {
         @Bindable var settings = settings
 
-        Section("Relay") {
+        Section {
             labeled("Address") {
                 TextField(
                     "Address", text: $settings.relayAddress,
@@ -52,6 +52,19 @@ struct PowerSettingsSections: View {
                     kind: .error, title: AppSettings.secretNotSavedTitle,
                     detail: AppSettings.secretNotSavedDetail)
             }
+            if settings.relayAddress != RelayDefaults.crocAppAddress {
+                Button("Use CrocApp's Relay") { settings.useCrocAppRelay() }
+            }
+            if settings.hasCustomRelay {
+                Button("Use Public Relay Pool") { settings.usePublicRelayPool() }
+            }
+        } header: {
+            Text("Relay")
+        } footer: {
+            Text(
+                "The other device needs the same relay, set in CrocApp or with `--relay \(RelayDefaults.crocAppAddress)` in croc. [How the relay is used](https://crocapp.dev/privacy/#relay)"
+            )
+            .foregroundStyle(.secondary)
         }
 
         Section {
