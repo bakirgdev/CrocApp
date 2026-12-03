@@ -80,7 +80,7 @@ Data is DEFLATE-compressed (HuffmanOnly; `--no-compress` disables it) and chunke
 - The sender also starts a local relay and broadcasts its port over UDP multicast (`schollz/peerdiscovery`, default group 239.255.255.250 via `--multicast`, IPv4 and IPv6).
 - The receiver races discovery (200 ms search, 500 ms cap) against the relay dial, staggered by 75 ms. Whichever connection completes first wins. If the relay wins, the receiver still asks the sender for its local IPs and tries them directly. It waits up to 5 s for that answer and fails without one (`crocmobile-bridge.md`, "Start order: sender first").
 - Same-LAN transfers never touch the internet.
-- Discovery is not guaranteed. It returned zero peers every time on one AP-isolated (client isolation) network, for both the stock CLI and crocmobile. That was seen with the previous croc pin and not re-tested on v11. Root cause not isolated.
+- Discovery is not guaranteed. It returned zero peers every time on a Wi-Fi network with client isolation, for both the stock CLI and crocmobile. That was seen with the previous croc pin and not re-tested on v11. Root cause not isolated.
 - Workaround: `--ip <senderLAN-IP>:9009` on the receiver connects directly to the sender's local relay control port (the first local relay port, 9009 unless busy). It skips discovery and never touches the public relay.
 
 ### 7. Resume and integrity

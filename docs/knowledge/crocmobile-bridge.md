@@ -229,7 +229,7 @@ How Tailcat works, its 128 MiB threshold and the servers it contacts: `what-is-c
 
 ### LAN discovery
 
-- UDP multicast peer discovery can be dead on a LAN and return zero peers. It was seen on one AP-isolated network, with the previous croc pin, and not re-tested on v11. Root cause not isolated.
+- UDP multicast peer discovery can be dead on a LAN and return zero peers. It was seen on a Wi-Fi network with client isolation, with the previous croc pin, and not re-tested on v11. Root cause not isolated.
 - Fallbacks: the relay (automatic: the receiver races discovery against the relay dial) or `--ip` for a direct connection.
 - Physical iOS devices also need the restricted multicast entitlement (`apple-platform-constraints.md`, "Hard constraints", item on multicast).
 

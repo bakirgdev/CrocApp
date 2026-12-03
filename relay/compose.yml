@@ -1,12 +1,13 @@
-# The public croc relay at relay.crocapp.dev, deployed by Dokploy as a Compose
-# service (compose path ./relay/compose.yml, watch path relay/**), so a merge
-# here redeploys it and drops transfers in flight. Dependabot bumps the tag;
+# The public croc relay at relay.crocapp.dev, deployed as a Compose service
+# from this file. A merge that touches relay/ redeploys it and drops transfers
+# in flight. Dependabot bumps the tag;
 # relay-automerge.yml merges the bump once `ci pass` is green.
 services:
   croc:
     image: schollz/croc:11.6.8
     # The relay binds IPv4 and IPv6 itself and sees real client addresses for
-    # its per-source limits; Swarm ingress would NAT them and has no IPv6.
+    # its per-source limits; a published port behind container ingress would NAT
+    # them and may lack IPv6.
     network_mode: host
     restart: unless-stopped
     mem_limit: 1g
