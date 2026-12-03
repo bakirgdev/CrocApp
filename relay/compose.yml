@@ -4,7 +4,7 @@
 # relay-automerge.yml merges the bump once `ci pass` is green.
 services:
   croc:
-    image: schollz/croc:11.6.6
+    image: schollz/croc:11.6.8
     # The relay binds IPv4 and IPv6 itself and sees real client addresses for
     # its per-source limits; Swarm ingress would NAT them and has no IPv6.
     network_mode: host
