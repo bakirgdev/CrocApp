@@ -22,6 +22,7 @@ What is wired up, what was deliberately skipped, the traps in each, and how the 
 | Sparkle (SwiftPM, `CrocApp Direct` only; auto-update for the direct-download build) | `Package.resolved` under `app/CrocApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/`, minimum in the `XCRemoteSwiftPackageReference` in `project.pbxproj`; pin-watch reads `Package.resolved` against the latest release | `CrocApp Direct` build, local + CI (unsigned build step) |
 | MCP servers `xcode` (`xcrun mcpbridge`) and `gopls` (`gopls mcp`) for AI sessions | `.mcp.json` (Claude Code asks each user to approve them); `gopls` starts in `crocmobile/` because the Go module lives there, not at the repo root | local AI sessions. Use `xcode` to build, run tests, render previews and read diagnostics; it needs the project open in Xcode with MCP enabled, and never replaces the harnesses (`BUILDING.md`, "Verification harnesses"). Use `gopls` for symbol search and references in `crocmobile/` |
 | `scripts/verify-design.sh` (bash and perl, no toolchain) | none; lints the landing and docs sources for raw colors and checks that the `theme-color` literals in the landing pages, `docusaurus.config.ts` and `site.webmanifest` equal `--bg-base`. It does not check the app or contrast | local + CI (`contrast` job, shown as `design checks`, on every push and pull request) |
+| AXe (Homebrew `cameroncooke/axe/axe`) | none; drives the iOS app in a simulator for a visual check ("Driving the app for a visual check" below) | local only |
 | `cwebp` (Homebrew `webp`) | none; called by `scripts/capture-screenshots.sh --copy-web` to write the web WebP files | local only |
 | `scripts/verify-docs.sh` (pure bash and awk) | none; the rules it enforces are in `docs/AGENTS.md` | local + CI (`docs checks`, on every push and pull request, because renaming any file can break a path a doc names) |
 | `scripts/release-check.sh` (bash, awk, an authenticated `gh`) | none; mirrors the tag-run checks in `release.yml` | local only, before pushing a `v*` tag (`../RELEASING.md`, "Each release") |
@@ -44,6 +45,22 @@ What is wired up, what was deliberately skipped, the traps in each, and how the 
 - CI builds the iOS leg for `generic/platform=iOS Simulator`, which needs the SDK, not a runtime.
 
 The build settings that must not change casually (Swift 6 mode, deployment targets, arm64-only macOS, the version source, the Go pin) are in `../BUILDING.md`, "Build settings that must not change casually".
+
+## Driving the app for a visual check
+
+The harnesses prove that transfers work. To look at a screen, or to tap through one after a UI change, drive the app instead of reading screenshots alone.
+
+- **iOS and iPadOS simulator: AXe.** It reads the accessibility tree as JSON and taps by label, so a check needs no pixel coordinates. Every command needs `--udid`:
+  ```bash
+  xcrun simctl launch --terminate-running-process <udid> com.bakirgdev.CrocApp --screen receive
+  axe describe-ui --udid <udid>                  # labels, values and frames
+  axe tap --label "Scan QR Code" --udid <udid>   # or -x -y from a frame
+  axe type 'word-word-word' --udid <udid>        # into the focused field
+  xcrun simctl io <udid> screenshot shot.png     # only when the pixels matter
+  ```
+  The launch flags (`--screen`, `--stage`, `--auto-send`, `--hold`) are listed in `app/CrocApp/Support/AutoVerify.swift`.
+- **Fallback: the `xcode` MCP server's device tools.** They return a hierarchy file and a screenshot, but tap by coordinates only, and need Device Hub running (`open -g -b com.apple.dt.Devices`; Xcode 27 has no Simulator app).
+- **macOS app.** Use launch flags, and accessibility actions aimed at the process (`click button "Send" of window 1 of process "CrocApp"` through System Events), with `screencapture -l <window id>` for pixels. Never send keystrokes: they go to whatever app is in front, which on a shared Mac is someone else's.
 
 ## Keeping versions current
 
