@@ -90,9 +90,7 @@ struct ReceiveView: View {
                 Label("Scan QR Code", systemImage: "qrcode.viewfinder")
             }
             .buttonStyle(.glass)
-            #if os(iOS)
             .controlSize(.large)
-            #endif
             .sheet(isPresented: $showScanner) {
                 QRScannerSheet { link in
                     scanCount += 1
