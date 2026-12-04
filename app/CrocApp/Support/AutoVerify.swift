@@ -68,10 +68,10 @@ import ServiceManagement
 /// incoming conflicts=N, transferring percent=N, done, ...).
 /// --hold, --screen, --stage, --seed-history, --relay-password, --shown-relay
 /// and --throttle
-/// exist for scripts/capture-screenshots.sh rather than the verify-*.sh runs:
-/// the harness drives the controller directly, so without them the UI sits on
-/// the Send tab while a receive runs behind it, and no screen holds still to
-/// photograph.
+/// exist for scripts/capture-screenshots.sh rather than the verify-*.sh runs
+/// (scripts/verify-app-mac.sh uses --hold only): the harness drives the
+/// controller directly, so without them the UI sits on the Send tab while a
+/// receive runs behind it, and no screen holds still to photograph.
 // The type itself must exist in Release too (LaunchMode.swift and ContentView.swift
 // call it unconditionally), but the harness it drives -- real transfers, settings
 // overrides, writes into Documents -- must not ship. Only the bodies are #if DEBUG;

@@ -243,6 +243,9 @@ public actor CrocEngine {
 
     /// The Go side splits the list on "\n", so a path holding a line break would
     /// turn into several send paths (`a.jpg\n..` sends the parent folder).
+    /// Every newline character is refused, not only "\n": a croc receiver refuses
+    /// a name with a non-printable character such as "\r", and the sender then
+    /// sees only a cancel.
     private static func joinedPaths(_ paths: [String]) throws -> String {
         if paths.contains(where: { $0.contains(where: \.isNewline) }) {
             throw CrocEngineError.startFailed(

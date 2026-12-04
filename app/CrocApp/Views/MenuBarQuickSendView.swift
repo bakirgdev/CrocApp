@@ -161,7 +161,7 @@ struct MenuBarQuickSendView: View {
             Text(
                 controller.isTextTransfer
                     ? String(localized: "Text", comment: "What a text transfer is called.")
-                    : p.fileName
+                    : ReceivedName.shown(p.fileName)
             )
             .lineLimit(1).truncationMode(.middle)
             ForwardProgressBar(fraction: fraction, resetKey: p.totalSize)

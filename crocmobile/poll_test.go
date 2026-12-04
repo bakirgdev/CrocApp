@@ -1,4 +1,4 @@
-// shortcut: excluded under -race because poll() reads croc.Client fields croc writes (issue #184); remove the constraint when croc ships a progress callback.
+// shortcut: excluded under -race because poll() reads croc.Client fields croc writes (open issue #258); remove the constraint when croc ships a progress callback.
 
 //go:build !race
 

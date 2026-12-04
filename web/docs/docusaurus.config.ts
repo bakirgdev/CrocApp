@@ -154,6 +154,8 @@ const config: Config = {
   themeConfig: {
     image: 'https://crocapp.dev/assets/img/og.jpg',
     metadata: [
+      {property: 'og:type', content: 'article'},
+      {property: 'og:site_name', content: 'CrocApp'},
       {property: 'og:image:alt', content: socialImageAlt},
       {name: 'twitter:image:alt', content: socialImageAlt},
     ],
