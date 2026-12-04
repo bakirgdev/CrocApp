@@ -251,13 +251,13 @@ for tool in xcodebuild xcrun swiftc sips; do
 done
 CROC="${CROC:-${HOMEBREW_PREFIX:-/opt/homebrew}/bin/croc}"
 require_croc
-"$CROC" --version | grep -q 'version v\?11\.' \
+"$CROC" --version | grep 'version v\?11\.' > /dev/null \
   || fail "croc 11 expected (crocmobile pins v11.6.8), '$CROC' says: $("$CROC" --version)"
 if in_list "$RUN_SCREENS" stored-link; then
   command -v go > /dev/null || fail "go is needed to build the local store server for stored-link"
 fi
 for type in "$PHONE_TYPE" "$PHONE63_TYPE" "$PAD_TYPE" "$DUO_TYPE"; do
-  xcrun simctl list -j devicetypes | grep -q "\"$type\"" \
+  xcrun simctl list -j devicetypes | grep "\"$type\"" > /dev/null \
     || fail "simulator device type $type is not installed (set PHONE_TYPE, PHONE63_TYPE, PAD_TYPE, DUO_TYPE)"
 done
 

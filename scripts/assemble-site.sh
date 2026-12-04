@@ -61,7 +61,7 @@ done
 # or load anything remote.
 test -s "$OUT/r/index.html" || fail "no /r/ page in $OUT"
 grep -q '<meta name="referrer" content="no-referrer"' "$OUT/r/index.html" || fail "/r/ lacks the no-referrer policy"
-if tr '\n' ' ' < "$OUT/r/index.html" | grep -Eiq "<(script|link|img|iframe)[^>]*(src|href)=[\"']?(https?:)?//"; then
+if tr '\n' ' ' < "$OUT/r/index.html" | grep -Ei "<(script|link|img|iframe)[^>]*(src|href)=[\"']?(https?:)?//" > /dev/null; then
   fail "/r/ loads a remote resource"
 fi
 test -s "$OUT/docs/index.html" || fail "no docs index.html in $OUT/docs"
