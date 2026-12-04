@@ -24,7 +24,7 @@ Both send actions use a generated code. They finish as soon as croc has a code, 
 
 ## Receiving
 
-**Receive with CrocApp** takes a croc code or any link CrocApp opens: a `crocapp://` link, a `crocapp.dev/r/` link, a `getcroc.com` link, or a [Send as link](send-as-link.md) link. It waits until the transfer ends, then returns the received files and shows "Received 3 items." (or "Received 1 item.")
+**Receive with CrocApp** takes a croc code or any link CrocApp opens: a `crocapp://` link, a `crocapp.dev/r/` link, a `getcroc.com` link, or a [Send as link](send-as-link.md) link. It waits until the transfer ends, then returns the received files and shows "Received 3 items." (or "Received 1 item.") If the transfer finishes with errors, the action fails with "Transfer finished with errors" instead of returning the files.
 
 Received text comes back as a file named `Received text.txt`.
 

@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), wit
 extra sections where a release needs them, and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The Receive with CrocApp action in Shortcuts now fails when the transfer finishes with errors, as the app does, instead of reporting success.
+
 ## [1.4.0] - 2026-12-04
 
 ### Added
