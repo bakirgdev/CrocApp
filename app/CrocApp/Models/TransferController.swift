@@ -200,6 +200,12 @@ final class TransferController {
     /// payload `croc-stdin-*`, so the screens say "Text" instead of that name.
     private(set) var isTextTransfer = false
 
+    /// Blank for text and for an unsafe name: Auto-Accept can show ticks for it
+    /// before the cancel lands, and the Lock Screen must not draw it.
+    nonisolated static func liveActivityName(_ name: String, isText: Bool) -> String {
+        isText || ReceivedName.isUnsafe(name) ? "" : name
+    }
+
     /// File and folder names of the current or last send, from its request.
     /// Empty for a text send, whose payload must never be shown as a name.
     var sentItemNames: [String] {
@@ -514,7 +520,7 @@ final class TransferController {
             if doneBytes > 0 { run.sawTransferBytes = true }
             background.progressChanged(
                 bytesDone: doneBytes, totalBytes: p.totalSize,
-                fileName: isTextTransfer ? "" : p.fileName)
+                fileName: Self.liveActivityName(p.fileName, isText: isTextTransfer))
             progress = p
             // Only the first tick sets the phase, so whatever observes just
             // the phase does not redraw at the tick rate. Observation may skip
