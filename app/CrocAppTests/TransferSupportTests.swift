@@ -1,3 +1,4 @@
+import AppIntents
 import CrocKit
 import Foundation
 import SwiftUI
@@ -194,6 +195,28 @@ import Testing
         try await deliver(.failed(EngineFailure(code: .refused, message: "refused files")))
 
         await #expect(throws: TransferIntentError.self) { try await waiting.value }
+    }
+
+    @Test func awaitReceiveThrowsWhenTheReceiveFinishedWithErrors() async throws {
+        #expect(controller.start(.receive(code: Self.code, folder: folder, folderIsScoped: false)))
+        let waiting = Task { try await controller.awaitReceive() }
+        try await waitUntil("the transfer to start") { await engine.isDrained }
+        try await deliver(.done(testSummary(success: false)))
+
+        await #expect(throws: TransferIntentError.self) { try await waiting.value }
+    }
+
+    // MARK: - IntentStaging
+
+    @Test func anIntentFileNamedWithASlashStagesInsideItsFolder() throws {
+        let file = IntentFile(data: Data("x".utf8), filename: "../x", type: nil)
+        let url = try #require(try IntentStaging.urls(for: [file]).first)
+        defer { IntentStaging.sweep() }
+
+        #expect(
+            url.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
+                == "ShortcutsFiles")
+        #expect(FileManager.default.fileExists(atPath: url.path))
     }
 
     // MARK: - Helpers
