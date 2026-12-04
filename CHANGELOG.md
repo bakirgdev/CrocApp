@@ -8,6 +8,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), wit
 extra sections where a release needs them, and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The Receive with CrocApp action in Shortcuts now fails when the transfer finishes with errors, as the app does, instead of reporting success.
+- A file name with hidden direction characters is now also escaped on the Lock Screen, in the menu bar and in Shortcuts, as it already was in the app.
+- VoiceOver on Mac now reads the two verification words, not only their heading. The code phrase fields on Send, Receive and in the menu bar keep their name for VoiceOver after you type in them.
+
 ## [1.4.0] - 2026-12-04
 
 ### Added
