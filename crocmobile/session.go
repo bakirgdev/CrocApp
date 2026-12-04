@@ -30,8 +30,8 @@ var activeMu sync.Mutex
 
 // stuckAfter is how long a cancelled session's croc call may take to return
 // before the session is reported stuck. croc v11's dials and reads follow its
-// context, its reconnect backoff is capped at 5 s and run's own teardown waits
-// are bounded at 2 s each, so a healthy cancel returns well inside it. A var so
+// context, its reconnect backoff is capped at 5 s and run's own teardown wait
+// for poll is bounded at 2 s, so a healthy cancel returns well inside it. A var so
 // tests can shorten it.
 var stuckAfter = 15 * time.Second
 
@@ -288,7 +288,7 @@ func splitNonEmpty(s, sep string) []string {
 //
 // The deferred cleanup below fires whenever startSession returns or panics
 // without having committed to an async run — every error path, any panic
-// from croc.GetFilesInfoWithExactExclusionsContext/croc.NewCtx, and (because
+// from sendFilesInfo/croc.NewCtx, and (because
 // `committed` is only set true right before the `go s.run(...)` call, after
 // d.OnCodeReady returns) any panic raised by the delegate's OnCodeReady
 // itself. This is what guarantees the lock, cwd, temp file and croc's network
@@ -522,8 +522,8 @@ func (s *session) run(xfer func() error, origWD string, release func()) {
 	removeTempFiles()
 	restoreWD(origWD)
 
-	// poll() only notices s.done on its next 100ms tick; wait for it to
-	// actually exit so a straggling OnProgress can't interleave with the
+	// poll() wakes on s.done at once unless it is inside a delegate call; wait
+	// for it to actually exit so a straggling OnProgress can't interleave with the
 	// terminal event below. Bounded so a wedged poll goroutine can never
 	// hang the transfer's completion.
 	select {
