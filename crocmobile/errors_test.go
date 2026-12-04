@@ -160,6 +160,23 @@ func TestClassifyLiveCrocErrors(t *testing.T) {
 		wantCode(t, "send", <-sendErr, codeWrongCode)
 	})
 
+	// With LAN on, a receiver meeting the sender through the relay sends an
+	// address request encrypted with its code; a sender with another code
+	// closes the connection, which the receiver reads as EOF.
+	t.Run("wrong code in the same room, LAN on", func(t *testing.T) {
+		ctx := timeout(t, 20*time.Second)
+		sendErr := make(chan error, 1)
+		go func() {
+			sendErr <- runClient(t, ctx, testClientOptions(true, relay, testRelayPassword, "mike-bravo-charlie"))
+		}()
+		time.Sleep(500 * time.Millisecond)
+		opts := testClientOptions(false, relay, testRelayPassword, "mike-delta-echo")
+		opts.DisableLocal = false
+		recv, secured := runClientState(t, ctx, opts)
+		wantCode(t, "receive", unsecuredDrop(recv, secured, false), codeWrongCode)
+		wantCode(t, "send", <-sendErr, codeWrongCode)
+	})
+
 	t.Run("local cancel", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		time.AfterFunc(500*time.Millisecond, cancel)
@@ -259,6 +276,7 @@ func TestClassifyCrocErrorText(t *testing.T) {
 		{errors.New("transfer disconnected after 3 reconnect attempts: missing reconnect room"), codeConnectionLost},
 		{context.Canceled, codeCancelled},
 		{errors.New("local discovery failed: read tcp 127.0.0.1:60003->127.0.0.1:59988: i/o timeout"), codeJoinedEarly},
+		{fmt.Errorf("local discovery failed: %w", io.EOF), codeWrongCode},
 		{errors.New("dial tcp 192.0.2.1:9009: i/o timeout"), codeRelayUnreachable},
 		{errors.New(`received archive "a.zip" failed validation or extraction (archive retained): zip: not a valid zip file`), codeOther},
 		{errors.New("SAS verification refused"), codeVerifyRefused},

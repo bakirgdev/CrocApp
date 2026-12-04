@@ -126,6 +126,10 @@ func classify(err error) string {
 	// Before the generic "i/o timeout" below, which means an unreachable relay.
 	case strings.Contains(m, "local discovery failed") && strings.Contains(m, "i/o timeout"):
 		return codeJoinedEarly
+	// With LAN on, a sender with another code cannot decrypt the receiver's
+	// address request and closes the connection, so the receiver reads EOF.
+	case strings.Contains(m, "local discovery failed") && errors.Is(err, io.EOF):
+		return codeWrongCode
 	// A relay's only non-ok, non-rate-limit admission answer is "room full"; the
 	// control connection reports it as "relay admission rejected".
 	case strings.Contains(m, "room full"), strings.Contains(m, "relay admission rejected"):
