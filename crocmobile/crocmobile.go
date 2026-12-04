@@ -94,7 +94,7 @@ type Transfer struct {
 //
 // Exported across the gobind boundary like StartSend/StartReceive, so it
 // gets the same recover: a panic here must never crash the host app. It is
-// only logged (logPanic), because the transfer's terminal event is claimed by
+// only logged (logRecovered), because the transfer's terminal event is claimed by
 // run, and a second one would break the single-final-event guarantee.
 func (t *Transfer) Cancel() {
 	defer logRecovered("Cancel")
