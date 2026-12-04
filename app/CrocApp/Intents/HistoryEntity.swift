@@ -67,7 +67,7 @@ struct HistoryEntity: AppEntity {
         self.init(
             id: uuid.uuidString, isSend: record.isSend, status: record.status,
             isText: record.isText,
-            fileCount: record.fileCount, totalBytes: record.totalBytes, names: record.names,
+            fileCount: record.fileCount, totalBytes: record.totalBytes, names: record.shownNames,
             date: record.date)
     }
 
