@@ -99,6 +99,14 @@ import Testing
         #expect(found.id == record.uuid?.uuidString)
     }
 
+    @Test func aLegacyRawNameReachesShortcutsEscaped() throws {
+        let record = TransferRecord(
+            isSend: false, status: .completed, isText: false, fileCount: 1, totalBytes: 1,
+            names: ["invoice\u{202E}fdp.exe"], codeHint: "", bookmarks: [])
+        let found = try #require(HistoryEntity(record: record))
+        #expect(found.fileNames == ["invoice\\u{202E}fdp.exe"])
+    }
+
     @Test func textThatIsNotAnOldIdFindsNothing() {
         #expect(HistoryEntityID.identifier(from: "not an id") == nil)
         #expect(HistoryEntityID.identifier(from: "") == nil)

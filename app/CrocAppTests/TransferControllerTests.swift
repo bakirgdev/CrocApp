@@ -34,6 +34,12 @@ import Testing
         controller.history = history
     }
 
+    @Test func liveActivityNameIsBlankForTextAndUnsafeNames() {
+        #expect(TransferController.liveActivityName("a.txt", isText: false) == "a.txt")
+        #expect(TransferController.liveActivityName("a.txt", isText: true) == "")
+        #expect(TransferController.liveActivityName("invoice\u{202E}fdp.exe", isText: false) == "")
+    }
+
     // MARK: - Send
 
     @Test func sendGoesFromCodeToDone() async throws {

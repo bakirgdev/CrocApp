@@ -1,4 +1,5 @@
 import AppIntents
+import CrocKit
 import Foundation
 
 /// Why a Shortcuts action could not finish; the text is what Shortcuts shows.
@@ -70,7 +71,10 @@ extension TransferController {
     func awaitReceive() async throws -> String? {
         let outcome = await wait { () -> Result<String?, TransferIntentError>? in
             switch phase {
-            case .done(_, let text): .success(text)
+            case .done(let summary, let text):
+                summary.success
+                    ? .success(text)
+                    : .failure(.failed(String(localized: "Transfer finished with errors")))
             case .failed(let failure): .failure(.failed(failure.text))
             default: nil
             }
@@ -97,7 +101,7 @@ enum IntentStaging {
             if let url = file.fileURL { return url }
             let folder = directory.appendingPathComponent(UUID().uuidString, isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let url = folder.appendingPathComponent(file.filename)
+            let url = folder.appendingPathComponent(SendStaging.fileName(for: file.filename))
             try file.data.write(to: url)
             return url
         }
