@@ -28,6 +28,8 @@ struct VerificationWords: View {
             .padding(.vertical, 8)
         }
         .accessibilityElement(children: .ignore)
+        // Without a role, macOS exposes the element as unknown and drops its value, the words.
+        .accessibilityAddTraits(.isStaticText)
         .accessibilityLabel("Verification words")
         .accessibilityValue(words.joined(separator: ", "))
     }

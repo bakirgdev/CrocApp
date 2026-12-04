@@ -84,6 +84,8 @@ struct CodeField: View {
                     if isInvalid { hasSettled = true }
                     onSubmit?()
                 }
+                // A plain-style field's only text is its prompt, which goes once the field is filled.
+                .accessibilityLabel(placeholder)
                 .accessibilityHint(showsInvalid ? (invalidMessage ?? "") : "")
                 .autocorrectionDisabled()
                 #if os(iOS)
