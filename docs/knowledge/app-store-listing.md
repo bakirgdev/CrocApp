@@ -87,6 +87,8 @@ The source code is public under the MIT license at github.com/bakirgdev/CrocApp.
 Questions and bug reports: https://crocapp.dev/support/
 ```
 
+The TestFlight beta app description is this block too. Set it with `asc testflight app-localizations update --id <localization id> --description` whenever the block changes (`asc testflight app-localizations list` gives the id).
+
 The description does not claim VoiceOver or Dynamic Type support. Add them only after the accessibility audit in "Open checks before submitting" has passed.
 
 ## Keywords
@@ -326,7 +328,7 @@ Before every submission:
 
 | Slot in App Store Connect | Class directory | Pixels | Status |
 | :--- | :--- | :--- | :--- |
-| iPhone with Dynamic Island (medium display) | `iphone-6.3` | 1206x2622 | Required |
+| iPhone with Dynamic Island (medium display), API display type `APP_IPHONE_61` | `iphone-6.3` | 1206x2622 | Required |
 | iPhone with Dynamic Island (large display) | `iphone-6.9` | 1320x2868 | Optional |
 | iPhone Duo, outer display | `iphone-duo-outer` | 1398x2034 | Optional now; required from April 2027 for an app built with the iOS 27.1 SDK or later |
 | iPhone Duo, inner display | `iphone-duo-inner` | 2853x2007 (landscape) | Same as the outer display |
@@ -346,7 +348,7 @@ Before every submission:
 - A screenshot that is still processing blocks **Add for Review** with "1 or more screenshots must finish processing". Reload after a minute and press it again.
 - Version release is Automatically release this version after approval on both platforms, so approval publishes the app and there is no separate **Release This Version** step.
 - **A later version.** The **+** next to "iOS App" or "macOS App" in the sidebar adds it; enter `MARKETING_VERSION`, paste "What's New" from the version's `CHANGELOG.md` section, and pick the build once it has processed. Description, keywords, screenshots and "What's New" change only with a new version; promotional text changes any time without review.
-- **With the `asc` CLI.** `asc versions create --platform IOS|MAC_OS --copy-metadata-from <previous> --exclude-fields whatsNew --build-id <id>` creates a version with the previous listing and screenshots, then `asc apps info edit --version X.Y.Z --platform ... --whats-new` sets What's New, and `asc validate --version-id` checks readiness. `asc review submit --version-id <id> --build-id <id> --confirm` sends each platform; with asc 7.6.1 it submitted both 1.3.2 versions one after the other. Older asc versions stopped the second one in their age rating preflight, because two app infos then exist (live and in review); if that happens, submit it with `asc review submissions-create`, `items-add` and `submissions-submit`. Review details (contact and notes) carry over to a new version: update the notes with `asc review details-update --id <detail id> --notes`.
+- **With the `asc` CLI.** `asc versions create --platform IOS|MAC_OS --copy-metadata-from <previous> --exclude-fields whatsNew --build-id <id>` creates a version with the previous listing and screenshots, then `asc apps info edit --version X.Y.Z --platform ... --whats-new` sets What's New, and `asc validate --version-id` checks readiness. Validate the version in preparation: on a live version it always reports the error `version.state.editable`, because a live version cannot be edited. `asc review submit --version-id <id> --build-id <id> --confirm` sends each platform; with asc 7.6.1 it submitted both 1.3.2 versions one after the other. Older asc versions stopped the second one in their age rating preflight, because two app infos then exist (live and in review); if that happens, submit it with `asc review submissions-create`, `items-add` and `submissions-submit`. Review details (contact and notes) carry over to a new version: update the notes with `asc review details-update --id <detail id> --notes`.
 - While either platform has a version in review, App Information and App Privacy are locked for both.
 - **Creative assets** (the header and search results asset) are uploaded in the Asset Library and go through **Add for Review** there, as an iOS submission of their own with no build. Once approved, select the asset on the iOS version page > Header and Search Results.
 
