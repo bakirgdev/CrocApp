@@ -68,6 +68,7 @@ The CrocApp and croc command line paths have none of these dependencies. If that
 - [History](guide/history.md) stays on the device and never stores file contents or the full code phrase.
 - The Mac disk image checks github.com for updates and installs only updates signed with the key built into the app. The App Store builds contain no updater. See [Verify a release](getting-started/verify-downloads.md).
 - The camera is used only to scan a QR code, and nothing is saved.
+- The relay's [status page](https://status.crocapp.dev/) is run by HetrixTools, not on crocapp.dev's own pages. It sets its own session cookie and loads its own scripts.
 
 For where data lives and how to remove it, see [Uninstall and data](uninstall.md).
 

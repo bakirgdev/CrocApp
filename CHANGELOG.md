@@ -13,6 +13,7 @@ extra sections where a release needs them, and the project follows
 ### Fixed
 
 - A file name with hidden direction characters is now also escaped on the Lock Screen, in the menu bar and in Shortcuts, as it already was in the app.
+- VoiceOver on Mac now reads the two verification words, not only their heading. The code phrase fields on Send, Receive and in the menu bar keep their name for VoiceOver after you type in them.
 
 ## [1.4.0] - 2026-12-04
 
