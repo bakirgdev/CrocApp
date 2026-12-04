@@ -74,7 +74,7 @@ Rules that follow from the payloads:
 - An unknown code, or a payload that is not JSON, decodes as `other` with the raw text.
 - `message` is croc's text and is for logs only. The UI maps wording from the code.
 - A recovered panic reports `other`, except one in `Cancel`, `Respond` or `Verify`: the transfer still runs and `run` owns its single final event, so that panic is only logged (`logRecovered`).
-- `invalidFileName` is set by CrocKit, never by the engine: `CrocEngine` refuses a send path with a line break before the start, because the Go side splits the path list on `\n`.
+- `invalidFileName` is set by CrocKit, never by the engine: `CrocEngine` refuses a send path containing `\n` before the start, because the Go side splits the path list on `\n`. It checks UTF-8 bytes: `\r` alone is a legal name Go keeps whole, and a Character-level check would miss `\r\n`.
 
 How `classify` picks a code:
 

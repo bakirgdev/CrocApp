@@ -241,10 +241,11 @@ public actor CrocEngine {
         CrocmobileSetTempDir(path)
     }
 
-    /// The Go side splits the list on "\n", so a path holding a line break would
-    /// turn into several send paths (`a.jpg\n..` sends the parent folder).
-    private static func joinedPaths(_ paths: [String]) throws -> String {
-        if paths.contains(where: { $0.contains(where: \.isNewline) }) {
+    /// The Go side splits the list on "\n", so a path holding one would turn into
+    /// several send paths (`a.jpg\n..` sends the parent folder). Checked on UTF-8
+    /// bytes: a Character-level check misses "\r\n", and "\r" alone is a legal name.
+    static func joinedPaths(_ paths: [String]) throws -> String {
+        if paths.contains(where: { $0.utf8.contains(UInt8(ascii: "\n")) }) {
             throw CrocEngineError.startFailed(
                 EngineFailure(code: .invalidFileName, message: "a file name contains a line break"))
         }

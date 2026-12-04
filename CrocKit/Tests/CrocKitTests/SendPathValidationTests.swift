@@ -17,7 +17,7 @@ import Testing
         }
     }
 
-    @Test(arguments: ["photo.jpg\n..", "a\rb", "/tmp/a\r\nb", "\n"])
+    @Test(arguments: ["photo.jpg\n..", "/tmp/a\r\nb", "\n"])
     func sendRefusesLineBreakInPath(path: String) async {
         let engine = CrocEngine()
         let refused = await isRefused {
@@ -26,12 +26,17 @@ import Testing
         #expect(refused)
     }
 
-    @Test(arguments: ["photo.jpg\n..", "a\rb", "/tmp/a\r\nb", "\n"])
+    @Test(arguments: ["photo.jpg\n..", "/tmp/a\r\nb", "\n"])
     func storeSendRefusesLineBreakInPath(path: String) async {
         let engine = CrocEngine()
         let refused = await isRefused {
             try await engine.startStoreSend(paths: [path], options: StoredSendOptions())
         }
         #expect(refused)
+    }
+
+    /// "\r" alone is a legal macOS file name and Go does not split on it.
+    @Test func carriageReturnAloneIsAccepted() throws {
+        #expect(try CrocEngine.joinedPaths(["/tmp/a\rb", "/tmp/c"]) == "/tmp/a\rb\n/tmp/c")
     }
 }
