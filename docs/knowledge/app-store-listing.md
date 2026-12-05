@@ -87,8 +87,6 @@ The source code is public under the MIT license at github.com/bakirgdev/CrocApp.
 Questions and bug reports: https://crocapp.dev/support/
 ```
 
-The TestFlight beta app description is this block too. Set it with `asc testflight app-localizations update --id <localization id> --description` whenever the block changes (`asc testflight app-localizations list` gives the id).
-
 The description does not claim VoiceOver or Dynamic Type support. Add them only after the accessibility audit in "Open checks before submitting" has passed.
 
 ## Keywords
@@ -138,7 +136,7 @@ Version 1.4.1, macOS (596 characters, with the VoiceOver line, a Mac-only fix, a
 | Secondary category | Productivity (optional; a judgement call, drop it if unsure). Both platforms of the record share the categories. |
 | Copyright | `2026 Bakir Gracić` (the holder in `LICENSE` is "Bakir Gracić", with the accent; Apple adds the symbol) |
 | Price | Free (USD 0), no In-App Purchases |
-| Version | `MARKETING_VERSION` in `app/Config/Version.xcconfig`; attach the iOS and macOS builds that finished processing in TestFlight |
+| Version | `MARKETING_VERSION` in `app/Config/Version.xcconfig`; attach the iOS and macOS builds that finished processing |
 | Privacy choices URL | leave empty (optional per Apple) |
 | Sign-in required (App Review) | off; the app has no account |
 | Content Rights (App Information) | No, the app does not contain, show, or access third-party content (owner's answer) |
@@ -309,8 +307,8 @@ Unknown: how Apple verifies a No, and whether the CAC reads a one-off encrypted 
 Before every submission:
 
 - Settled by the owner in App Store Connect's web UI, so an agent does not ask about them again: App Privacy is answered No; agreements, tax and banking show nothing pending; EU Digital Services Act trader status is declared; the team API keys are only the ones in use; iPhone and iPad Apps on Apple Silicon Macs is off. The owner keeps them current. Raise one only when an upload, `asc validate --deep` or App Store Connect reports a problem with it.
-- App Accessibility claims VoiceOver and Voice Control on iPhone, iPad and Mac from 1.2.1. Rerun the Accessibility Inspector and VoiceOver passes on the shipped screens after any change to layout, text styles or colors, before keeping those claims for a new version.
-- Larger Text and Sufficient Contrast are not declared. The 1.4.1 simulator passes failed both: at the largest text size the Send screen's code phrase ended in an ellipsis, and with Increase Contrast the dark accent stayed dark and Section footers were dimmed twice. The next version fixes all three (`CHANGELOG.md`). Declare both after that version is live, once its build passes again: every screen at the largest accessibility text size on iPhone and iPad, and with Increase Contrast, Bold Text and Reduce Transparency in light and dark on iPhone, iPad and Mac. The Mac has had no dark Increase Contrast pass yet. The known limits that remain are in `design/principles.md`, "Contrast".
+- App Accessibility declares VoiceOver, Voice Control, Dark Interface, Differentiate Without Color Alone and Reduced Motion on iPhone, iPad and Mac (`asc accessibility list --app 6805675003`). Captions and Audio Descriptions stay off: the app plays no video or audio. Rerun the Accessibility Inspector and VoiceOver passes on the shipped screens after any change to layout, text styles or colors, before keeping those claims for a new version.
+- Larger Text and Sufficient Contrast are not declared. The 1.4.1 simulator passes failed both: at the largest text size the Send screen's code phrase ended in an ellipsis, and with Increase Contrast the dark accent stayed dark and Section footers were dimmed twice. The next version fixes all three (`CHANGELOG.md`). Publish both when that version is submitted, once its build passes again (`asc accessibility update --id <declaration id> --supports-larger-text true --supports-sufficient-contrast true --publish true` for the iPhone and iPad declarations; the Mac takes only Sufficient Contrast): every screen at the largest accessibility text size on iPhone and iPad, and with Increase Contrast, Bold Text and Reduce Transparency in light and dark on iPhone, iPad and Mac. The Mac has had no dark Increase Contrast pass yet. The known limits that remain are in `design/principles.md`, "Contrast".
 - Run the review-note steps on the uploaded iOS and macOS builds, with the tab and sidebar names as the build shows them, and fix the notes where a label differs. Recount the blocks in this file after any wording change.
 - Read getcroc.com's current labels (Send, Receive, Choose files, "Croc code or stored link", Copy code) and compare them with the review notes. The page belongs to the croc project and can change.
 - Check the contact name, phone and email in App Review Information. They are not in the repo, and the developer-account address is not necessarily the public support contact.

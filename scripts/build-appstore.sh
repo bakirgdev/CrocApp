@@ -6,7 +6,7 @@
 #
 # Without --upload, writes the signed .ipa and .pkg to $APPSTORE_WORK/export-*
 # and uploads nothing. With --upload, `xcodebuild -exportArchive` sends each
-# build to App Store Connect (TestFlight). No platform argument means both.
+# build to App Store Connect. No platform argument means both.
 #
 # Signing is automatic and cloud-managed through the Apple ID signed in to
 # Xcode (Settings > Accounts), hence -allowProvisioningUpdates: no

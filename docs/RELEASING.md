@@ -7,7 +7,7 @@ How CrocApp is signed, notarized, updated and uploaded, and the checklist for cu
 | Channel | What ships | Built by |
 |---|---|---|
 | Direct download | A Developer ID signed, notarized, stapled disk image for Apple silicon Macs. The app updates itself through Sparkle. Published on GitHub Releases. | `scripts/build-devid.sh`, run by `.github/workflows/release.yml` |
-| App Store | iOS, iPadOS and macOS on one App Store Connect record (universal purchase), bundle ID `com.bakirgdev.CrocApp`. Builds go to TestFlight; a release goes through Submit for Review. | `scripts/build-appstore.sh` |
+| App Store | iOS, iPadOS and macOS on one App Store Connect record (universal purchase), bundle ID `com.bakirgdev.CrocApp`. Builds upload to App Store Connect; a release goes through Submit for Review. | `scripts/build-appstore.sh` |
 
 - The direct download is the `CrocApp Direct` target: macOS only, arm64, bundle ID `com.bakirgdev.CrocApp.direct`, product `CrocApp.app`. Its sources are the `app/CrocApp/` synchronized group plus `app/CrocAppDirect/`, built with the Swift condition `DIRECT`. It links Sparkle (SwiftPM, this target only) and shows **Check for Updates…** in the app menu.
 - The App Store builds come from the `CrocApp` target and scheme. Its product is also `CrocApp.app`.
@@ -73,8 +73,8 @@ Three export option files live under `app/Config/`. All share `teamID` `HBSU359M
 | File | `method` | Channel |
 |---|---|---|
 | `ExportOptions-DevID.plist` | `developer-id` | Direct download. Manual signing, `signingCertificate` "Developer ID Application", profile "CrocApp Direct Developer ID" for `com.bakirgdev.CrocApp.direct`. Used by `scripts/build-devid.sh`. |
-| `ExportOptions-iOS.plist` | `app-store-connect` | iOS App Store and TestFlight, from the `CrocApp` scheme on `generic/platform=iOS`. Automatic signing. Used by `scripts/build-appstore.sh`. |
-| `ExportOptions-MAS.plist` | `app-store-connect` | Mac App Store and TestFlight, from the `CrocApp` scheme on `generic/platform=macOS`. Same keys as the iOS file. Used by `scripts/build-appstore.sh`. |
+| `ExportOptions-iOS.plist` | `app-store-connect` | iOS App Store, from the `CrocApp` scheme on `generic/platform=iOS`. Automatic signing. Used by `scripts/build-appstore.sh`. |
+| `ExportOptions-MAS.plist` | `app-store-connect` | Mac App Store, from the `CrocApp` scheme on `generic/platform=macOS`. Same keys as the iOS file. Used by `scripts/build-appstore.sh`. |
 
 The two App Store files also set `signingStyle` `automatic` and `manageAppVersionAndBuildNumber` false. `build-appstore.sh --upload` leaves the committed files alone: it sets `destination` to `upload` in a scratch copy, so they always describe an export to disk.
 
@@ -133,7 +133,7 @@ A hang after **Install and Relaunch** on the first launch of the Direct bundle I
 1. Archives for `generic/platform=iOS` or `generic/platform=macOS` and prints `<platform> archive: OK`.
 2. Runs `xcodebuild -exportArchive` with `ExportOptions-iOS.plist` or `ExportOptions-MAS.plist`.
    - Without `--upload`, it writes `CrocApp.ipa` (iOS) or `CrocApp.pkg` (macOS) to the scratch directory and prints `APPSTORE-EXPORT-OK <platform>`. Nothing leaves the Mac.
-   - With `--upload`, it sets `destination` to `upload` in a scratch copy of the plist and sends the build to App Store Connect (TestFlight). It prints `APPSTORE-UPLOAD-OK <platform>`.
+   - With `--upload`, it sets `destination` to `upload` in a scratch copy of the plist and sends the build to App Store Connect. It prints `APPSTORE-UPLOAD-OK <platform>`.
 
 `APPSTORE_WORK` sets the scratch directory (archives, DerivedData, per-step logs). The script deletes it first. On failure it prints the tail of the failing log and its path.
 
@@ -158,11 +158,12 @@ Each extension carries its own manifest. `app/CrocShare/PrivacyInfo.xcprivacy` d
 
 ### Checking the result of an upload
 
-After every upload:
+After every upload, confirm that both the iOS and the macOS build finished processing: `asc builds list --app 6805675003 --limit 2` shows each as `VALID`.
 
-1. Open the developer-account email. Apple sends ITMS warnings or errors there after processing (for example ITMS-91053, a missing required-reason API declaration). Fix what it names in `PrivacyInfo.xcprivacy` and upload a new build number.
-2. In App Store Connect, open the app's TestFlight tab and confirm that both the iOS and the macOS build finished processing and are not marked invalid.
-3. Install the build from TestFlight on an iPhone and on a Mac, and open it once on each. The internal TestFlight group `Internal` holds the owner and has access to every build, so a processed build reaches it without a step (`asc testflight groups list --app 6805675003`).
+The owner decided two things here, so an agent does not raise them again:
+
+- **No TestFlight testing.** No internal or external TestFlight group, tester or install, unless the owner asks for one. A release goes from upload to Submit for Review.
+- **Apple's emails are the owner's.** ITMS warnings and other mail from Apple go to the owner, who passes on any at once. An agent never asks whether one arrived.
 
 ## Export compliance
 
@@ -215,7 +216,7 @@ These steps are done by a person, not by a script. Follow them on a new machine,
 6. **Check Sparkle.** Confirm the new item in `appcast.xml` carries `sparkle:edSignature`. That is the whole check: the owner treats Sparkle updates as working, so a release does not install an older build to watch it update.
 7. **Upload App Store builds** when the release includes the App Store: run `scripts/build-appstore.sh --upload`, then follow "Checking the result of an upload". It prints `APPSTORE-UPLOAD-OK ios` and `APPSTORE-UPLOAD-OK macos`.
 8. **Run the device checklist** in `docs/knowledge/device-test-checklist.md` on a physical iPhone whenever a change calls for it.
-9. **Submit for Review.** Fill the listing from `docs/knowledge/app-store-listing.md`, work through its "Open checks before submitting", then follow its "Submitting".
+9. **Submit for Review.** Fill the listing from `docs/knowledge/app-store-listing.md`, work through its "Open checks before submitting", then follow its "Submitting". The next submission also publishes the Larger Text and Sufficient Contrast declarations, once its build passes their checks (that section's accessibility bullet, issue #329).
 
 The websites carry no version number, and `scripts/assemble-site.sh` writes the landing sitemap from git dates. Write the repo as if both App Stores already carry the new version: no "in review" status sentence anywhere. A release is finished once both platforms are submitted. App Review approves nearly every submission within two days, and the owner comes back only when a version is rejected, so nobody waits for or asks about approval.
 
@@ -253,4 +254,4 @@ Owner decision, 14 November 2026, also stated publicly in schollz/croc#1427. The
 - Ship when ready, with no fixed rhythm. A patch (`X.Y.Z+1`) carries fixes, toolchain bumps and small polish; a minor (`X.Y+1.0`) carries features or visible UI changes.
 - The disk image and both App Store builds come from the same commit and version. The disk image ships first because it needs no review; the App Store builds follow when App Review allows.
 - A security fix ships as a disk image first (Sparkle reaches Direct users within a day), then as App Store builds with an expedited review request. Reports and response times are in `SECURITY.md`.
-- The app collects no data. Crashes are read in Xcode Organizer and TestFlight, and downloads in App Store Connect and on the GitHub release assets.
+- The app collects no data. Crashes are read in Xcode Organizer, and downloads in App Store Connect and on the GitHub release assets.
