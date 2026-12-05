@@ -77,7 +77,7 @@ All are native simulator pixels: nothing is scaled or cropped to reach a size.
 
 - **iPhone Duo.** `simctl io <udid> enumerate` lists two panels, screen 1 (`LCD`, 1398x2034, the outer display) and screen 3 (`LCD-1`, 2007x2853, the inner display). `screenshot --display=1` and `--display=3` capture them at exactly Apple's sizes (set `DUO_OUTER_DISPLAY` or `DUO_INNER_DISPLAY` if a runtime numbers them differently).
   - `simctl` has no pose command, and an iPhone Duo simulator draws nothing (a white screen with a status bar) until Device Hub shows it. `duo_pose` selects the run's simulator in Device Hub's sidebar, waits until the window title names it, then presses **Closed** (`duo`) or **Open** (`duoinner`), and **Rotate Right** until the display has the store width. It finds the buttons by accessibility description with `scripts/screenshots/window.swift` (`press`, `select`).
-  - The Duo simulator also stops drawing when the app relaunches, so `launch` selects it in Device Hub again after each launch. Device Hub lists a new simulator only after about 40 s, so `duoinner` reuses the `duo` simulator, opened, instead of creating a second one.
+  - The Duo simulator also stops drawing when the app relaunches, so `launch` selects it in Device Hub again after each launch. The first launch after a pose takes over 30 s to draw, so `await_ready` waits up to 90 s. Device Hub lists a new simulator only after about 40 s, so `duoinner` reuses the `duo` simulator, opened, instead of creating a second one.
   - A pose keeps the orientation the device had, and Device Hub opens the device with the inner display in landscape, the orientation the inner set uses.
   - The outer display draws the status bar and the tab bar as vertical strips along the trailing edge. That is the system's layout for that display (HIG, "Designing for iPhone Duo"), not a simulator quirk, and the app keeps it (`app-ui-architecture.md`, "Layout and navigation").
   - The Duo needs its own runtime, `com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4`; the plain iOS 27.2 runtime refuses the device type ("Incompatible device"). The script tries runtimes newest first and takes the first that creates the device.
@@ -194,6 +194,8 @@ For any future screenshot work:
   | `mac/settings` | settings |
   | `mac/settings-advanced` | settings |
   | `mac/history` | history |
+
+  The iPhone copies are 780x1695: the pages show a phone shot at most `--phone-shot-max-width-web` (260 px) wide, so that is 3x, which also covers the README's 220 px.
 
   `.md` there is CommonMark (`docusaurus.config.ts` sets `markdown.format: 'detect'`), so `<ThemedImage>` is unavailable. The pages use GitHub's `#gh-light-mode-only` and `#gh-dark-mode-only` fragments, and `src/css/custom.css` supplies the rule that makes them mean anything. That rule follows Docusaurus's theme toggle, not the OS setting.
 - Landing hero: WebP copies of `mac/send-code-*` and `iphone/send-code-*` under `web/landing/assets/img/screenshots/`, two `<img>` elements per device swapped by CSS. Not a `<picture>` with `prefers-color-scheme`, because the header's toggle pins `[data-theme]` and a media query would ignore it.
