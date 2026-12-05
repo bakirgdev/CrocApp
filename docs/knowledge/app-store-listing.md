@@ -108,27 +108,23 @@ croc,transfer,share,encrypted,secure,qr,p2p,link,folder,nearby,e2ee,clipboard,cl
 
 App Store Connect shows no What's New field on an app's first version. From the second App Store release on, write it from that release's `[x.y.z]` section of `CHANGELOG.md`, in the voice of the description: short, what a user sees first, and honest about what was removed. The text is per platform: a change only one platform has, such as iPhone Duo support, stays out of the other's. The first lines show before "more", so the most visible change leads.
 
-Version 1.4.0, iOS (635 characters):
+Version 1.4.1, iOS (482 characters):
 
 ```text
-• Compare Verification Words (Settings > Confirmation): both devices show the same two words before anything moves, so you can check you reached the right person.
-• Letter Codes (Settings > Advanced): a generated code phrase becomes three groups of eight letters.
-• Use CrocApp's Relay: one tap in Settings picks a relay run by CrocApp's developer that keeps no logs.
-• Receiving text no longer asks whether to replace a file.
-• The keyboard over the text you send now has a Done button, and dragging the screen down puts it away.
-• The code phrase fields are larger and follow your text size.
-• The transfer engine is now croc 11.6.8.
+• The transfer engine is now croc 11.6.9, with a security fix to its key exchange. croc now has a fifth public relay, so a device on an older croc or CrocApp rarely finds this one: update it too.
+• With Local Network on, a mistyped code phrase now says the code phrases don't match.
+• Receive with CrocApp in Shortcuts now reports a transfer that finished with errors as failed.
+• File names with hidden direction characters are now shown safely on the Lock Screen and in Shortcuts.
 ```
 
-Version 1.4.0, macOS (505 characters, without the keyboard line, which is iPhone and iPad only):
+Version 1.4.1, macOS (596 characters, with the VoiceOver line, a Mac-only fix, and the menu bar in place of the Lock Screen):
 
 ```text
-• Compare Verification Words (Settings > Confirmation): both devices show the same two words before anything moves, so you can check you reached the right person.
-• Letter Codes (Settings > Advanced): a generated code phrase becomes three groups of eight letters.
-• Use CrocApp's Relay: one tap in Settings picks a relay run by CrocApp's developer that keeps no logs.
-• Receiving text no longer asks whether to replace a file.
-• The code phrase fields are larger.
-• The transfer engine is now croc 11.6.8.
+• The transfer engine is now croc 11.6.9, with a security fix to its key exchange. croc now has a fifth public relay, so a device on an older croc or CrocApp rarely finds this one: update it too.
+• VoiceOver now reads the two verification words, and the code phrase fields keep their name after you type in them.
+• With Local Network on, a mistyped code phrase now says the code phrases don't match.
+• Receive with CrocApp in Shortcuts now reports a transfer that finished with errors as failed.
+• File names with hidden direction characters are now shown safely in the menu bar and in Shortcuts.
 ```
 
 ## URLs, category, price
@@ -224,14 +220,14 @@ Sending arbitrary files to another person is not content the app hosts or shows.
 
 ## Review notes
 
-Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 3193 bytes, the macOS block 3998. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
+Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 3084 bytes, the macOS block 3900. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
 
 iOS:
 
 ```text
 CrocApp is a free, open-source file-transfer app: it sends files, folders and text to another device with a short code phrase, end-to-end encrypted. It is a native front end for the open-source croc tool (https://github.com/schollz/croc, MIT, by Zack Scholl). CrocApp is unofficial and unaffiliated with croc or its author; the croc maintainer was informed by email. Source: https://github.com/bakirgdev/CrocApp
 
-WHAT CHANGED IN 1.4.0: the engine is croc 11.6.8. Two new settings, both off by default: Compare Verification Words (Settings, Confirmation), where both devices show two words to compare before a transfer starts, and Letter Codes (Settings, Advanced). Settings, Relay gains Use CrocApp's Relay (see NETWORK). Receiving text no longer asks to replace a file. Permissions and App Privacy answers are unchanged from 1.3.2.
+WHAT CHANGED IN 1.4.1: the engine is croc 11.6.9, which fixes how its key exchange draws a random secret and adds a fifth public relay (see NETWORK). Fixes to error messages, Shortcuts results and how file names with direction characters are shown. Permissions and App Privacy answers are unchanged from 1.4.0.
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
@@ -255,7 +251,7 @@ macOS (the iOS text with the Mac differences and the entitlement paragraph):
 ```text
 CrocApp is a free, open-source file-transfer app: it sends files, folders and text to another device with a short code phrase, end-to-end encrypted. It is a native front end for the open-source croc tool (https://github.com/schollz/croc, MIT, by Zack Scholl). CrocApp is unofficial and unaffiliated with croc or its author; the croc maintainer was informed by email. Source: https://github.com/bakirgdev/CrocApp
 
-WHAT CHANGED IN 1.4.0: the engine is croc 11.6.8. Two new settings, both off by default: Compare Verification Words (Settings, Confirmation), where both devices show two words to compare before a transfer starts, and Letter Codes (Settings, Advanced). Settings, Relay gains Use CrocApp's Relay (see NETWORK). Receiving text no longer asks to replace a file. Permissions, entitlements and App Privacy answers are unchanged from 1.3.2.
+WHAT CHANGED IN 1.4.1: the engine is croc 11.6.9, which fixes how its key exchange draws a random secret and adds a fifth public relay (see NETWORK). Fixes to VoiceOver, error messages, Shortcuts results and how file names with direction characters are shown. Permissions, entitlements and App Privacy answers are unchanged from 1.4.0.
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 

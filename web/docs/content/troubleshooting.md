@@ -13,7 +13,7 @@ CrocApp tries the local network and the relay at once and uses whichever connect
 - Check that both devices have internet access.
 - Check the [local network permission](#local-network-access-is-off).
 - Start the sender first, then the receiver (see below).
-- Check that the other device runs croc 11.6.9 or later, or a CrocApp version newer than 1.4.0 ([older croc](#the-other-device-uses-an-older-croc)).
+- Check that the other device runs croc 11.6.9 or later, or CrocApp 1.4.1 or later ([older croc](#the-other-device-uses-an-older-croc)).
 - If you see "This is taking longer than usual", double-check the code and make sure the other device is ready.
 
 ## Check the relay
@@ -63,7 +63,7 @@ With no connection, a send with a generated code fails before a code appears, wi
 
 The other device needs croc 11 or newer. When both sides reach the same relay, CrocApp says "The other device's croc is outdated". Often it does not: with a generated code, or when the two use different relays, the app keeps waiting. If a transfer with a croc 10 user never connects, ask them to upgrade.
 
-On croc's public relays, the other device also needs croc 11.6.9 or later, or a CrocApp version newer than 1.4.0. croc 11.6.9 added a fifth public relay, and a code phrase picks its relay from the number of relays, so an older device rarely finds this one, and never when the code was made for the fifth relay. It keeps waiting instead, and trying again does not help. Update it, or set the same custom relay on both devices.
+On croc's public relays, the other device also needs croc 11.6.9 or later, or CrocApp 1.4.1 or later. croc 11.6.9 added a fifth public relay, and a code phrase picks its relay from the number of relays, so an older device rarely finds this one, and never when the code was made for the fifth relay. It keeps waiting instead, and trying again does not help. Update it, or set the same custom relay on both devices.
 
 ## Local network access is off
 
