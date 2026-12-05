@@ -162,7 +162,7 @@ After every upload:
 
 1. Open the developer-account email. Apple sends ITMS warnings or errors there after processing (for example ITMS-91053, a missing required-reason API declaration). Fix what it names in `PrivacyInfo.xcprivacy` and upload a new build number.
 2. In App Store Connect, open the app's TestFlight tab and confirm that both the iOS and the macOS build finished processing and are not marked invalid.
-3. Install the build from TestFlight on an iPhone and on a Mac, and open it once on each. An internal TestFlight group with the owner in it is enough.
+3. Install the build from TestFlight on an iPhone and on a Mac, and open it once on each. The internal TestFlight group `Internal` holds the owner and has access to every build, so a processed build reaches it without a step (`asc testflight groups list --app 6805675003`).
 
 ## Export compliance
 
