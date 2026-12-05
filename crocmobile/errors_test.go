@@ -153,7 +153,7 @@ func TestClassifyLiveCrocErrors(t *testing.T) {
 			sendErr <- runClient(t, ctx, testClientOptions(true, relay, testRelayPassword, "kilo-bravo-charlie"))
 		}()
 		time.Sleep(500 * time.Millisecond)
-		// croc 11.6.8 reports this receive as "transfer disconnected"; session.run
+		// croc 11.6.8 and later report this receive as "transfer disconnected"; session.run
 		// maps it back through unsecuredDrop.
 		recv, secured := runClientState(t, ctx, testClientOptions(false, relay, testRelayPassword, "kilo-delta-echo"))
 		wantCode(t, "receive", unsecuredDrop(recv, secured, false), codeWrongCode)
@@ -258,7 +258,7 @@ func TestClassifyLiveCrocErrors(t *testing.T) {
 
 // Errors croc only produces with a peer we cannot run in-process (a v10 peer,
 // a question answered no) or at an exact network moment. The text is copied
-// from croc v11.6.8; verify-interop.sh covers the first three and the two
+// from croc v11.6.9; verify-interop.sh covers the first three and the two
 // verification refusals end to end.
 func TestClassifyCrocErrorText(t *testing.T) {
 	cases := []struct {

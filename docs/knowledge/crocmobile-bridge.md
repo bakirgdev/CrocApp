@@ -193,7 +193,7 @@ Reconnects after an accept (#226):
 ### Options that Swift wires
 
 - `crocOptions(from:)` sets every `crocmobile.Options` field. `Rename` and `Overwrite` both come from the one knob `EngineOptions.whenFileExists` (`FilePolicy`, default `.keepBoth`).
-- Advanced options (throttle, sender IP, proxies, `DisableLocal`) are the ones the app sets. See "Advanced options on the wire". `buildCrocOptions` fixes the rest to what the croc CLI defaults to (`cli.go`), because the library does not default them itself: curve `p256`, the multicast group `239.255.255.250`, local relay ports 9009 to 9013 (`crocMulticastAddress`, `crocBasePort`, `crocTransfers` in `network.go`). The hash is left empty, so croc picks xxhash (`sendCollectFiles` in `croc.go`).
+- Advanced options (throttle, sender IP, proxies, `DisableLocal`) are the ones the app sets. See "Advanced options on the wire". `buildCrocOptions` fixes the rest to what the croc CLI defaults to (`cli.go`), because the library does not default them itself: curve `p384` (`pakekey.DefaultCurve`), the multicast group `239.255.255.250`, local relay ports 9009 to 9013 (`crocMulticastAddress`, `crocBasePort`, `crocTransfers` in `network.go`). The hash is left empty, so croc picks xxhash (`sendCollectFiles` in `croc.go`).
 - `croctest` can set the same fields from the command line.
 
 ### Transport

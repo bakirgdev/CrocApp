@@ -125,7 +125,7 @@ Details:
 | `--stdout` piping | CLI-only concept |
 | `--classic` mode | insecure by design |
 | `--remember` | app settings persist anyway |
-| `--curve` | Not a choice for the user: a sender adopts the receiver's curve, so the two devices never need to match (`crocmobile-bridge.md`, "Advanced options on the wire"). The engine fixes it at croc's default `p256` |
+| `--curve` | Not a choice for the user: a sender adopts the receiver's curve, so the two devices never need to match (`crocmobile-bridge.md`, "Advanced options on the wire"). The engine fixes it at croc's default `p384` |
 | `--hash` | Left at croc's default (xxhash). A receiver adopts the sender's hash, so the choice would not need to match and gives a user nothing to decide |
 | `--multicast`, `--internal-dns`, `--no-multi`, `--exclude-file` | Removed in 1.3.0 to keep Advanced to what people need: they were rare, and `--internal-dns` sends a relay's name to 18 public DNS servers in plain text. The engine uses croc's default for each (`buildCrocOptions` sets the multicast group `239.255.255.250`, as the CLI does). **Exclude from sends** in Settings still matches substrings (`--exclude`) |
 | `--port`, `--transfers` | The base port and the number of transfer ports matter only to a peer that dials this device directly, and the engine fixes them at croc's defaults (9009 and 4). A receiver reaches a CrocApp sender with **Sender IP** on 9009 |

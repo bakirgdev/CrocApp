@@ -12,6 +12,7 @@ import (
 
 	"github.com/schollz/croc/v11/src/comm"
 	"github.com/schollz/croc/v11/src/models"
+	"github.com/schollz/croc/v11/src/pakekey"
 	"github.com/schollz/croc/v11/src/storeclient"
 )
 
@@ -22,7 +23,7 @@ import (
 const (
 	crocBasePort         = 9009
 	crocTransfers        = 4
-	crocCurve            = "p256"
+	crocCurve            = pakekey.DefaultCurve
 	crocMulticastAddress = "239.255.255.250"
 )
 
