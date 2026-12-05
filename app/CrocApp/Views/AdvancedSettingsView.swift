@@ -60,7 +60,6 @@ struct AdvancedSettingsView: View {
                 Text(
                     "Proxies also carry Send as Link. Their addresses, with any password in them, are saved in the Keychain."
                 )
-                .foregroundStyle(.secondary)
             }
 
             Section("Connection") {
@@ -107,7 +106,6 @@ struct AdvancedSettingsView: View {
                 .disabled(settings.advancedIsDefault)
             } footer: {
                 Text("Back to croc's defaults. Also removes the saved proxies.")
-                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
