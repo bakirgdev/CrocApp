@@ -24,6 +24,8 @@ struct CodePhraseDisplay: View {
             .textSelection(.enabled)
             .tracking(0.5)
             .multilineTextAlignment(.center)
+            // Without it the code is cut to an ellipsis at large text sizes.
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel("Code phrase")
             .accessibilityValue(code.replacingOccurrences(of: "-", with: ", "))
         if compact {
@@ -87,7 +89,8 @@ struct CopyButton: View {
 
     private func label(_ text: LocalizedStringKey, systemImage: String) -> some View {
         Label {
-            Text(text)
+            // Wraps instead of truncating at large text sizes.
+            Text(text).fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: systemImage)
                 // A content transition only runs inside an animated transaction.
