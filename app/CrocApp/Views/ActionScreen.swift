@@ -96,7 +96,7 @@ func resultAction(
         ActionLabel { label() }
     }
     if prominent {
-        button.buttonStyle(.glassProminent).controlSize(.large)
+        button.prominentGlass().controlSize(.large)
     } else {
         button.buttonStyle(.glass).controlSize(.large)
     }
@@ -106,4 +106,23 @@ func resultAction(
 /// draws a `.glass` label in the primary color).
 func destructiveAction(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
     resultAction(role: .destructive, action: action) { Text(title).foregroundStyle(.red) }
+}
+
+extension View {
+    /// `.glassProminent`. With Increase Contrast in dark mode the accent turns light
+    /// (`AccentColor`, principles.md → Color), so the label turns black to keep 4.5:1.
+    func prominentGlass() -> some View { modifier(ProminentGlass()) }
+}
+
+private struct ProminentGlass: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    func body(content: Content) -> some View {
+        if colorScheme == .dark && contrast == .increased {
+            content.buttonStyle(.glassProminent).foregroundStyle(.black)
+        } else {
+            content.buttonStyle(.glassProminent)
+        }
+    }
 }

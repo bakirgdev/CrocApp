@@ -13,6 +13,8 @@ extra sections where a release needs them, and the project follows
 ### Fixed
 
 - At the largest text sizes, the code phrase on the Send screen shows in full instead of ending in an ellipsis, and the Copy Code, Copy Link and Copy Text buttons wrap their label instead of cutting it short.
+- With Increase Contrast on in dark mode, the green accent turns lighter so links and highlighted text stand out on dark backgrounds, and buttons filled with it show black text.
+- The notes under groups of settings are easier to read on iPhone and iPad. They were drawn lighter than the system's own notes.
 
 ## [1.4.1] - 2026-12-05
 

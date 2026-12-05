@@ -109,7 +109,7 @@ struct HistoryView: View {
                     .foregroundStyle(.secondary)
             } actions: {
                 Button("Open Settings") { showSettings() }
-                    .buttonStyle(.glassProminent)
+                    .prominentGlass()
                     .touchTargets()
             }
         }
@@ -117,7 +117,7 @@ struct HistoryView: View {
 
     @ViewBuilder private var emptyStateActions: some View {
         Button("Send") { router.openSend(with: []) }
-            .buttonStyle(.glassProminent)
+            .prominentGlass()
             .touchTargets()
         Button("Receive") { router.openReceive() }
             .buttonStyle(.glass)

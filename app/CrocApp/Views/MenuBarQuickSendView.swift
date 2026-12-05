@@ -42,7 +42,7 @@ struct MenuBarQuickSendView: View {
                 HStack {
                     cancelButton
                     Button("Send") { controller.respond(accept: true) }
-                        .buttonStyle(.glassProminent)
+                        .prominentGlass()
                 }
             }
         case .verify(let words):
@@ -52,7 +52,7 @@ struct MenuBarQuickSendView: View {
                     .font(.caption)
                     .multilineTextAlignment(.center)
                 Button("They Match") { controller.verify(match: true) }
-                    .buttonStyle(.glassProminent)
+                    .prominentGlass()
                 Button(role: .destructive) {
                     controller.verify(match: false)
                 } label: {
@@ -65,7 +65,7 @@ struct MenuBarQuickSendView: View {
             VStack {
                 Label("Files are waiting for your answer", systemImage: "arrow.down.circle")
                 Button("Open CrocApp to Accept") { openMainWindow() }
-                    .buttonStyle(.glassProminent)
+                    .prominentGlass()
             }
         case .transferring:
             ProgressTick { transferring($0) }
@@ -124,7 +124,7 @@ struct MenuBarQuickSendView: View {
                 onPaste: { code = $0 },
                 onSubmit: receive, submitLabel: .go)
             Button("Receive") { receive() }
-                .buttonStyle(.glassProminent)
+                .prominentGlass()
                 .disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             if let notice = quickSend.notice {
                 Text(notice).font(.caption).foregroundStyle(.secondary)
@@ -195,7 +195,7 @@ struct MenuBarQuickSendView: View {
 
     private var doneButton: some View {
         Button("Done") { controller.reset() }
-            .buttonStyle(.glassProminent)
+            .prominentGlass()
     }
 
     /// The main scene is a single-instance `Window`, so `openWindow` opens it

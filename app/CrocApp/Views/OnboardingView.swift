@@ -71,7 +71,7 @@ struct OnboardingView: View {
                 Text("Get Started")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.glassProminent)
+            .prominentGlass()
             .controlSize(.large)
             .frame(maxWidth: 480)
         }

@@ -64,7 +64,6 @@ struct PowerSettingsSections: View {
             Text(
                 "The other device needs the same relay, set in CrocApp or with `--relay \(RelayDefaults.crocAppAddress)` in croc. [How the relay is used](https://crocapp.dev/privacy/#relay)"
             )
-            .foregroundStyle(.secondary)
         }
 
         Section {
@@ -90,7 +89,6 @@ struct PowerSettingsSections: View {
             Text(
                 "Send as Link uploads files, encrypted on your device, to this server. It cannot read them, because the key is in the link."
             )
-            .foregroundStyle(.secondary)
         }
 
         Section {
@@ -106,7 +104,6 @@ struct PowerSettingsSections: View {
                     ? "Turn off Skip Local Network in Advanced to use Local Network Only."
                     : "Local-only transfers never touch a relay on the internet."
             )
-            .foregroundStyle(.secondary)
         }
 
         Section {
@@ -150,7 +147,6 @@ struct PowerSettingsSections: View {
                     )
                 }
             }
-            .foregroundStyle(.secondary)
         }
     }
 }

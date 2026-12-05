@@ -94,7 +94,6 @@ struct SavedCodesSection: View {
             Text("Saved codes")
         } footer: {
             Text(SavedCodeEditor.reuseWarning)
-                .foregroundStyle(.secondary)
         }
         .sheet(item: $editing) { SavedCodeEditor(target: $0) }
         .confirmationDialog(
@@ -163,7 +162,7 @@ struct SavedCodeEditor: View {
                         #endif
                 } footer: {
                     if !trimmedCode.isEmpty, !EngineConstraints.isValidCode(trimmedCode) {
-                        Text(CodeField.tooShortMessage).foregroundStyle(.secondary)
+                        Text(CodeField.tooShortMessage)
                     }
                 }
                 Section {
