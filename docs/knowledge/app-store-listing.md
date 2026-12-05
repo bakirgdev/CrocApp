@@ -308,6 +308,7 @@ Unknown: how Apple verifies a No, and whether the CAC reads a one-off encrypted 
 
 Before every submission:
 
+- Settled by the owner in App Store Connect's web UI (confirmed 2026-12-05), so an agent does not ask about them again: App Privacy is answered No; agreements, tax and banking show nothing pending; EU Digital Services Act trader status is declared; the team API keys are only the ones in use; iPhone and iPad Apps on Apple Silicon Macs is off. The owner keeps them current. Raise one only when an upload, `asc validate --deep` or App Store Connect reports a problem with it.
 - App Accessibility claims VoiceOver and Voice Control on iPhone, iPad and Mac from 1.2.1. The rest of the accessibility audit, Larger Text and Sufficient Contrast included, passed on the owner's runs with the 1.3.0 App Store builds (#124, #173). Rerun the Accessibility Inspector and VoiceOver passes on the shipped screens after any change to layout, text styles or colors, before keeping those claims for a new version.
 - Run the review-note steps on the uploaded iOS and macOS builds, with the tab and sidebar names as the build shows them, and fix the notes where a label differs. Recount the blocks in this file after any wording change.
 - Read getcroc.com's current labels (Send, Receive, Choose files, "Croc code or stored link", Copy code) and compare them with the review notes. The page belongs to the croc project and can change.
