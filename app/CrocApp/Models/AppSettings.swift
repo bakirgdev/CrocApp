@@ -193,6 +193,8 @@ final class AppSettings {
         self.storage = storage
         self.secrets = secrets
         self.secretWriteDelay = secretWriteDelay
+        // The 1.3.0 cleanups below stay, by the owner's decision, for anyone updating from 1.2.x:
+        // without them Exact Paths' files would be sent and a relay password would stay in the Keychain.
         // 1.3.0 removed the relay this Mac ran; drop what it left behind.
         storage.set(nil, forKey: "settings.relayHostPort")
         storage.set(nil, forKey: "settings.relayHostAtLaunch")
