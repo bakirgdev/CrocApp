@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), wit
 extra sections where a release needs them, and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- At the largest text sizes, the code phrase on the Send screen shows in full instead of ending in an ellipsis, and the Copy Code, Copy Link and Copy Text buttons wrap their label instead of cutting it short.
+
 ## [1.4.1] - 2026-12-05
 
 ### Security
