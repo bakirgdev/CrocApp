@@ -642,7 +642,8 @@ quit_app() {
   stop_peer
 }
 
-await_ready() { await_docs_file verify-ready.txt 30; }
+# An iPhone Duo's first launch after a pose takes over 30 s to draw.
+await_ready() { await_docs_file verify-ready.txt 90; }
 
 store_file() { # store_file RAW
   local out dir
