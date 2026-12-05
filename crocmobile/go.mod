@@ -2,7 +2,7 @@ module github.com/bakirgdev/CrocApp/crocmobile
 
 go 1.27.4
 
-require github.com/schollz/croc/v11 v11.6.8
+require github.com/schollz/croc/v11 v11.6.9
 
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
@@ -35,7 +35,7 @@ require (
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/sabhiram/go-gitignore v0.0.0-20210923224102-525f6e181f06 // indirect
 	github.com/safchain/ethtool v0.7.0 // indirect
-	github.com/schollz/pake/v3 v3.2.1 // indirect
+	github.com/schollz/pake/v3 v3.2.2 // indirect
 	github.com/schollz/peerdiscovery v1.7.6 // indirect
 	github.com/schollz/progressbar/v3 v3.19.1 // indirect
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e // indirect
@@ -44,14 +44,14 @@ require (
 	github.com/tailscale/hujson v0.0.0-20261128205455-cb690bbf4833 // indirect
 	github.com/tailscale/peercred v0.0.0-20250107143737-35a0c7bd7edc // indirect
 	github.com/tailscale/web-client-prebuilt v0.0.0-20260917222731-e0ed2d0d0fea // indirect
-	github.com/tailscale/wireguard-go v0.0.0-20261121000637-a8c4fbf26d6c // indirect
+	github.com/tailscale/wireguard-go v0.0.0-20261204003109-5d2f71d36889 // indirect
 	github.com/tscholl2/siec v0.0.0-20240310163802-c2c6f6198406 // indirect
 	github.com/twmb/murmur3 v1.2.2 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	go4.org/mem v0.0.0-20240501181205-ae6ca9944745 // indirect
 	go4.org/netipx v0.0.0-20260823151212-3075585bcbeb // indirect
 	golang.org/x/crypto v0.59.0 // indirect
-	golang.org/x/exp v0.0.0-20261201173642-769317750722 // indirect
+	golang.org/x/exp v0.0.0-20261204195416-b0c589a68986 // indirect
 	golang.org/x/mobile v0.0.0-20261117202452-47699113848a // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
@@ -65,8 +65,8 @@ require (
 	golang.org/x/vuln v1.10.0 // indirect
 	golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2 // indirect
 	golang.zx2c4.com/wireguard/windows v1.1.1 // indirect
-	gvisor.dev/gvisor v0.0.0-20261201190741-b8e4d17f2136 // indirect
-	tailscale.com v1.106.3 // indirect
+	gvisor.dev/gvisor v0.0.0-20261204211046-3ace1091dd8c // indirect
+	tailscale.com v1.106.4 // indirect
 )
 
 tool (

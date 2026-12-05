@@ -161,7 +161,7 @@ Recommended: **All countries or regions except France.** In App Store Connect: y
 Basis (details and uncertainty in issue #115):
 
 - Apple documents that a French encryption declaration is required for an app that uses an industry-standard algorithm not provided by the Apple operating system, "only if you're distributing your app on the App Store in France."
-- croc, linked into the app, implements the cryptography (AES-256-GCM, P-256 and related primitives, verified locally); CrocApp adds none. The app still falls in that row of Apple's table, because the algorithms are not provided by the operating system.
+- croc, linked into the app, implements the cryptography (AES-256-GCM, P-384 and related primitives, verified locally); CrocApp adds none. The app still falls in that row of Apple's table, because the algorithms are not provided by the operating system.
 - The owner decided to leave France out if App Store Connect requires the French declaration. Apple's table says it does, so France is out of the first release.
 - Adding France later needs an ANSSI declaration. Track it as a `future` item; it is not filed from this file.
 
@@ -224,7 +224,7 @@ Sending arbitrary files to another person is not content the app hosts or shows.
 
 ## Review notes
 
-Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 3138 bytes, the macOS block 3943. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
+Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 3193 bytes, the macOS block 3998. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
 
 iOS:
 
@@ -235,7 +235,7 @@ WHAT CHANGED IN 1.4.0: the engine is croc 11.6.8. Two new settings, both off by 
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
-NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs both, not CrocApp. Settings lets a user pick their own. One button there, Use CrocApp's Relay, selects relay.crocapp.dev, an optional relay the developer runs that keeps no logs; the app never contacts it unless the user taps that button or enters its address. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
+NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, croc.fyrastack.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs all but croc.fyrastack.com (Fyra Stack), not CrocApp. Settings lets a user pick their own. One button there, Use CrocApp's Relay, selects relay.crocapp.dev, an optional relay the developer runs that keeps no logs; the app never contacts it unless the user taps that button or enters its address. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
 
 PERMISSIONS (first use, both optional): Local network, "CrocApp uses the local network to discover nearby devices for direct, faster transfers." Denying it leaves relay transfers working. Camera, "CrocApp uses the camera to scan the QR code for a code phrase." Only on Receive, Scan QR Code; typing the code works without it.
 
@@ -259,7 +259,7 @@ WHAT CHANGED IN 1.4.0: the engine is croc 11.6.8. Two new settings, both off by 
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
-NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs both, not CrocApp. Settings lets a user pick their own. One button there, Use CrocApp's Relay, selects relay.crocapp.dev, an optional relay the developer runs that keeps no logs; the app never contacts it unless the user taps that button or enters its address. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
+NETWORK: code transfers connect two devices through croc's public relay pool (1.getcroc.com to 4.getcroc.com, croc.fyrastack.com, TCP port 9009), which only forwards ciphertext. Send as Link (optional) uses https://getcroc.com. The croc maintainer runs all but croc.fyrastack.com (Fyra Stack), not CrocApp. Settings lets a user pick their own. One button there, Use CrocApp's Relay, selects relay.crocapp.dev, an optional relay the developer runs that keeps no logs; the app never contacts it unless the user taps that button or enters its address. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
 
 PERMISSIONS (first use, both optional): Local network, "CrocApp uses the local network to discover nearby devices for direct, faster transfers." Denying it leaves relay transfers working. Camera (iPhone and iPad only), "CrocApp uses the camera to scan the QR code for a code phrase." Only on Receive, Scan QR Code; typing the code works without it.
 

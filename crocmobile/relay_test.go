@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"math/big"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -21,29 +22,30 @@ var wantPool = []string{
 	"2.getcroc.com:9009",
 	"3.getcroc.com:9009",
 	"4.getcroc.com:9009",
+	"croc.fyrastack.com:9009",
 }
 
 // oracleIndex computes the pool index without croc's code: SHA-256 as a
-// big-endian integer mod 4 is its last byte mod 4, since 256 is a multiple of 4.
+// big-endian integer mod the pool size.
 func oracleIndex(code string) int {
 	sum := sha256.Sum256([]byte(code))
-	return int(sum[len(sum)-1] % 4)
+	return int(new(big.Int).Mod(new(big.Int).SetBytes(sum[:]), big.NewInt(int64(len(wantPool)))).Int64())
 }
 
 // customCodes returns one custom code per pool index.
-func customCodes(t *testing.T) [4]string {
+func customCodes(t *testing.T) []string {
 	t.Helper()
-	var codes [4]string
+	codes := make([]string, len(wantPool))
 	found := 0
-	for i := 0; found < 4 && i < 1000; i++ {
+	for i := 0; found < len(codes) && i < 1000; i++ {
 		code := fmt.Sprintf("custom-code-%d", i)
 		if idx := oracleIndex(code); codes[idx] == "" {
 			codes[idx] = code
 			found++
 		}
 	}
-	if found < 4 {
-		t.Fatalf("found codes for %d of 4 indices", found)
+	if found < len(codes) {
+		t.Fatalf("found codes for %d of %d indices", found, len(codes))
 	}
 	return codes
 }

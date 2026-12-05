@@ -20,7 +20,7 @@ struct HowItWorksView: View {
                 )
                 item(
                     "antenna.radiowaves.left.and.right", "The relay is just a pipe",
-                    "When devices can't connect directly, an internet relay forwards the encrypted stream. By default that is one of croc's public relays, 1.getcroc.com to 4.getcroc.com (or the relay you set in Settings). The relay never has the key: it sees only ciphertext. You can also run your own relay."
+                    "When devices can't connect directly, an internet relay forwards the encrypted stream. By default that is one of the public relays croc lists (or the relay you set in Settings). The relay never has the key: it sees only ciphertext. You can also run your own relay."
                 )
                 item(
                     "wifi", "Local network when possible",

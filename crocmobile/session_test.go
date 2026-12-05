@@ -88,7 +88,7 @@ func TestBuildCrocOptionsFieldMapping(t *testing.T) {
 		RelayPorts:       []string{"9009", "9010", "9011", "9012", "9013"},
 		IP:               "10.0.0.1:9100",
 		MulticastAddress: "239.255.255.250",
-		Curve:            "p256",
+		Curve:            "p384",
 		ThrottleUpload:   "500k",
 		DisableLocal:     true,
 		OnlyLocal:        true,

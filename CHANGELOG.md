@@ -10,6 +10,15 @@ extra sections where a release needs them, and the project follows
 
 ## [Unreleased]
 
+### Security
+
+- The transfer engine is now croc 11.6.9, which fixes how the key exchange draws its random secret.
+
+### Changed
+
+- The key exchange uses the P-384 curve, croc's new default.
+- croc's public relay pool has a fifth relay, `croc.fyrastack.com`, run by Fyra Stack, a hosting company, not by the croc project. A code phrase picks its relay from the pool size, so a device on croc 11.6.8 or older, or on CrocApp 1.4.0 or older, rarely finds a device on this version through the public relays, and never when the code was made for the fifth relay. Update both devices, or use a custom relay, **Local Network Only** or a sender IP, which are not affected.
+
 ### Fixed
 
 - With Local Network on, a mistyped code phrase now says the code phrases don't match instead of a generic failure.

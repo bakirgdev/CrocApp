@@ -40,7 +40,7 @@ You stay in control: a receive shows the file list and waits for you to accept o
 
 | Server | When | What it can see |
 |---|---|---|
-| croc public relays (`1.getcroc.com` to `4.getcroc.com`) | Every transfer with a code, unless you use your own relay or **Local Network Only** | Both devices' IP addresses, timing, amount of data, and a room name hashed from the code's first word. The data is ciphertext |
+| croc public relays (`1.getcroc.com` to `4.getcroc.com`, run by the croc project, and `croc.fyrastack.com`, run by Fyra Stack) | Every transfer with a code, unless you use your own relay or **Local Network Only** | Both devices' IP addresses, timing, amount of data, and a room name hashed from the code's first word. The data is ciphertext |
 | `relay.crocapp.dev`, run by CrocApp's developer | Only if you enter it as your relay in Settings | The same as a croc public relay. It keeps no logs, so it writes no IP addresses to disk ([details](https://crocapp.dev/privacy/#relay)) |
 | Link server (`getcroc.com` by default) | **Send as Link**, and opening or revoking a link | The encrypted files and their size, the lifetime and download count you chose, and your IP address |
 | `github.com` | Update checks in the Mac disk image build only | The usual details of a web request. The request carries no system profile |
