@@ -59,6 +59,7 @@ The harnesses prove that transfers work. To look at a screen, or to tap through 
   xcrun simctl io <udid> screenshot shot.png     # only when the pixels matter
   ```
   The launch flags (`--screen`, `--stage`, `--auto-send`, `--hold`) are listed in `app/CrocApp/Support/AutoVerify.swift`.
+  Every switch shows up as two `CheckBox` nodes, one with the label and one without, in Apple's Settings app as much as in CrocApp, so a second, unlabeled node beside a switch is how AXe reads a system switch, not a missing label.
 - **Fallback: the `xcode` MCP server's device tools.** They return a hierarchy file and a screenshot, but tap by coordinates only, and need Device Hub running (`open -g -b com.apple.dt.Devices`; Xcode 27 has no Simulator app).
 - **macOS app.** Use launch flags, and accessibility actions aimed at the process (`click button "Send" of window 1 of process "CrocApp"` through System Events), with `screencapture -l <window id>` for pixels. Never send keystrokes: they go to whatever app is in front, which on a shared Mac is someone else's.
 
