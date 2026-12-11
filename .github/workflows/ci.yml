@@ -106,8 +106,8 @@ jobs:
       # Style from .editorconfig. Pinned by checksum; pin-watch reports new releases.
       - name: shfmt
         env:
-          SHFMT_VERSION: v3.14.1
-          SHFMT_SHA256: 76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf
+          SHFMT_VERSION: v3.15.0
+          SHFMT_SHA256: f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41
         run: |
           curl -fsSL -o "$RUNNER_TEMP/shfmt" \
             "https://github.com/mvdan/sh/releases/download/$SHFMT_VERSION/shfmt_${SHFMT_VERSION}_linux_amd64"
