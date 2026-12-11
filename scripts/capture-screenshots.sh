@@ -81,7 +81,7 @@ stored-link history settings how-it-works"
 PAYLOAD_NAMES="Quarterly-Report.pdf Ridge-Sunrise.jpg Meeting-Notes.md Design-Assets.zip \
 Project-Archive.zip Field-Recordings.zip"
 
-in_list() { case " $1 " in *" $2 "*) return 0 ;; *) return 1 ;; esac }
+in_list() { case " $1 " in *" $2 "*) return 0 ;; *) return 1 ;; esac; }
 
 store_index() { # store_index SCREEN -> its position, from 1
   local i=1 n
