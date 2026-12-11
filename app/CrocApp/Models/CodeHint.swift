@@ -4,7 +4,7 @@ import Foundation
 /// enough to reuse it.
 enum CodeHint {
     /// A generated code's first word ("wiry-…", or "7291-…" for a legacy
-    /// code) is a third of it at most, and croc 11.6.9's words run 3 to 8
+    /// code) is a third of it at most, and croc 11.7.2's words run 3 to 8
     /// letters (letter codes are three groups of 8); any other shape is likely
     /// a reusable custom code, so only its first two characters are kept.
     static func code(_ code: String) -> String {

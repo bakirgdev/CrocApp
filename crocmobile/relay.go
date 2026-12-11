@@ -6,10 +6,17 @@ import (
 
 	"github.com/bakirgdev/CrocApp/crocmobile/internal/relaycache"
 	"github.com/schollz/croc/v11/src/codephrase"
+	"github.com/schollz/croc/v11/src/croc"
 	"github.com/schollz/croc/v11/src/models"
 	"github.com/schollz/croc/v11/src/publicrelay"
 	"github.com/schollz/croc/v11/src/tcp"
 )
+
+// croc's package init logs at debug level to stdout until NewCtx applies
+// Options.Debug, and the relay directory lookup (relaycache.Resolve) runs
+// before NewCtx: without this, a process's first start prints croc's debug
+// lines to stdout.
+func init() { croc.Debug(false) }
 
 // relayProbe pings one relay for generatePublicCode. A var so tests can stand
 // in a probe that never answers.
@@ -29,9 +36,10 @@ type relayRoute struct {
 
 // resolveRelay is the v11 CLI's relay choice (cli.go usesPublicRelay,
 // assignPublicRelayForCode), shared by send and receive. A peer on a stock CLI
-// derives its relay from the code the same way, so any divergence here makes
-// most codes miss the other side's room.
-func resolveRelay(code string, o *Options) (relayRoute, error) {
+// derives its relay from the code and the same pool, so any divergence here
+// makes most codes miss the other side's room. pool is used only when
+// usesPublicRelay(o) (relaycache.Resolve).
+func resolveRelay(code string, o *Options, pool publicrelay.Directory) (relayRoute, error) {
 	// A custom relay is passed as set, the other side blanked. Unlike the CLI,
 	// which always blanks v6 when v4 is custom, a custom pair keeps both
 	// (deliberate: the CLI silently discards a custom v6 relay).
@@ -41,7 +49,7 @@ func resolveRelay(code string, o *Options) (relayRoute, error) {
 	if !usesPublicRelay(o) {
 		return relayRoute{v4: models.DEFAULT_RELAY, v6: models.DEFAULT_RELAY6}, nil
 	}
-	relay, err := relaycache.ForCode(code)
+	relay, err := relaycache.ForCode(code, pool.Addresses)
 	if err != nil {
 		return relayRoute{}, err
 	}
@@ -72,8 +80,8 @@ func customRelays(o *Options) (v4, v6 string) {
 // that relay. With none answering, the send fails as the CLI's does. A
 // cancelled ctx ends the probe at once and returns the context's error.
 // letters draws a letter code (croc --letters) instead of words.
-func generatePublicCode(ctx context.Context, probe publicrelay.Probe, letters bool) (string, error) {
-	index, err := selectPublicRelay(ctx, probe)
+func generatePublicCode(ctx context.Context, probe publicrelay.Probe, letters bool, pool []string) (string, error) {
+	index, err := selectPublicRelay(ctx, probe, pool)
 	if err != nil {
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return "", ctxErr
@@ -81,15 +89,15 @@ func generatePublicCode(ctx context.Context, probe publicrelay.Probe, letters bo
 		return "", &codedError{code: codeNoPublicRelay, err: err}
 	}
 	if letters {
-		return codephrase.GenerateLettersForRelay(index, len(publicrelay.Relays()))
+		return codephrase.GenerateLettersForRelay(index, len(pool))
 	}
-	return codephrase.GenerateForRelay(index, len(publicrelay.Relays()))
+	return codephrase.GenerateForRelay(index, len(pool))
 }
 
 // selectPublicRelay is the CLI's best-relay cache (cli.go selectPublicRelay).
-func selectPublicRelay(ctx context.Context, probe publicrelay.Probe) (int, error) {
-	return relaycache.Get(func() (int, error) {
-		index, _, err := publicrelay.SelectFirst(ctx, publicrelay.Relays(), publicrelay.ProbeTimeout, probe)
+func selectPublicRelay(ctx context.Context, probe publicrelay.Probe, pool []string) (int, error) {
+	return relaycache.Get(pool, func() (int, error) {
+		index, _, err := publicrelay.SelectFirst(ctx, pool, publicrelay.ProbeTimeout, probe)
 		return index, err
 	})
 }

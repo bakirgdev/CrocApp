@@ -241,6 +241,7 @@ Owner decision, 14 November 2026, also stated publicly in schollz/croc#1427. The
 - Take security, protocol and bug fixes at once.
 - Ship croc majors and minors within 7 days of the release, at the latest patch, once `docs/knowledge/croc-upgrade-playbook.md` and the interop harness pass. A major is a new module path (`/v12`) that Dependabot does not propose, so the release notification starts that bump.
 - Skip a patch only after its diff shows no effect on CrocApp. A release labelled a dependency update can carry a fix: croc 11.6.5 was labelled that way and carried a pake panic fix.
+- Take only released croc versions, never a commit or a fix from croc's `main` that no release carries (owner decision, 11 December 2026). A fix that is not released waits for its release.
 - Hold a release back when it breaks progress, interop or error classification, and say why in the hold's issue.
 
 ### OS cycle

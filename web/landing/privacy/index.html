@@ -66,10 +66,10 @@
             <h1 class="t-web-section" id="privacy-title">Privacy</h1>
             <p class="t-web-lead">
               CrocApp has no accounts, analytics, ads or tracking, and history stays on the device. The
-              developer receives no data from the app, unless you choose the developer's optional relay, described below. This
+              developer receives no data from the app, unless your transfer uses the developer's relay, described below. This
               page lists every server the app can talk to and what each one can see.
             </p>
-            <p class="t-footnote">Last updated 5 December 2026.</p>
+            <p class="t-footnote">Last updated 11 December 2026.</p>
           </div>
 
           <div class="prose t-body">
@@ -77,7 +77,7 @@
             <p>
               There is nothing to sign up for. CrocApp has no analytics, no telemetry, no
               advertising and no crash-reporting service. The app talks to no server the developer
-              runs, unless you choose the developer's optional relay, which keeps no logs. The App
+              runs, unless your transfer uses the developer's relay, which keeps no logs. The App
               Store privacy answer is
               <strong>Data Not Collected</strong>.
             </p>
@@ -99,11 +99,12 @@
               <h3 class="t-headline card__title">croc public relays</h3>
               <p class="t-callout card__body">
                 <strong>When:</strong> every transfer with a code phrase, unless you set your own
-                relay or turn on <strong>Local Network Only</strong>. There are five relays,
-                <code class="t-code">1.getcroc.com</code> to <code class="t-code">4.getcroc.com</code>
-                (run by the croc project) and <code class="t-code">croc.fyrastack.com</code> (run by Fyra
-                Stack, a hosting company), all on port 9009. The code phrase decides which of the five both
-                devices use.
+                relay or turn on <strong>Local Network Only</strong>. croc's project keeps the list
+                of relays in a DNS record, so the list can change. On 11 December 2026 it has six relays, all on
+                port 9009: <code class="t-code">1.getcroc.com</code> to <code class="t-code">4.getcroc.com</code>
+                (run by the croc project), <code class="t-code">croc.fyrastack.com</code> (run by Fyra
+                Stack, a hosting company) and <code class="t-code">relay.crocapp.dev</code> (run by CrocApp's
+                developer, described below). The code phrase decides which of them both devices use.
               </p>
               <p class="t-callout card__body">
                 <strong>What it can see:</strong> the IP addresses of both devices, when they
@@ -113,12 +114,36 @@
               </p>
             </article>
 
+            <article class="card">
+              <h3 class="t-headline card__title">relays.getcroc.com, the relay list</h3>
+              <p class="t-callout card__body">
+                <strong>When:</strong> once each time a transfer with a code phrase starts, in the same
+                cases as the croc public relays above. It is a DNS lookup of a text record run by the croc
+                project. CrocApp asks your system's DNS resolver. If you set a SOCKS5 or HTTP proxy in
+                Settings &gt; Advanced, it asks through the proxy, in plain DNS over TCP, to the public DNS
+                servers of Cloudflare, Google, Quad9, Comodo and Cisco OpenDNS instead, one after another.
+              </p>
+              <p class="t-callout card__body">
+                <strong>What they can see:</strong> the name <code class="t-code">relays.getcroc.com</code>
+                and your IP address (or the proxy's), which tells them the device is about to use croc's
+                public relays. They see no code phrase, file or transfer data. The answer is not signed.
+                If the lookup fails, CrocApp uses croc's four relays,
+                <code class="t-code">1.getcroc.com</code> to <code class="t-code">4.getcroc.com</code>.
+                CrocApp keeps the last answer in its cache folder on the device.
+              </p>
+            </article>
+
             <article class="card" id="relay">
               <h3 class="t-headline card__title">relay.crocapp.dev, run by CrocApp's developer</h3>
               <p class="t-callout card__body">
-                <strong>When:</strong> only if you choose it: tap <strong>Use CrocApp's Relay</strong> in
+                <strong>When:</strong> if you choose it (tap <strong>Use CrocApp's Relay</strong> in
                 Settings, or enter <code class="t-code">relay.crocapp.dev</code> as your relay
-                yourself. CrocApp never uses it otherwise. It runs on a server
+                yourself), and also when croc's public relay list sends your code phrase to it, which
+                happens for about 1 typed code in 6. A generated code goes to whichever relay answers
+                the sender's ping first, so a sender near it (in Germany) may send most generated codes
+                through it and another sender none. A receive whose code's relay has no sender tries every
+                listed relay in turn, this one included, and each sees the device's IP address. It is one
+                of croc's public relays, and CrocApp does not pick it. With your own relay or <strong>Local Network Only</strong> it is never used. It runs on a server
                 operated by Bakir Gracic, CrocApp's developer, hosted by Hetzner Online GmbH in
                 Falkenstein, Germany. Anyone using croc can connect through it, not only CrocApp
                 users.
@@ -143,8 +168,8 @@
               </p>
               <p class="t-callout card__body">
                 <strong>Your rights:</strong> because nothing is stored, there is usually nothing
-                to access or delete. You can object at any time by clearing the relay in Settings,
-                which stops CrocApp from using it. You can ask about it at
+                to access or delete. You can object at any time by setting your own relay in Settings or turning on
+                <strong>Local Network Only</strong>, which stops CrocApp from using it. You can ask about it at
                 <a href="mailto:privacy@crocapp.dev">privacy@crocapp.dev</a>, and you can complain
                 to a data protection supervisory authority. Live status:
                 <a href="https://status.crocapp.dev/" target="_blank" rel="noopener"

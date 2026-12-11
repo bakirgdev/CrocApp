@@ -252,7 +252,7 @@ done
 CROC="${CROC:-${HOMEBREW_PREFIX:-/opt/homebrew}/bin/croc}"
 require_croc
 "$CROC" --version | grep 'version v\?11\.' > /dev/null \
-  || fail "croc 11 expected (crocmobile pins v11.6.9), '$CROC' says: $("$CROC" --version)"
+  || fail "croc 11 expected (crocmobile pins v11.7.2), '$CROC' says: $("$CROC" --version)"
 if in_list "$RUN_SCREENS" stored-link; then
   command -v go > /dev/null || fail "go is needed to build the local store server for stored-link"
 fi
