@@ -30,7 +30,7 @@ finding() {
 NAMED='white|black|gray|grey|silver|red|green|blue|orange|yellow|purple|pink|brown|navy|teal|olive|cyan|magenta|gold|khaki'
 raw_colors() { # raw_colors FILE
   perl -0pe 's{/\*.*?\*/}{"\n" x ($& =~ tr/\n//)}gse; s{(^|\s)//[^\n]*}{$1}g' "$1" \
-    | { case $1 in *.html) sed '/style=/!s/.*//' ;; *) cat ;; esac } \
+    | { case $1 in *.html) sed '/style=/!s/.*//' ;; *) cat ;; esac; } \
     | grep -nE "(^|[^[:alnum:]_&-])#[0-9A-Fa-f]{3,8}([^[:alnum:]_-]|$)|(^|[^[:alnum:]_-])(rgba?|hsla?|hwb|oklch|oklab|lab|lch)\(|(^|[^[:alnum:]_.#-])($NAMED)([^[:alnum:]_(-]|$)" \
     | grep -v 'theme-color' | sed "s|^\([0-9]*\):|$1:\1: raw color, use a token: |" | cut -c1-180 || true
 }

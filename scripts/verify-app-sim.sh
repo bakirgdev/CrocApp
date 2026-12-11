@@ -98,10 +98,10 @@ await_sender
 # receive code and points at CROC_SECRET.
 (cd "$TMP" && CROC_SECRET="$C" timeout 120 "$CROC" ${CLI_R:+"$CLI_R"} --ignore-stdin --yes) \
   > "$TMPROOT/share-sim-recv.log" 2>&1 || {
-  rc=$?
-  tail -n 30 "$TMPROOT/share-sim-recv.log" >&2
-  fail "share: croc receive exited $rc (log: $TMPROOT/share-sim-recv.log)"
-}
+    rc=$?
+    tail -n 30 "$TMPROOT/share-sim-recv.log" >&2
+    fail "share: croc receive exited $rc (log: $TMPROOT/share-sim-recv.log)"
+  }
 check_result share 120
 cmp -s "$GROUP_DIR/ShareInbox/$BATCH/payload.bin" "$TMP/payload.bin" || fail "share: received bytes differ"
 echo SHARE-SIM-OK
