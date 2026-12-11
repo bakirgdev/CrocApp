@@ -46,6 +46,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"net"
@@ -56,7 +57,6 @@ import (
 
 	"github.com/bakirgdev/CrocApp/crocmobile"
 	"github.com/bakirgdev/CrocApp/crocmobile/internal/relaycache"
-	"github.com/schollz/croc/v11/src/publicrelay"
 	"github.com/schollz/croc/v11/src/store"
 )
 
@@ -130,8 +130,16 @@ func serveStore(dir string) {
 	os.Exit(1)
 }
 
+// pool is the public relay pool as a transfer resolves it. A lookup failure
+// yields croc's fallback pool, so only a cancelled context fails, which this
+// background context never is.
+func pool() []string {
+	dir, _ := relaycache.Resolve(context.Background())
+	return dir.Addresses
+}
+
 func printRelay(code string) {
-	relay, _ := relaycache.ForCode(code)
+	relay, _ := relaycache.ForCode(code, pool())
 	fmt.Fprintf(os.Stderr, "EVENT relay %s\n", relay)
 }
 
@@ -147,7 +155,7 @@ func main() {
 			fmt.Fprintln(os.Stderr, "relay needs CODE")
 			os.Exit(2)
 		}
-		relay, _ := relaycache.ForCode(os.Args[2])
+		relay, _ := relaycache.ForCode(os.Args[2], pool())
 		fmt.Println(relay)
 		return
 	case "store-server":
@@ -164,7 +172,7 @@ func main() {
 		serveHTTPProxy()
 		return
 	case "relays":
-		for _, r := range publicrelay.Relays() {
+		for _, r := range pool() {
 			fmt.Println(r)
 		}
 		return
@@ -201,8 +209,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, "-verify must be match or nomatch")
 		os.Exit(2)
 	}
-	if *relayIndex >= 0 {
-		relaycache.Set(*relayIndex)
+	if p := pool(); *relayIndex >= len(p) {
+		fmt.Fprintf(os.Stderr, "-relay-index must be below the pool size, %d\n", len(p))
+		os.Exit(2)
+	} else if *relayIndex >= 0 {
+		relaycache.Set(p[*relayIndex])
 	}
 
 	opts := crocmobile.NewOptionsDefault()

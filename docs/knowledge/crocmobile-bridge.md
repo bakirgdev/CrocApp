@@ -80,20 +80,20 @@ How `classify` picks a code:
 
 | Code | Trigger |
 |---|---|
-| `peerVersion` | text `unsupported PAKE protocol version` |
+| `peerVersion` | text `unsupported PAKE protocol version`. A receive gets it only on a custom relay or with a sender IP: on the public pool a croc v10 sender hangs up on the receive's candidate probe, the same EOF as a sender with another code, so it reports `wrongCode` (croc 11.7 has no way to tell them apart; `verify-interop.sh` scenario 10 gives the receiver the relay as a custom one) |
 | `declined` | the peer's `peer error: refusing files`. A peer's cancel looks the same on the wire. |
 | `refused` | this side's `refused files` (the accept question answered no) before the user accepted |
 | `cancelled` | `errors.Is(err, context.Canceled)`. croc returns the context error unwrapped. |
 | `roomFull` | `room full`, and the control connection's `relay admission rejected` |
 | `badPassword` | the relay rejected the relay password (`bad password`), not the code phrase |
-| `wrongCode` | peers met with different codes: `password mismatch` (sender), `could not secure channel` (receiver), `pake not successful`, `message authentication failed`. croc 11.6.8 reports the receiver's side as `transfer disconnected` (its control reader cancels the attempt before the loop maps the error), so `run` maps a disconnect before the channel was secured back to `wrongCode` (`unsecuredDrop`). After verification words were shown it maps to `verifyDeclined` instead. With LAN on, a receiver that meets the sender through the relay sends an address request encrypted with its code; a sender with another code cannot decrypt it and closes the connection, so the receiver reads `local discovery failed: EOF`, which `classify` maps here (`errors_test.go`, "wrong code in the same room, LAN on") |
+| `wrongCode` | peers met with different codes: `password mismatch` (sender), `could not secure channel` (receiver), `pake not successful`, `message authentication failed`. croc 11.6.8 reports the receiver's side as `transfer disconnected` (its control reader cancels the attempt before the loop maps the error), so `run` maps a disconnect before the channel was secured back to `wrongCode` (`unsecuredDrop`). After verification words were shown it maps to `verifyDeclined` instead. With LAN on, a receiver that meets the sender through the relay sends an address request encrypted with its code; a sender with another code cannot decrypt it and closes the connection, so the receiver reads `local discovery failed: EOF`, which `classify` maps here (`errors_test.go`, "wrong code in the same room, LAN on"). On the public pool a receive that tries relay candidates reports `could not authenticate a sender` with `io.EOF` (a sender with another code closed the connection) as `wrongCode` |
 | `verifyRefused` | this side said the verification words differ: `SAS verification refused` |
 | `verifyDeclined` | the peer said they differ: `peer refused SAS verification`, or the connection closed while the words were shown and before the channel was secured: over a real relay the close can arrive before croc's refusal message, as `transfer disconnected` on a receiver and a bare `EOF` on a sender (`unsecuredDrop`). Matched before `verifyRefused` and before `cancelled` |
 | `verifyUnsupported` | this side asked and the peer's croc cannot compare words: `--confirm requires SAS support` |
 | `verifyFailed` | the exchange broke: `SAS commitment mismatch`, `SAS initialization/reveal timed out`, an unexpected or out-of-order SAS message, or an `OnVerify` delegate panic |
 | `relayUnreachable` | `croc.ErrRelayConnection`, `croc.ErrDERPConnection`, `tcp.ErrAdmissionLimited`, rate limiting, dial and DNS failures |
 | `connectionLost` | unexpected EOF, reset, broken pipe, `transfer disconnected`, and this side's `refused files` after the user accepted (see "File policy") |
-| `joinedEarly` | text `local discovery failed` with `i/o timeout`: a receiver that waited 5 s for the sender (see "Start order: sender first"). It is matched before the plain `i/o timeout` of `relayUnreachable` |
+| `joinedEarly` | text `local discovery failed` with `i/o timeout`: a receiver that waited 5 s for the sender (see "Start order: sender first"). It is matched before the plain `i/o timeout` of `relayUnreachable`. On the public pool the text is `could not authenticate a sender` with `net.ErrClosed`: the code's relay had no sender for 3 s and no other candidate had one either |
 | `textTooLong` | receiver only: croc's `text transfer size must be between 1 byte and 1 MiB` (`validateSendingTextOffer`, limit `maxTextTransferBytes`). The sender's croc reports `refusing files`, so it shows `declined` |
 | `noPublicRelay` | this package's own `codedError`, raised by `generatePublicCode`. A start cancelled during the probe reports `cancelled` instead |
 | `transferActive` | this package's own `codedError`: a start while another transfer holds `activeMu`. CrocKit throws `CrocEngineError.transferActive` for it |
@@ -205,14 +205,17 @@ There is no transport option. The engine is built with croc's `croc_no_tailcat` 
 Swift passes the relay settings as stored. `crocmobile/relay.go` resolves them for send and receive alike, mirroring the v11 CLI (`cli.go`: `usesPublicRelay`, `assignPublicRelayForCode`, `selectPublicRelay`).
 
 - A relay setting that is blank or equals `models.DEFAULT_RELAY` or `DEFAULT_RELAY6` (`croc.schollz.com:9009`, `croc6.schollz.com:9009`) is not custom (`customRelays`). `models` no longer resolves relay DNS at import, so those are plain strings.
-- With no custom relay and **Local Network Only** off, the relay is `publicrelay.Relays()[codephrase.RelayIndex(code, len(relays))]`, with v6 blanked and `PublicRelay` set.
+- With no custom relay and **Local Network Only** off, the relay is `pool[codephrase.RelayIndex(code, len(pool))]` (`relaycache.ForCode`), with v6 blanked and `PublicRelay` set. The pool is croc's relay directory, resolved by `relaycache.Resolve`: the TXT record at `relays.getcroc.com`, or croc's frozen four (`1.getcroc.com` to `4.getcroc.com`) when the lookup fails. croc 11.7.0 removed the built-in `publicrelay.Relays()`, so the pool size is not a constant any more (`what-is-croc.md`, "Rendezvous").
+- `startSession` resolves the directory once per start, only when `usesPublicRelay(o)` (no custom relay, **Local Network Only** off, no sender IP), and after `setNetworkGlobals`, because the lookup follows the proxy: the system resolver, or with a SOCKS5 or HTTP proxy set, DNS over TCP through the proxy to 18 public DNS servers from five providers (Cloudflare, Google, Quad9, Comodo and Cisco OpenDNS; `publicDNS` in croc's `src/models/constants.go`, `src/models/txt.go`), one after another, 500 ms each. The lookup times out after 3 s. An error from `Resolve` ends the start; a lookup failure is not one, it falls back to the frozen four.
+- The last directory is kept in `relay-directory.json` under `Library/Caches/croc/` in the app's sandbox container (`os.UserCacheDir`), only so addresses later dropped from DNS stay receive candidates.
+- A public-pool receive sets `RelayCandidates` (`pool.Candidates(code)`): the code's relay, the relay the code mapped to in each smaller pool (newest first: five relays, then four), the rest, then earlier addresses, 3 s each, one at a time. A relay is chosen only once a sender there answers the receiver's encrypted probe.
 - A custom relay is passed as set and the other side is blanked. A custom pair keeps both.
 - A blank password means croc's default.
 - `croctest relay CODE` prints the code's pool relay (`internal/relaycache.ForCode`), which is not in the gobind API.
 
 Generated codes on the public pool:
 
-- The code is drawn with `codephrase.GenerateForRelay` for the first relay to answer a ping. The choice is cached in memory and forgotten after a send fails with `croc.ErrRelayConnection`.
+- The code is drawn with `codephrase.GenerateForRelay` for the first relay to answer a ping. The choice is cached in memory as an address, so it survives the pool growing and is picked again when the address leaves the directory. It is forgotten after a send fails with `croc.ErrRelayConnection`.
 - If no relay answers, the send fails like the CLI, with `noPublicRelay`. The app shows its own copy pointing to **Local Network Only**.
 - The probe runs on the session's context, so `CancelStart` ends it at once (see "Cancel and teardown").
 - There is deliberately no "draw a code anyway" fallback. After the relay dial fails, croc waits only about 10 s for a LAN peer (`defaultAlternateSenderRouteTimeout`), so a code shown offline would expire before the receiver could type it.
@@ -259,10 +262,11 @@ A dropped relay connection after the transfer started counts as a disconnect (`t
 
 - On joining the room, a receiver with LAN on (`DisableLocal` false) sends a `pake1` local probe and waits for the sender to answer it. It reads for up to 5 s (`localProbeReadTimeout`, `receiveControlFrame` in `croc.go`). An answer later than 500 ms (`localProbeResponseTimeout`) is read in full, then dropped, and the receiver carries on over the relay.
 - A sender that joins inside those 5 s completes the transfer. `errors_test.go`, "sender inside the receiver's probe window", runs one 1.5 s late against an in-process relay.
+- On the public pool the sender has about 3 s to be in the room on the code's relay. The receiver then tries each other candidate for 3 s, one at a time, and fails after roughly 3 s times the number of listed relays (about 18 s with six), later than the 5 s probe below, with `could not authenticate a sender` and `net.ErrClosed`, which `classify` reports as `joinedEarly` too. The 5 s probe below applies to the other routes (custom relay, **Local Network Only**, sender IP).
 - With no answer after 5 s the receive fails with `local discovery failed: read tcp ...: i/o timeout`, and `classify` reports `joinedEarly`. `errors_test.go`, "receiver joined before the sender", reproduces it. A receiver that fails with `local discovery failed` and `EOF` instead met a sender with another code, and `classify` reports `wrongCode`.
 - A receiver with LAN off sends no probe, so the window does not apply to it.
 - A sender that arrives after the receiver failed finds an empty room and waits for a new receiver (inferred from the source, not verified live).
-- Generated-code GUI flows are sender-first. Custom codes are not: a receiver who types an agreed code more than 5 s before the sender taps Send, or an app receiver waiting on a CLI sender using `CROC_SECRET`, hits it.
+- Generated-code GUI flows are sender-first. Custom codes are not: a receiver who types an agreed code more than 3 s (public pool) or 5 s (other routes) before the sender taps Send, or an app receiver waiting on a CLI sender using `CROC_SECRET`, hits it.
 - Harnesses start the receiver only after the sender is in its room: `scripts/lib.sh` `await_sender` does this.
 
 ### Small-file bundles
@@ -316,7 +320,7 @@ Two limits of the harness:
 
 ## Toolchain
 
-- Go: `crocmobile/go.mod` pins `go 1.27.4` (install with Homebrew). The build script builds gomobile and gobind from the `tool` block in `crocmobile/go.mod`.
+- Go: `crocmobile/go.mod` pins `go 1.27.5` (install with Homebrew). The build script builds gomobile and gobind from the `tool` block in `crocmobile/go.mod`.
 - Xcode 27.2 binds cleanly.
 - The macOS slice is arm64 only (golang/go#73119).
 - gomobile still writes `MinimumOSVersion = 100.0` into the iOS framework. App Store Connect accepted it on upload validation. The iOS device layout issue golang/go#66500 is closed.

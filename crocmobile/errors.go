@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"strings"
 	"syscall"
@@ -78,7 +79,7 @@ func startError(err error) error {
 
 // classify maps an error from croc or this package to a failure code. croc
 // exports sentinels for relay failures only; everything else is matched on the
-// text croc v11.6.9 produces (errors_test.go pins each one against a real croc
+// text croc v11.7.2 produces (errors_test.go pins each one against a real croc
 // client where it can). Order matters: a peer's refusal also cancels croc's
 // context, and a bad relay password is reported as "could not connect to".
 func classify(err error) string {
@@ -130,6 +131,14 @@ func classify(err error) string {
 	// address request and closes the connection, so the receiver reads EOF.
 	case strings.Contains(m, "local discovery failed") && errors.Is(err, io.EOF):
 		return codeWrongCode
+	// A public-pool receive tries each candidate relay for a sender
+	// (RelayCandidates) and joins every failure. A sender with another code
+	// closes the connection (EOF); a relay with no sender is closed after 3 s
+	// (net.ErrClosed), because this receiver started first or the code is wrong.
+	case strings.Contains(m, "could not authenticate a sender") && errors.Is(err, io.EOF):
+		return codeWrongCode
+	case strings.Contains(m, "could not authenticate a sender") && errors.Is(err, net.ErrClosed):
+		return codeJoinedEarly
 	// A relay's only non-ok, non-rate-limit admission answer is "room full"; the
 	// control connection reports it as "relay admission rejected".
 	case strings.Contains(m, "room full"), strings.Contains(m, "relay admission rejected"):
