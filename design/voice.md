@@ -93,6 +93,6 @@ The security claim is an approved list. Each statement is true as written, under
 4. Send as link: files are encrypted on your device before they reach the link server, and the key travels in the link's `#` fragment, which browsers never send to a server.
 5. When the two devices connect over the local network, the data stays on that network.
 6. CrocApp has no accounts, analytics, ads or tracking, and history stays on the device.
-7. `relay.crocapp.dev`, the developer's optional relay, keeps no logs. Holds while `relay/compose.yml` runs croc without `--debug` and with the container's logging driver set to `none`; turning either back on ends the claim.
+7. `relay.crocapp.dev`, the developer's relay, keeps no logs. Holds while `relay/compose.yml` runs croc without `--debug` and with the container's logging driver set to `none`; turning either back on ends the claim.
 
 Where security is discussed at length, pair the claims with the caveat that CrocApp has not had a formal third-party security audit. Never "secure", "unhackable", "anonymous" or "zero-knowledge".

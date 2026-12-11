@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/schollz/croc/v11/src/croc"
+	"github.com/schollz/croc/v11/src/publicrelay"
 	"github.com/schollz/croc/v11/src/tailcattransport"
 )
 
@@ -53,7 +54,7 @@ func TestSplitNonEmpty(t *testing.T) {
 
 func mustBuildCrocOptions(t *testing.T, sender bool, secret string, o *Options) croc.Options {
 	t.Helper()
-	c, err := buildCrocOptions(sender, secret, o)
+	c, err := buildCrocOptions(sender, secret, o, publicrelay.Directory{Addresses: wantPool})
 	if err != nil {
 		t.Fatalf("buildCrocOptions: %v", err)
 	}

@@ -6,18 +6,21 @@ How to bump the pinned croc version in `crocmobile/go.mod`. The update rule (wha
 
 ## Steps
 
-1. **Read the upstream delta.** Read the changelog and release notes, then `git diff vOLD..vNEW` of these paths: `src/croc/croc.go`, `src/croc/ctx.go`, `src/cli/cli.go`, `src/models/constants.go`, `src/utils/utils.go`, `src/codephrase`, `src/publicrelay`, `src/pakekey`. Look for:
+1. **Read the upstream delta.** Read the changelog and release notes, then `git diff vOLD..vNEW` of these paths: `src/croc/croc.go`, `src/croc/ctx.go`, `src/cli/cli.go`, `src/models/constants.go`, `src/utils/utils.go`, `src/codephrase`, `src/publicrelay`, `src/pakekey`, `src/comm`. Look for:
    - New callback or hook APIs for output. One could replace the `os.Stdout` capture of a text receive.
    - `Options` struct changes. New flags need new `crocmobile.Options` fields. Renamed or removed fields fail to compile, which is good.
    - Changes to the `Client` progress fields the poller reads: `TotalSent`, the step booleans, `FilesToTransfer`, `FilesToTransferCurrentNum`, where `TotalSent` is reset or added to (`croc.go`, `bundle.go`), and how `bundle.Next` orders a bundle's files (`src/bundle`).
    - Questions added, removed or changed: `Question` kinds and fields, and `c.answer` call sites (`src/croc/prompt.go`, `croc.go`). A `utils.GetInputContext` read that bypasses `Options.Prompt` would block a transfer. `session.prompt` answers each kind (`crocmobile-bridge.md`, "File policy").
    - Wire or protocol changes. A major version bump means incompatible peers.
+   - The public relay pool. croc has no built-in list since 11.7.0 (`publicrelay.Relays()` is gone): it resolves a DNS directory (`publicrelay.Resolver`, `Directory.Candidates`, `publicrelay.FallbackRelays`). Check the directory format, the fallback list and its order, the candidate order and `Options.RelayCandidates`, and how `comm.LookupTXT` follows the proxy globals. `crocmobile/internal/relaycache` and `startSession` call these.
+   - The key exchange modes (`--pake`) and the error texts `classify` matches, such as `could not authenticate a sender`.
 2. **Cross-check every documented workaround.** Take each one in `crocmobile-bridge.md`, "croc 11 gotchas (verified against source)", and decide keep, delete or adapt against the delta. Delete obsolete shims; do not leave dead workarounds. Rename that heading in step 6 if the major changed.
 3. **Bump.**
    - Run `cd crocmobile && go get github.com/schollz/croc/v11@vNEW && go mod tidy`. A new major changes the `/vN` import path everywhere.
    - Then run `brew upgrade croc` so the test CLI matches the pin (`brew install croc` on a fresh machine). The harnesses default `CROC` to `${HOMEBREW_PREFIX:-/opt/homebrew}/bin/croc`.
 4. **Build.** Run `go build ./... && go vet ./...` in `crocmobile/` with `GOFLAGS=-tags=croc_no_tailcat` (`BUILDING.md`, "Format and lint"), then `./scripts/build-xcframework.sh`, then `cd CrocKit && swift build`, then build the app for both platforms.
 5. **Verify**, in this order. Each one covers ground the previous one does not (`BUILDING.md`, "Verification harnesses" has the commands):
+   - `go test` in `crocmobile/` (`GOFLAGS=-tags=croc_no_tailcat`): `relay_test.go` pins the fallback pool and order (`TestFallbackPool`), the code-to-relay mapping, the receive candidates (`TestBuildCrocOptionsReceiveCandidates`) and the cache that follows the pool, and `errors_test.go` pins each error text against a real croc client. A pool or candidate change shows up here first. Check the live record too: `dig +short TXT relays.getcroc.com`, and compare it with `wantPool` in `relay_test.go`.
    - `crockit-verify twice`: the Swift layer. The two-transfer case proves the stdout, cwd and mutex restoration still composes.
    - `PUBLIC_POOL=1 ./scripts/verify-interop.sh`: every crocmobile to CLI scenario, including the public relay pool (scenario 11), which only runs with `PUBLIC_POOL=1`.
    - `PUBLIC_POOL=1 ./scripts/verify-app-mac.sh`: the macOS app scenarios. This is the widest coverage of the option surface.

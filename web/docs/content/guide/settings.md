@@ -39,11 +39,11 @@ Keep a custom code phrase for a person under their name, and pick it in one tap 
 
 ## Relay
 
-By default CrocApp uses croc's public relay pool, the same one the croc command line uses. **Address** and **IPv6 Address** show "Public relay pool" when empty, and **Password** shows "Default".
+By default CrocApp uses croc's public relay pool, the same one the croc command line uses. The pool is a list that croc's project publishes in DNS, and CrocApp looks it up once when a transfer with a code starts. **Address** and **IPv6 Address** show "Public relay pool" when empty, and **Password** shows "Default".
 
 To use your own relay, run `croc relay` on a machine you control and enter its address, and its password if you set one. The other device must use the same relay. Reasons to run your own: your transfers route through infrastructure you control, or you would rather not depend on an external service.
 
-CrocApp's developer also runs a relay you can use: tap **Use CrocApp's Relay**. It sets **Address** to `relay.crocapp.dev:9009` and clears **IPv6 Address** and **Password**, and CrocApp contacts the relay only after you tap. **Use Public Relay Pool** appears while a relay is set and clears all three fields. The other device needs the same setting in CrocApp, or `--relay relay.crocapp.dev:9009` on the croc command line. It keeps no logs ([what it can see](https://crocapp.dev/privacy/#relay)), and [status.crocapp.dev](https://status.crocapp.dev/) shows whether it is up. It runs on a best-effort basis, with no uptime guarantee. Before it shuts down, the status page and the [changelog](https://github.com/bakirgdev/CrocApp/blob/main/CHANGELOG.md) say so at least 30 days ahead, unless something outside the developer's control forces it sooner.
+CrocApp's developer also runs a relay you can use: tap **Use CrocApp's Relay**. It sets **Address** to `relay.crocapp.dev:9009` and clears **IPv6 Address** and **Password**. Without that tap, CrocApp can still reach it, because croc's public relay pool lists it along with croc's own relays; the tap makes both devices use it for every code. **Use Public Relay Pool** appears while a relay is set and clears all three fields. The other device needs the same setting in CrocApp, or `--relay relay.crocapp.dev:9009` on the croc command line. It keeps no logs ([what it can see](https://crocapp.dev/privacy/#relay)), and [status.crocapp.dev](https://status.crocapp.dev/) shows whether it is up. It runs on a best-effort basis, with no uptime guarantee. Before it shuts down, the status page and the [changelog](https://github.com/bakirgdev/CrocApp/blob/main/CHANGELOG.md) say so at least 30 days ahead, unless something outside the developer's control forces it sooner.
 
 ## Send as link
 

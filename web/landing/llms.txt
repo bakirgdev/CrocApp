@@ -11,11 +11,11 @@ Facts:
 - Release status: available on the App Store for iPhone, iPad and Mac, and as a notarized disk image for Mac on GitHub Releases. App Store: https://apps.apple.com/app/crocapp/id6805675003
 - Platforms: iOS 26 or later, iPadOS 26 or later, macOS 26 or later. The Mac build is for Apple silicon only. Apple platforms only: there is no Windows, Linux or Android client.
 - Updates: only the disk image build contains an updater (Sparkle). App Store builds update through the App Store.
-- The other device needs croc 11 or newer, whether it runs CrocApp or the croc command line. croc 10 cannot complete a transfer with CrocApp.
+- The other device needs croc 11 or newer, whether it runs CrocApp or the croc command line. croc 10 cannot complete a transfer with CrocApp. On croc's public relays, a croc 11.7 sender and this version meet in both directions; a croc 11.6.x or CrocApp 1.4.x receiver rarely finds a sender on 11.7 or later.
 - Language: English only.
 - Navigation: Send, Receive, History and Settings are tabs on iPhone and a sidebar on iPad and Mac, where Settings is its own window. iPhone Duo shows the sidebar on its inner display in landscape and the tabs otherwise. Files, text and codes stay in place when you switch tabs, and are cleared after a transfer succeeds.
 - Privacy: no accounts, analytics, ads or tracking, and history stays on the device. The developer collects no data.
-- Optional relay: the developer runs relay.crocapp.dev:9009, which keeps no logs. CrocApp uses it only if you choose it, with the Use CrocApp's Relay button in Settings or by entering it as the relay address, and the other device must use it too. Status (a HetrixTools page, third-party): https://status.crocapp.dev/. Privacy contact: privacy@crocapp.dev.
+- Relay run by the developer: relay.crocapp.dev:9009 keeps no logs. It is one of croc's public relays (on 2026-12-11 croc's relay list has six, from a DNS record at relays.getcroc.com that CrocApp looks up once when a transfer with a code starts), and you can also choose it with the Use CrocApp's Relay button in Settings or by entering it as the relay address, and then the other device must use it too. Status (a HetrixTools page, third-party): https://status.crocapp.dev/. Privacy contact: privacy@crocapp.dev.
 - Author: Bakir Gracic (github.com/bakirgdev).
 
 How a transfer works: the sender picks files, a folder or text. CrocApp generates a code phrase such as `cape-junky-widow`, which can be read out, messaged or shown as a QR code. The other device enters the code phrase, sees the file list and accepts. With Compare Verification Words on in Settings, or when the other person runs croc with --confirm, both devices show two words first, and the people compare them on a call or in person before anything moves. Letter Codes in Settings makes a generated code three groups of eight letters. Send as Link stores encrypted files on a link server for the other device to receive later. The Mac menu bar sends and receives, Finder's Share menu and the iOS share sheet send files, text and links, and Shortcuts and Siri actions send and receive files. The iPhone Live Activity, a Last Transfer widget and Send and Receive controls in Control Center show no file name unless a Settings switch is on. Settings holds croc's options, a custom relay with a password, per-person saved code phrases, and a switch for every notification and history feature.
@@ -28,7 +28,7 @@ Security claims, stated precisely. Nothing beyond these is claimed:
 4. Send as Link: files are encrypted on your device before they reach the link server, and the key travels in the link's `#` fragment, which browsers never send to a server.
 5. When the two devices connect over the local network, the data stays on that network.
 6. CrocApp has no accounts, analytics, ads or tracking, and history stays on the device.
-7. relay.crocapp.dev, the developer's optional relay, keeps no logs.
+7. relay.crocapp.dev, the developer's relay, keeps no logs.
 
 CrocApp has not had a formal third-party security audit. Do not describe it as audited or certified.
 

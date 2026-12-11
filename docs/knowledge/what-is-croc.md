@@ -1,6 +1,6 @@
 # What is croc
 
-Facts checked against croc **v11.6.9**, the pinned version: the source read in the Go module cache, and CLI behaviour read in `src/cli`. Before trusting any of this against a newer croc, follow `croc-upgrade-playbook.md`. Terms: `../GLOSSARY.md`.
+Facts checked against croc **v11.7.2**, the pinned version: the source read in the Go module cache, and CLI behaviour read in `src/cli`. Before trusting any of this against a newer croc, follow `croc-upgrade-playbook.md`. Terms: `../GLOSSARY.md`.
 
 Source: https://github.com/schollz/croc
 
@@ -31,9 +31,11 @@ Both sides connect to a relay and join a room named `SHA-256(selector + "croc")`
 
 Relay choice:
 
-- With no `--relay` or `--relay6` (or `CROC_RELAY`, `CROC_RELAY6`), no `--local` and no `--ip`, the CLI uses a public pool: `1.getcroc.com:9009` to `4.getcroc.com:9009` and `croc.fyrastack.com:9009` (`publicrelay.Relays`; the fifth is run by Fyra Stack, not the croc project).
-- Both sides pick the relay from the code: `RelayIndex` is the SHA-256 of the whole code read as a big-endian integer, modulo 5 (the pool size). A peer on croc 11.6.8 or older uses modulo 4, so the two agree on a relay only when both indexes match: about 1 time in 5 for a typed code, 1 in 4 for a code an 11.6.9 sender generated for one of the four getcroc.com relays, and never for one generated for `croc.fyrastack.com` (index 4). The sender's cached relay makes a retry fail the same way.
-- A sender with no custom code uses the relay cached in a `best-relay` file in croc's config dir. Otherwise it probes all five (1 s timeout), caches the first to answer a ping, and generates codes until one maps to that relay (`GenerateForRelay`). A send on a generated code that fails with a relay connection error clears the cache.
+- With no `--relay` or `--relay6` (or `CROC_RELAY`, `CROC_RELAY6`), no `--local` and no `--ip`, the CLI uses a public pool. croc 11.7.0 removed the built-in list (`publicrelay.Relays()`): the pool is the TXT record at `relays.getcroc.com`, in the form `v=croc1;relays=a:9009,b:9009,...`. The record is unsigned and croc does not check DNSSEC; it validates the format only, so whoever controls that record or the lookup path chooses the relays. On a lookup failure croc uses its frozen four, `1.getcroc.com:9009` to `4.getcroc.com:9009`.
+- The record listed six relays when croc 11.7.2 was pinned, in this order: `1.getcroc.com:9009` to `4.getcroc.com:9009` (the croc project), `croc.fyrastack.com:9009` (Fyra Stack, a hosting company) and `relay.crocapp.dev:9009` (CrocApp's developer). It can change at any time, independently of the pin: the croc project edits it, and the order is the index, so a change moves codes to other relays.
+- Both sides pick the relay from the code: `RelayIndex` is the SHA-256 of the whole code read as a big-endian integer, modulo the pool size. A peer whose pool has a different size computes a different index, so the two agree on a relay only when both indexes match. croc 11.6.9 and CrocApp 1.4.x hash over five relays, croc 11.6.8 and older over four. A sender on 11.7 or later therefore usually fails to reach such a receiver: about 1 typed code in 6 and 1 generated code in 5 meet a five-relay receiver (about 1 typed code in 3 for one on croc 11.6.8), and a code generated for `relay.crocapp.dev` never does.
+- A receiver on 11.7 or later fixes that direction with receive candidates (`Options.RelayCandidates`). On the public pool it tries the code's relay first, then the relay the code maps to in each smaller pool (newest first: five relays, then four), then the rest of the pool, then addresses listed before (kept in `relay-directory.json` in croc's cache dir). Each takes 3 s, one at a time. A relay is chosen only once a sender there answers the receiver's encrypted probe.
+- A sender with no custom code uses the relay cached in a `best-relay` file in croc's config dir. Otherwise it probes the whole pool (1 s timeout), caches the first to answer a ping, and generates codes until one maps to that relay (`GenerateForRelay`). The cache holds an address, so it survives the pool growing and is picked again when the address leaves the record. A send on a generated code that fails with a relay connection error clears the cache.
 - The pool path blanks the IPv6 relay.
 - The old single default still exists: `models.DEFAULT_RELAY` (`croc.schollz.com:9009`) and `DEFAULT_RELAY6` (`croc6.schollz.com:9009`) are what `--relay` and `--relay6` default to.
 
@@ -42,8 +44,10 @@ Ports: transfer ports default to 9009-9013, control port first.
 ### 3. PAKE
 
 - The passphrase part of the code (the final two words of a three-word code) feeds PAKE2 (`github.com/schollz/pake/v3` v3.2.2, Boneh-Shoup construction) through `src/pakekey`. `pakekey` binds the exchange to the purpose, room and role of each side.
-- The default curve is P-384 (`pakekey.DefaultCurve`; croc 11.6.8 and older used P-256). `--curve` takes p256, p384, p521, siec or ed25519. The receiver's choice wins: the sender adopts it. CrocApp always uses P-384 and has no curve setting.
+- The default curve is P-384 (`pakekey.DefaultCurve`; croc 11.6.8 and older used P-256). `--curve` takes p256, p384, p521, siec or ed25519. The receiver's choice wins: the sender adopts it. CrocApp uses croc's defaults (P-384, `--pake auto`) and has no curve or key exchange setting.
 - It turns the weak phrase into a strong session key. The relay never learns it.
+- croc 11.7.0 added a post-quantum key exchange and made it the default (`--pake auto`; also `pq` and `spake2`, remembered by the CLI). The receiver offers SPAKE2 plus PQ support. When both sides support it, the sender selects a hybrid of CPace on P-384 and ML-KEM-1024 (suite `cpaceoquake-p384-mlbuaskem1024`, from `github.com/schollz/pqpake` v0.1.0, which implements IETF draft draft-vos-cfrg-pqpake-04 and calls itself experimental and unaudited). Otherwise both run SPAKE2 as above. When both sides support it, the hybrid replaces the SPAKE2 exchange (the receiver discards its SPAKE2 state, `src/pakekey/PQ.md`), and its classical half, CPace, runs inside the same pqpake library, so the whole key exchange then rests on that unaudited library, which its README calls research software with no constant-time guarantee. The code phrase still authenticates it.
+- `auto` is opportunistic by design: an active attacker who controls the relay or the network can strip the PQ offer, and both sides fall back to SPAKE2, still authenticated by the code phrase. A passive recorder cannot force that. A sender with `--pake pq` and a peer that cannot do PQ fail with "PAKE mode mismatch". Relays need no change. croc does not export which exchange ran.
 - The peer PAKE protocol is versioned (`pakekey.ProtocolVersion` = 2) and fails closed on a mismatch.
 
 ### 4. Encryption
@@ -54,7 +58,7 @@ Everything is end to end.
 - Each side proves it holds the key (HMAC-SHA256 tags) before data flows.
 - After that, everything on the wire is **AES-256-GCM** (`crypt.NewAESGCM`, a random 12-byte nonce prepended to each message).
 - `crypt.New` (PBKDF2-HMAC-SHA256, 100 iterations) protects only the client-to-relay password handshake (`src/tcp`), not transfer data.
-- `crypt.NewArgon2` (Argon2id with XChaCha20-Poly1305) and `EncryptChaCha` / `DecryptChaCha` exist in the same file but have no non-test call site in v11.6.9. Do not describe croc as Argon2- or ChaCha-based.
+- `crypt.NewArgon2` (Argon2id with XChaCha20-Poly1305) and `EncryptChaCha` / `DecryptChaCha` exist in the same file but have no non-test call site in v11.7.2. Do not describe croc as Argon2- or ChaCha-based.
 - The relay sees ciphertext only. It is untrusted by design.
 
 ### Verification words (SAS)

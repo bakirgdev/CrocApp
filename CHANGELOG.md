@@ -10,8 +10,25 @@ extra sections where a release needs them, and the project follows
 
 ## [Unreleased]
 
+### Security
+
+- The app is built with Go 1.27.5, which fixes four vulnerabilities in Go's standard library that a stored transfer (Send as Link) could reach: an HTTPS proxy's HTTP/2 connection reused for another site, two denial-of-service flaws (HTTP/2 trailers, internationalized host names), and unbounded memory use when reading JSON.
+
+### Added
+
+- Transfers between two devices on croc 11.7 or later, this version included, use a post-quantum key exchange (CPace on P-384 with ML-KEM-1024) in place of the classical one, so recorded traffic stays safe if quantum computers can break the classical part someday. The code phrase still authenticates it. The whole exchange now runs on a new library that has had no independent audit and that its authors call research software. Someone who controls the network or the relay can still strip it, and the two devices then use the classical exchange, which the code phrase protects as before. There is no setting for it, and the app does not show which one ran.
+
+### Changed
+
+- The transfer engine is now croc 11.7.2.
+- croc's list of public relays now comes from a DNS record at `relays.getcroc.com`, which croc's project can change, and CrocApp looks it up once when a transfer with a code phrase starts. Your DNS resolver, or with a proxy set, the proxy and the public DNS servers of Cloudflare, Google, Quad9, Comodo and Cisco OpenDNS, can see that lookup. If it fails, the app uses croc's four relays, `1.getcroc.com` to `4.getcroc.com`. A custom relay, **Local Network Only** and a sender IP skip the lookup.
+- On 11 December 2026 the list has six relays: the five from before and `relay.crocapp.dev`, the developer's relay, which keeps no logs. A code phrase can now send you through it without your choosing it: a typed code maps there about 1 time in 6, a generated code goes to whichever relay answers the sender's ping first (so a sender near it may use it for most codes, and another sender never), and a receive whose code's relay has no sender tries every listed relay in turn, it included, and each sees the device's IP address. The [privacy policy](https://crocapp.dev/privacy/) says what it can see.
+- A device on croc 11.6.x or CrocApp 1.4.1 or older rarely finds a sender on this version when this version sends to it: a code phrase picks its relay from the number of relays in the list, which is now six, so only about 1 typed code in 6 or 1 generated code in 5 works (about 1 typed code in 3 for croc 11.6.8) and a code made for `relay.crocapp.dev` never does. Update both devices, or use a custom relay, **Local Network Only** or a sender IP, which are not affected.
+- On the public relays, the sender now has about 3 seconds, not 5, to be in the room on the code's relay. The receiver then tries each other relay for 3 seconds, so a receiver that started first reports that the other device wasn't ready later than before: roughly 3 seconds times the number of listed relays, about 18 with six.
+
 ### Fixed
 
+- Receiving from a croc 11.7 sender works again on the public relays. CrocApp 1.4.1 and older mostly failed to find it, because the relay list had grown. This version tries the relays a code phrase meant on croc's earlier lists too, and also receives from croc 11.6.x and CrocApp 1.4.x senders.
 - At the largest text sizes, the code phrase on the Send screen shows in full instead of ending in an ellipsis, and the Copy Code, Copy Link and Copy Text buttons wrap their label instead of cutting it short.
 - With Increase Contrast on in dark mode, the green accent turns lighter so links and highlighted text stand out on dark backgrounds, and buttons filled with it show black text.
 - The notes under groups of settings are easier to read on iPhone and iPad. They were drawn lighter than the system's own notes.

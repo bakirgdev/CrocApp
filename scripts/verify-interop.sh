@@ -268,6 +268,10 @@ pass "LAN only"
 # croc.schollz.com, which is only one of the pool relays, so outside RELAY mode
 # it is pointed at the pool relay the code maps to. LAN is off on both sides:
 # the v10 sender's own local relay would answer with the old relay protocol.
+# The wrapper receiver is given that relay as a custom one: on the public pool
+# it would ask each candidate relay for a sender with croc's local probe, which
+# a v10 sender answers by hanging up, the same EOF as a sender with another
+# code, so the pool path reports wrongCode for a v10 sender (crocmobile-bridge.md).
 v10_relay() { if [ -n "${RELAY:-}" ]; then echo "$RELAY"; else "$CT" relay "$1"; fi; }
 
 SCENARIO=10
@@ -276,7 +280,7 @@ mark_relay
 (cd "$TMP/src" && CROC_SECRET="$C" timeout 30 "$CROC_V10" --debug --disable-clipboard --ignore-stdin --relay "$(v10_relay "$C")" send --no-local a.txt) > "$TMP/10s.cli" 2>&1 &
 await_sender
 mkdir -p "$TMP/dst10"
-timeout 30 "$CT" receive ${CT_R:+"$CT_R"} -no-local -out "$TMP/dst10" -answer y "$C" > "$TMP/10s.log" 2>&1 || true
+timeout 30 "$CT" receive -relay="$(v10_relay "$C")" -no-local -out "$TMP/dst10" -answer y "$C" > "$TMP/10s.log" 2>&1 || true
 wait
 grep -q 'EVENT error {"code":"peerVersion"' "$TMP/10s.log" || fail "v10 sender: no peerVersion"
 [ ! -e "$TMP/dst10/a.txt" ] || fail "v10 sender: file arrived"

@@ -198,6 +198,49 @@ func TestClassifyLiveCrocErrors(t *testing.T) {
 		}
 	})
 
+	// A public-pool receive (RelayCandidates set, as buildCrocOptions does)
+	// asks each candidate relay for a sender in turn, 3 s each, LAN on or off.
+	relay2 := startTestRelay(t)
+	candidates := func(o croc.Options, lan bool) croc.Options {
+		o.DisableLocal = !lan
+		o.RelayCandidates = []string{relay, relay2}
+		return o
+	}
+	for _, lan := range []bool{false, true} {
+		t.Run(fmt.Sprintf("candidates: receiver joined before the sender, LAN %v", lan), func(t *testing.T) {
+			recv := candidates(testClientOptions(false, relay, testRelayPassword, "quebec-bravo-charlie"), lan)
+			wantCode(t, "receive", runClient(t, timeout(t, 30*time.Second), recv), codeJoinedEarly)
+		})
+		t.Run(fmt.Sprintf("candidates: wrong code in the same room, LAN %v", lan), func(t *testing.T) {
+			ctx := timeout(t, 30*time.Second)
+			sendErr := make(chan error, 1)
+			go func() {
+				sendErr <- runClient(t, ctx, testClientOptions(true, relay, testRelayPassword, fmt.Sprintf("romeo-bravo-%v", lan)))
+			}()
+			time.Sleep(500 * time.Millisecond)
+			recv, secured := runClientState(t, ctx, candidates(testClientOptions(false, relay, testRelayPassword, fmt.Sprintf("romeo-delta-%v", lan)), lan))
+			wantCode(t, "receive", unsecuredDrop(recv, secured, false), codeWrongCode)
+			wantCode(t, "send", <-sendErr, codeWrongCode)
+		})
+	}
+
+	// The sender is on the second candidate, where an older pool mapped the code.
+	t.Run("candidates: sender on an older pool's relay", func(t *testing.T) {
+		t.Chdir(t.TempDir()) // the receive writes f.txt into the working directory
+		ctx := timeout(t, 30*time.Second)
+		sendErr := make(chan error, 1)
+		go func() {
+			sendErr <- runClient(t, ctx, testClientOptions(true, relay2, testRelayPassword, "sierra-bravo-charlie"))
+		}()
+		time.Sleep(500 * time.Millisecond)
+		if err := runClient(t, ctx, candidates(testClientOptions(false, relay, testRelayPassword, "sierra-bravo-charlie"), false)); err != nil {
+			t.Errorf("receive: %v", err)
+		}
+		if err := <-sendErr; err != nil {
+			t.Errorf("send: %v", err)
+		}
+	})
+
 	t.Run("sender inside the receiver's probe window", func(t *testing.T) {
 		t.Chdir(t.TempDir()) // the receive writes f.txt into the working directory
 		recv := testClientOptions(false, relay, testRelayPassword, "papa-bravo-charlie")
@@ -258,7 +301,7 @@ func TestClassifyLiveCrocErrors(t *testing.T) {
 
 // Errors croc only produces with a peer we cannot run in-process (a v10 peer,
 // a question answered no) or at an exact network moment. The text is copied
-// from croc v11.6.9; verify-interop.sh covers the first three and the two
+// from croc v11.7.2; verify-interop.sh covers the first three and the two
 // verification refusals end to end.
 func TestClassifyCrocErrorText(t *testing.T) {
 	cases := []struct {
@@ -300,7 +343,7 @@ func TestNoPublicRelayHasItsOwnCode(t *testing.T) {
 	down := func(context.Context, string, time.Duration) (time.Duration, error) {
 		return 0, errors.New("unreachable")
 	}
-	_, err := generatePublicCode(context.Background(), down, false)
+	_, err := generatePublicCode(context.Background(), down, false, wantPool)
 	wantCode(t, "generatePublicCode", fmt.Errorf("could not generate code phrase: %w", err), codeNoPublicRelay)
 }
 

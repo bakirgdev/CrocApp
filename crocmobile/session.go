@@ -19,9 +19,11 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/bakirgdev/CrocApp/crocmobile/internal/relaycache"
 	"github.com/schollz/croc/v11/src/codephrase"
 	"github.com/schollz/croc/v11/src/croc"
 	"github.com/schollz/croc/v11/src/models"
+	"github.com/schollz/croc/v11/src/publicrelay"
 	"github.com/schollz/croc/v11/src/utils"
 )
 
@@ -139,8 +141,8 @@ type session struct {
 	watchOnce sync.Once   // starts the cancel watchdog once
 }
 
-func buildCrocOptions(sender bool, secret string, o *Options) (croc.Options, error) {
-	route, err := resolveRelay(secret, o)
+func buildCrocOptions(sender bool, secret string, o *Options, pool publicrelay.Directory) (croc.Options, error) {
+	route, err := resolveRelay(secret, o, pool)
 	if err != nil {
 		return croc.Options{}, err
 	}
@@ -175,6 +177,12 @@ func buildCrocOptions(sender bool, secret string, o *Options) (croc.Options, err
 		Quiet:            false, // Quiet=true nukes process stderr globally
 		IP:               strings.TrimSpace(o.PeerIP),
 		MulticastAddress: crocMulticastAddress,
+	}
+	if route.public && !sender {
+		// The v11.7 CLI's receive: when the code's relay has no sender, try the
+		// relays older pools mapped it to (an app or CLI on croc 11.6), then
+		// addresses the pool listed before.
+		co.RelayCandidates = pool.Candidates(secret)
 	}
 	optionsPolicy(o).apply(&co)
 	return co, nil
@@ -331,6 +339,14 @@ func startSession(sender bool, code string, paths []string, text string, o *Opti
 		}
 	}()
 
+	// After setNetworkGlobals: the pool lookup goes through the proxy.
+	var pool publicrelay.Directory
+	if usesPublicRelay(o) {
+		if pool, err = relaycache.Resolve(ctx); err != nil {
+			return nil, err
+		}
+	}
+
 	if sender {
 		secret := o.Code
 		generatedPublic := secret == "" && usesPublicRelay(o)
@@ -338,7 +354,7 @@ func startSession(sender bool, code string, paths []string, text string, o *Opti
 			var err error
 			switch {
 			case generatedPublic:
-				secret, err = generatePublicCode(ctx, relayProbe, o.Letters)
+				secret, err = generatePublicCode(ctx, relayProbe, o.Letters, pool.Addresses)
 			case o.Letters:
 				secret, err = codephrase.GenerateLetters()
 			default:
@@ -387,7 +403,7 @@ func startSession(sender bool, code string, paths []string, text string, o *Opti
 		if err != nil {
 			return nil, err
 		}
-		co, err := buildCrocOptions(true, secret, o)
+		co, err := buildCrocOptions(true, secret, o, pool)
 		if err != nil {
 			return nil, err
 		}
@@ -418,7 +434,7 @@ func startSession(sender bool, code string, paths []string, text string, o *Opti
 		go s.poll()
 		return s, nil
 	}
-	return startReceiveSession(ctx, cancel, code, o, d, origWD, release, &committed)
+	return startReceiveSession(ctx, cancel, code, o, pool, d, origWD, release, &committed)
 }
 
 // startReceiveSession is startSession's receive-side counterpart, called as a
@@ -429,7 +445,7 @@ func startSession(sender bool, code string, paths []string, text string, o *Opti
 // globals, then the activeMu unlock) are handled by that defer once we return. Only
 // right before the async run actually starts do we flip *committed to true,
 // handing ownership of cwd and the lock to s.run/release.
-func startReceiveSession(ctx context.Context, cancel context.CancelFunc, code string, o *Options, d Delegate, origWD string, release func(), committed *bool) (*session, error) {
+func startReceiveSession(ctx context.Context, cancel context.CancelFunc, code string, o *Options, pool publicrelay.Directory, d Delegate, origWD string, release func(), committed *bool) (*session, error) {
 	outDir := o.OutDir
 	if outDir == "" {
 		return nil, errors.New("OutDir required for receive")
@@ -441,7 +457,7 @@ func startReceiveSession(ctx context.Context, cancel context.CancelFunc, code st
 		return nil, err
 	}
 
-	co, err := buildCrocOptions(false, code, o)
+	co, err := buildCrocOptions(false, code, o, pool)
 	if err != nil {
 		return nil, err
 	}

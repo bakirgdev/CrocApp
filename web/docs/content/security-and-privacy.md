@@ -16,7 +16,7 @@ These seven statements are the entire claim:
 4. Send as link: files are encrypted on your device before they reach the link server, and the key travels in the link's `#` fragment, which browsers never send to a server.
 5. When the two devices connect over the local network, the data stays on that network.
 6. CrocApp has no accounts, analytics, ads or tracking, and history stays on the device.
-7. `relay.crocapp.dev`, the developer's optional relay, keeps no logs.
+7. `relay.crocapp.dev`, the developer's relay, keeps no logs.
 
 :::warning
 CrocApp has **not had a formal third-party security audit**. Do not treat it as audited or certified.
@@ -25,6 +25,8 @@ CrocApp has **not had a formal third-party security audit**. Do not treat it as 
 ## How a transfer is protected
 
 Both devices run PAKE (password-authenticated key exchange) with the code phrase. That proves both sides know the same phrase, and turns it into a strong encryption key. The phrase itself never crosses the network, and a wrong code fails at once. Files are encrypted on your device and decrypted only on the other one.
+
+When both devices run croc 11.7 or later (a CrocApp newer than 1.4.1 included), the key exchange uses a post-quantum method, a hybrid of CPace and ML-KEM-1024, in place of the classical one, so a recording of the traffic stays safe if quantum computers can break the classical part someday. The code phrase still authenticates it. The whole exchange then runs on a new library that has had no independent audit and that its authors call research software. A person who controls the network or the relay can still strip it, and then both devices fall back to the classical exchange, which the code phrase still protects. CrocApp has no setting for this and does not show which exchange ran.
 
 CrocApp tries the local network and the relay at once, and the faster one carries the transfer. When the two devices cannot connect directly, a relay forwards the encrypted stream and sees only ciphertext. By default that is one of croc's public relays. You can [run your own, or use the one CrocApp's developer runs](guide/settings.md#relay).
 
@@ -40,8 +42,9 @@ You stay in control: a receive shows the file list and waits for you to accept o
 
 | Server | When | What it can see |
 |---|---|---|
-| croc public relays (`1.getcroc.com` to `4.getcroc.com`, run by the croc project, and `croc.fyrastack.com`, run by Fyra Stack) | Every transfer with a code, unless you use your own relay or **Local Network Only** | Both devices' IP addresses, timing, amount of data, and a room name hashed from the code's first word. The data is ciphertext |
-| `relay.crocapp.dev`, run by CrocApp's developer | Only if you enter it as your relay in Settings | The same as a croc public relay. It keeps no logs, so it writes no IP addresses to disk ([details](https://crocapp.dev/privacy/#relay)) |
+| The relay list at `relays.getcroc.com` (a DNS record run by the croc project) | Once when a transfer with a code starts, unless you use your own relay, **Local Network Only** or a sender IP | Your DNS resolver sees the lookup, so it learns that your device is about to use croc's public relays. With a proxy set in Settings, the lookup goes through the proxy to the public DNS servers of Cloudflare, Google, Quad9, Comodo and Cisco OpenDNS instead, and they see it. The answer is not signed, and croc checks only its format. If the lookup fails, croc's four relays `1.getcroc.com` to `4.getcroc.com` are used |
+| croc public relays (on 2026-12-11 `1.getcroc.com` to `4.getcroc.com`, run by the croc project, `croc.fyrastack.com`, run by Fyra Stack, a hosting company, and `relay.crocapp.dev`, run by CrocApp's developer) | Every transfer with a code, unless you use your own relay or **Local Network Only** | Both devices' IP addresses, timing, amount of data, and a room name hashed from the code's first word. The data is ciphertext |
+| `relay.crocapp.dev`, run by CrocApp's developer | When you enter it as your relay in Settings, or when croc's list picks it: a typed code maps there about 1 time in 6, a generated code goes to whichever relay answers the sender's ping first (a sender near it may use it for most generated codes, another sender never), and a receive whose code's relay has no sender tries every listed relay in turn, it included | The same as any other croc public relay, including the device's IP address. It keeps no logs, so it writes no IP addresses to disk ([details](https://crocapp.dev/privacy/#relay)) |
 | Link server (`getcroc.com` by default) | **Send as Link**, and opening or revoking a link | The encrypted files and their size, the lifetime and download count you chose, and your IP address |
 | `github.com` | Update checks in the Mac disk image build only | The usual details of a web request. The request carries no system profile |
 
