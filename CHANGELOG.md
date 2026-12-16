@@ -21,7 +21,7 @@ extra sections where a release needs them, and the project follows
 
 ### Fixed
 
-- A link (Send as Link) received with **Keep Both** continues where it stopped after an interruption. Before, the download was refused for about 30 minutes and then saved second copies of the files it already had.
+- A link (Send as Link) received with **Keep Both** continues where it stopped after an interruption, unless Keep Both had to give one of its files a new name. Before, the download was refused for about 30 minutes and then saved second copies of the files it already had.
 - With **Zip Folders Before Sending** and **Respect .gitignore** both on, a folder that `.gitignore` excludes is no longer zipped and sent.
 - With a proxy set, a nearby device found over IPv6 is reached directly instead of through the proxy.
 
