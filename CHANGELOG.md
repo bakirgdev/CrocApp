@@ -10,6 +10,10 @@ extra sections where a release needs them, and the project follows
 
 ## [Unreleased]
 
+### Security
+
+- The update checker in the direct-download Mac build is Sparkle 2.11.0, which restricts the paths a sandboxed app may update, accepts a link click only from the user and not from the update notes' HTML, and logs a warning for an unsigned feed that offers package or JavaScript updates.
+
 ### Changed
 
 - croc's public relay list now has seven relays. The new one, `croc1.neveda.com.br`, is run by a volunteer in Brazil, not by the croc project or CrocApp. Like the others, it can see both devices' IP addresses, never the files. The list comes from croc's DNS record, so CrocApp 1.4.2 already uses it. A typed code now maps to `relay.crocapp.dev` about 1 time in 7.
