@@ -65,7 +65,7 @@ The harnesses prove that transfers work. To look at a screen, or to tap through 
 
 ## Keeping versions current
 
-Every pin, and what updates it. Dependabot covers only `github-actions`, `gomod` and the relay's `docker-compose`, opening its PRs on Mondays (gomod and docker-compose check daily so croc PRs arrive on time); github-actions and gomod group them per ecosystem; security updates for every ecosystem need no config. The weekly pin-watch workflow (`.github/workflows/pin-watch.yml`, running `scripts/pin-watch.sh`) checks the rest and keeps one issue, "Pinned versions to update", open while any of them differs from the newest stable release. A failed run is visible in the Actions tab and emails the maintainer; it files no issue.
+Every pin, and what updates it. Dependabot covers only `github-actions`, `gomod` and the relay's `docker-compose`, checking `github-actions` monthly (on the 1st) and gomod and docker-compose daily, so croc PRs arrive on time; github-actions and gomod group them per ecosystem; security updates for every ecosystem need no config. The monthly pin-watch workflow (`.github/workflows/pin-watch.yml`, running `scripts/pin-watch.sh`) checks the rest and keeps one issue, "Pinned versions to update", open while any of them differs from the newest stable release. A failed run is visible in the Actions tab and emails the maintainer; it files no issue.
 
 | Pin | Where | Updated by |
 |---|---|---|
@@ -123,7 +123,7 @@ The Swift language mode (6) and the deployment targets (26.0) are not version pi
   - The constructor is named `NewOptionsDefault`, which yields the selector `initDefault`. Do not rename it back, and do not add a `New<Type>` func whose suffix is empty.
 - **macOS app build has no signing identity.** The runner has no `Mac Development` cert, so the `build (macOS)` job passes `CODE_SIGNING_ALLOWED=NO` to `xcodebuild`. That app cannot use the Keychain, which no test needs: the suites inject in-memory secret stores (`app/CrocApp/Support/KeychainStore.swift`). The iOS Simulator destination never signs, so it needs nothing.
 - **A cancelled Pages run strands the `github-pages` environment lock**, and the next push queues behind a deployment that never completes. `github-pages.yml` has an `if: cancelled()` step calling `POST /repos/:repo/pages/deployments/:sha/cancel` to release it, and sets `cancel-in-progress: false`, so deploys on `main` queue instead of cancelling each other.
-- **Scheduled workflows are disabled after 60 days of repo inactivity.** `go-weekly.yml` stops firing silently; `workflow_dispatch` restarts it.
+- **Scheduled workflows are disabled after 60 days of repo inactivity.** `go-weekly.yml` stops firing silently; `workflow_dispatch` restarts it. The same holds for `codeql.yml`, `scorecard.yml` and `pin-watch.yml`.
 
 ## swift-format traps
 

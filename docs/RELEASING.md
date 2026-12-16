@@ -215,7 +215,7 @@ These steps are done by a person, not by a script. Follow them on a new machine,
 5. **Verify the published DMG.** Download it from the release and run `xcrun stapler validate <dmg>` and `spctl -a -vv -t open --context context:primary-signature <dmg>`. Expect "Notarized Developer ID". Compare it against `SHA256SUMS.txt`, and run `gh attestation verify <file> --repo bakirgdev/CrocApp`.
 6. **Check Sparkle.** Confirm the new item in `appcast.xml` carries `sparkle:edSignature`. That is the whole check: the owner treats Sparkle updates as working, so a release does not install an older build to watch it update.
 7. **Upload App Store builds** when the release includes the App Store: run `scripts/build-appstore.sh --upload`, then follow "Checking the result of an upload". It prints `APPSTORE-UPLOAD-OK ios` and `APPSTORE-UPLOAD-OK macos`.
-8. **Run the device checklist** in `docs/knowledge/device-test-checklist.md` on a physical iPhone whenever a change calls for it.
+8. **Run the device checklist** in `docs/knowledge/device-test-checklist.md` on a physical iPhone: the whole list before a minor (`X.Y+1.0`), only the sections the change touches for a patch (`X.Y.Z+1`).
 9. **Submit for Review.** Fill the listing from `docs/knowledge/app-store-listing.md`, work through its "Open checks before submitting", then follow its "Submitting". The Larger Text and Sufficient Contrast declarations are still open: they are app-level, so they are published whenever the live version passes their checks, with or without a submission (that section's accessibility bullet, issue #329).
 
 The websites carry no version number, and `scripts/assemble-site.sh` writes the landing sitemap from git dates. Write the repo as if both App Stores already carry the new version: no "in review" status sentence anywhere. A release is finished once both platforms are submitted. App Review approves nearly every submission within two days, and the owner comes back only when a version is rejected, so nobody waits for or asks about approval.
@@ -226,12 +226,21 @@ One maintainer holds the Apple account, the signing secrets, the domain and repo
 
 | When | What |
 | --- | --- |
-| Every Monday | Read the "Pinned versions to update" issue (`.github/workflows/pin-watch.yml`) and the Dependabot PRs; merge what is green |
+| Every 3 days | Check for croc releases and croc Dependabot PRs, so each release is read within 3 days (see "croc updates") |
+| Monthly, after the 1st | Read the "Pinned versions to update" issue (`.github/workflows/pin-watch.yml`) and the `github-actions` Dependabot PR; merge what is green |
 | A month before the Developer ID certificate expires (developer.apple.com, Certificates) | Renew the certificate and its profile ("One-time setup", steps 2 and 5) |
 | A month before the `Expires` field lapses | Bump `Expires` in `web/landing/.well-known/security.txt` |
 | Yearly, before the renewal date in the Apple Developer account | Renew the Apple Developer Program membership |
 | Whenever App Store Connect shows one | Accept the updated agreements; uploads are blocked until then |
 | June (WWDC) to September | Build on the new Xcode beta from the third beta, and ship a compatibility release by the OS launch |
+
+### If nobody touches the repo
+
+These break quietly after months of inactivity. The certificate, `security.txt`, membership and agreement rows above cover the rest.
+
+- **Scheduled workflows stop.** GitHub disables them in a public repo after 60 days without repository activity: `go-weekly.yml` (govulncheck), `codeql.yml`, `scorecard.yml` and `pin-watch.yml`. Re-enable each in the Actions tab.
+- **A runner image retires the Xcode build.** The pin is `.xcode-version` and the runner label is `xcode-27`; `pin-watch` reports it (`BUILDING.md`, "When the toolchain changes").
+- **Apple raises the minimum Xcode and SDK for App Store uploads**, usually in spring. Check Apple's upload requirements each spring; an upload built with an older SDK is refused.
 
 ### croc updates
 

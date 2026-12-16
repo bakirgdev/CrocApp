@@ -2,7 +2,7 @@
 
 A repeatable procedure for what the simulator and the verify scripts cannot check: real iPhone, iPad and Mac hardware. This file records no results. Tick items on your own copy or in the pull request.
 
-Run the whole list before each App Store submission, and run the matching section after any change to that area (background handling, share extension, links, stored transfers, clipboard, menu bar, Shortcuts, large files).
+Run the whole list before a release that adds features or visible UI changes (a minor, `X.Y+1.0`, `docs/RELEASING.md`, "Rhythm"). For a patch (`X.Y.Z+1`), run only the sections the change touches (background handling, share extension, links, stored transfers, clipboard, menu bar, Shortcuts, large files).
 
 Setup unless a section says otherwise: an iPhone or iPad on iOS or iPadOS 26 or later, a Mac on macOS 26 or later with CrocApp, and the croc CLI v11 for the other end. Hash files with `shasum -a 256`. To hash a file received on the iPhone, copy it to the Mac first.
 

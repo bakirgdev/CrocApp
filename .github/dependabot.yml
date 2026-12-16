@@ -4,8 +4,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     # Waits out the first days of a release, when a compromised one is caught.
     cooldown:
       default-days: 7
