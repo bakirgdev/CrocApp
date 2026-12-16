@@ -18,7 +18,7 @@ import (
 )
 
 // wantPool is the pool croc's directory (TXT relays.getcroc.com) listed on
-// 2026-12-11. Tests resolve to it, so none depends on DNS.
+// 2026-12-16. Tests resolve to it, so none depends on DNS.
 var wantPool = []string{
 	"1.getcroc.com:9009",
 	"2.getcroc.com:9009",
@@ -26,6 +26,7 @@ var wantPool = []string{
 	"4.getcroc.com:9009",
 	"croc.fyrastack.com:9009",
 	"relay.crocapp.dev:9009",
+	"croc1.neveda.com.br:9009",
 }
 
 func init() {
@@ -101,7 +102,7 @@ func TestBuildCrocOptionsPublicPool(t *testing.T) {
 
 // A receive on the public pool also tries the relays a code mapped to in
 // older pools, newest first, so a sender on croc 11.6.9 (five relays, CrocApp
-// 1.4.x) or 11.6.8 (four) still meets it. A sender needs none.
+// 1.4.1) or 11.6.8 (four) still meets it. A sender needs none.
 func TestBuildCrocOptionsReceiveCandidates(t *testing.T) {
 	for idx, code := range customCodes(t) {
 		recv := mustBuildCrocOptions(t, false, code, &Options{})

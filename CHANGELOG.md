@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), wit
 extra sections where a release needs them, and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- croc's public relay list now has seven relays. The new one, `croc1.neveda.com.br`, is run by a volunteer in Brazil, not by the croc project or CrocApp. Like the others, it can see both devices' IP addresses, never the files. The list comes from croc's DNS record, so CrocApp 1.4.2 already uses it. A typed code now maps to `relay.crocapp.dev` about 1 time in 7.
+
 ## [1.4.2] - 2026-12-11
 
 ### Security
