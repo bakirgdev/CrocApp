@@ -226,7 +226,7 @@ One maintainer holds the Apple account, the signing secrets, the domain and repo
 
 | When | What |
 | --- | --- |
-| Every 3 days | Check for croc releases and croc Dependabot PRs, so each release is read within 3 days (see "croc updates") |
+| Each croc release | Read it within 3 days (see "croc updates"). Watch croc's releases on GitHub (Watch, Custom, Releases) so the notification starts the clock; the croc Dependabot PR follows 1 to 3 days later |
 | Monthly, after the 1st | Read the "Pinned versions to update" issue (`.github/workflows/pin-watch.yml`) and the `github-actions` Dependabot PR; merge what is green |
 | A month before the Developer ID certificate expires (developer.apple.com, Certificates) | Renew the certificate and its profile ("One-time setup", steps 2 and 5) |
 | A month before the `Expires` field lapses | Bump `Expires` in `web/landing/.well-known/security.txt` |
