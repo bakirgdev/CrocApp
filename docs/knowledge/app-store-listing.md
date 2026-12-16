@@ -106,11 +106,11 @@ croc,transfer,share,encrypted,secure,qr,p2p,link,folder,nearby,e2ee,clipboard,cl
 
 App Store Connect shows no What's New field on an app's first version. From the second App Store release on, write it from that release's `[x.y.z]` section of `CHANGELOG.md`, in the voice of the description: short, what a user sees first, and honest about what was removed. The text is per platform: a change only one platform has, such as iPhone Duo support, stays out of the other's. The first lines show before "more", so the most visible change leads.
 
-Version 1.4.3, iOS and macOS (555 characters; the same text on both, since every change reaches both platforms. The Sparkle update in the changelog is only in the disk image build):
+Version 1.4.3, iOS and macOS (548 characters; the same text on both, since every change reaches both platforms. The Sparkle update in the changelog is only in the disk image build):
 
 ```text
 • The transfer engine is now croc 11.7.3.
-• Receiving a link with Keep Both continues where it stopped after an interruption, instead of being refused and then saving second copies.
+• Receiving a link with Keep Both continues where it stopped after an interruption, unless Keep Both had to rename one of its files.
 • With Zip Folders Before Sending and Respect .gitignore both on, a folder that .gitignore excludes is no longer sent.
 • With a proxy set, a nearby device found over IPv6 is reached directly instead of through the proxy.
 • croc's public relay list now has seven relays. The new one is run by a volunteer in Brazil and, like every relay, sees IP addresses, never your files.
@@ -209,7 +209,7 @@ Sending arbitrary files to another person is not content the app hosts or shows.
 
 ## Review notes
 
-Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 3141 bytes, the macOS block 3946. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
+Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 3183 bytes, the macOS block 3988. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
 
 iOS:
 
@@ -220,7 +220,7 @@ WHAT CHANGED IN 1.4.3: the engine is croc 11.7.3 (bug fixes: resuming a link dow
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
-NETWORK: code transfers connect two devices through croc's public relay pool (TCP port 9009), which only forwards ciphertext. The pool is a DNS TXT record at relays.getcroc.com, which the app looks up once when a transfer starts (through the user's proxy if one is set); with no answer it uses 1.getcroc.com to 4.getcroc.com. It also lists volunteer relays such as croc.fyrastack.com, and relay.crocapp.dev (the developer's relay, no logs). Send as Link (optional) uses https://getcroc.com. The croc maintainer runs the first four, not CrocApp. Settings lets a user pick their own relay, and one button there, Use CrocApp's Relay, selects relay.crocapp.dev. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
+NETWORK: code transfers connect two devices through croc's public relay pool (TCP port 9009), which only forwards ciphertext. The pool is a DNS TXT record at relays.getcroc.com, which the app looks up once when a transfer starts (through the user's proxy if one is set); with no answer it uses 1.getcroc.com to 4.getcroc.com. It also lists relays run by others, such as croc.fyrastack.com (Fyra Stack) and croc1.neveda.com.br, and relay.crocapp.dev (the developer's relay, no logs). Send as Link (optional) uses https://getcroc.com. The croc maintainer runs the first four, not CrocApp. Settings lets a user pick their own relay, and one button there, Use CrocApp's Relay, selects relay.crocapp.dev. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
 
 PERMISSIONS (first use, both optional): Local network, "CrocApp uses the local network to discover nearby devices for direct, faster transfers." Denying it leaves relay transfers working. Camera, "CrocApp uses the camera to scan the QR code for a code phrase." Only on Receive, Scan QR Code; typing the code works without it.
 
@@ -244,7 +244,7 @@ WHAT CHANGED IN 1.4.3: the engine is croc 11.7.3 (bug fixes: resuming a link dow
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
-NETWORK: code transfers connect two devices through croc's public relay pool (TCP port 9009), which only forwards ciphertext. The pool is a DNS TXT record at relays.getcroc.com, which the app looks up once when a transfer starts (through the user's proxy if one is set); with no answer it uses 1.getcroc.com to 4.getcroc.com. It also lists volunteer relays such as croc.fyrastack.com, and relay.crocapp.dev (the developer's relay, no logs). Send as Link (optional) uses https://getcroc.com. The croc maintainer runs the first four, not CrocApp. Settings lets a user pick their own relay, and one button there, Use CrocApp's Relay, selects relay.crocapp.dev. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
+NETWORK: code transfers connect two devices through croc's public relay pool (TCP port 9009), which only forwards ciphertext. The pool is a DNS TXT record at relays.getcroc.com, which the app looks up once when a transfer starts (through the user's proxy if one is set); with no answer it uses 1.getcroc.com to 4.getcroc.com. It also lists relays run by others, such as croc.fyrastack.com (Fyra Stack) and croc1.neveda.com.br, and relay.crocapp.dev (the developer's relay, no logs). Send as Link (optional) uses https://getcroc.com. The croc maintainer runs the first four, not CrocApp. Settings lets a user pick their own relay, and one button there, Use CrocApp's Relay, selects relay.crocapp.dev. No analytics or ads. If your network blocks port 9009, a code transfer reports "No public relay answered": use step 3, which needs only HTTPS.
 
 PERMISSIONS (first use, both optional): Local network, "CrocApp uses the local network to discover nearby devices for direct, faster transfers." Denying it leaves relay transfers working. Camera (iPhone and iPad only), "CrocApp uses the camera to scan the QR code for a code phrase." Only on Receive, Scan QR Code; typing the code works without it.
 
