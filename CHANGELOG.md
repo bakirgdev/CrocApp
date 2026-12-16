@@ -16,7 +16,14 @@ extra sections where a release needs them, and the project follows
 
 ### Changed
 
+- The transfer engine is now croc 11.7.3.
 - croc's public relay list now has seven relays. The new one, `croc1.neveda.com.br`, is run by a volunteer in Brazil, not by the croc project or CrocApp. Like the others, it can see both devices' IP addresses, never the files. The list comes from croc's DNS record, so CrocApp 1.4.2 already uses it. A typed code now maps to `relay.crocapp.dev` about 1 time in 7.
+
+### Fixed
+
+- A link (Send as Link) received with **Keep Both** continues where it stopped after an interruption, unless Keep Both had to give one of its files a new name. Before, the download was refused for about 30 minutes and then saved second copies of the files it already had.
+- With **Zip Folders Before Sending** and **Respect .gitignore** both on, a folder that `.gitignore` excludes is no longer zipped and sent.
+- With a proxy set, a nearby device found over IPv6 is reached directly instead of through the proxy.
 
 ## [1.4.2] - 2026-12-11
 

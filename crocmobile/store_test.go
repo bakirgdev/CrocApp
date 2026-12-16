@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -96,6 +97,13 @@ func (r *storeRecorder) failureCode(t *testing.T) string {
 
 func startTestStore(t *testing.T, cfg store.Config) string {
 	t.Helper()
+	return startTestStoreWith(t, cfg, nil)
+}
+
+// startTestStoreWith serves the store through wrap, when set, so a test can
+// fail chosen requests.
+func startTestStoreWith(t *testing.T, cfg store.Config, wrap func(http.Handler) http.Handler) string {
+	t.Helper()
 	cfg.Root = t.TempDir()
 	cfg.MaxTransferBytes = 8 << 20
 	cfg.MaxTotalBytes = 32 << 20
@@ -110,7 +118,11 @@ func startTestStore(t *testing.T, cfg store.Config) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer(svc)
+	var handler http.Handler = svc
+	if wrap != nil {
+		handler = wrap(svc)
+	}
+	srv := httptest.NewServer(handler)
 	t.Cleanup(func() {
 		srv.Close()
 		_ = svc.Close()
@@ -288,6 +300,48 @@ func TestStoreReceiveKeepBothAndReplace(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(out2, "a (2).txt")); !os.IsNotExist(err) {
 		t.Fatal("Replace left a renamed copy")
+	}
+}
+
+// An interrupted Keep Both download resumes: the file it already installed
+// keeps its name instead of colliding with itself, which would change the
+// manifest and make the server refuse a second claim.
+func TestStoreReceiveKeepBothResumes(t *testing.T) {
+	var chunkGets atomic.Int32
+	var failing atomic.Bool
+	failing.Store(true)
+	server := startTestStoreWith(t, store.Config{}, func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodGet && strings.Contains(r.URL.Path, "/chunks/") &&
+				chunkGets.Add(1) > 1 && failing.Load() {
+				http.Error(w, "interrupted", http.StatusInternalServerError)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	})
+	src := t.TempDir()
+	_, receipt := storeSend(t, server, StoreOptions{Downloads: 1},
+		writeFiles(t, src, map[string]string{"a.txt": "new-a", "b.txt": "new-b"}))
+
+	out := t.TempDir()
+	if rec := storeReceive(t, receipt.Link, out, true, PolicyKeepBoth); rec.errMsg == "" {
+		t.Fatal("the interrupted download succeeded")
+	}
+	installed, err := filepath.Glob(filepath.Join(out, "[ab].txt"))
+	if err != nil || len(installed) != 1 {
+		t.Fatalf("installed before the interruption: %v, %v; want one file", installed, err)
+	}
+
+	failing.Store(false)
+	if rec := storeReceive(t, receipt.Link, out, true, PolicyKeepBoth); rec.errMsg != "" {
+		t.Fatalf("resume: %s", rec.errMsg)
+	}
+	if readFile(t, filepath.Join(out, "a.txt")) != "new-a" || readFile(t, filepath.Join(out, "b.txt")) != "new-b" {
+		t.Fatal("resume did not finish both files")
+	}
+	if copies, _ := filepath.Glob(filepath.Join(out, "* (*)*")); len(copies) != 0 {
+		t.Fatalf("resume made Keep Both copies: %v", copies)
 	}
 }
 
@@ -500,7 +554,7 @@ func TestKeepBothNames(t *testing.T) {
 	dir := t.TempDir()
 	writeFiles(t, dir, map[string]string{"a.txt": "", "A (1).txt": "", "noext": ""})
 	files := []storecrypto.ManifestFile{{Name: "a.txt"}, {Name: "noext"}, {Name: "a (2).txt"}, {Name: "fresh.txt"}}
-	keepBothNames(dir, files)
+	keepBothNames(dir, files, nil)
 	var got []string
 	for _, f := range files {
 		got = append(got, f.Name)
