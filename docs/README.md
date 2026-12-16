@@ -36,5 +36,5 @@ How CrocApp is built, how it works inside, and how it ships. For using the app, 
 | --- | --- |
 | [`RELEASING.md`](RELEASING.md) | Signing, notarization, Sparkle, App Store uploads, cutting a release, the calendar and the croc update rule |
 | [`knowledge/app-store-listing.md`](knowledge/app-store-listing.md) | Filling in App Store Connect: listing copy, review notes, privacy, export compliance |
-| [`knowledge/device-test-checklist.md`](knowledge/device-test-checklist.md) | Testing on a real iPhone, iPad or Mac, before every App Store submission |
+| [`knowledge/device-test-checklist.md`](knowledge/device-test-checklist.md) | Testing on a real iPhone, iPad or Mac, before a release that adds features or visible UI changes, and the touched sections for a patch |
 | [`knowledge/croc-upgrade-playbook.md`](knowledge/croc-upgrade-playbook.md) | Upstream croc released a new version |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks the pins Dependabot does not update (docs/knowledge/tooling.md,
 # "Keeping versions current") against the newest stable upstream release and
-# prints a markdown report. The weekly pin-watch workflow keeps one issue in
+# prints a markdown report. The monthly pin-watch workflow keeps one issue in
 # step with it.
 #
 #   scripts/pin-watch.sh     # report on stdout; exit 0 when every pin is current, 10 when one

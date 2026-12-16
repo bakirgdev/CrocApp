@@ -1,11 +1,11 @@
-name: Weekly pin watch
+name: Monthly pin watch
 
 # Pins Dependabot cannot see (scripts/pin-watch.sh). Keeps one open issue in
 # step with the report and closes it once every pin is current.
 on:
   schedule:
     # Off the hour: GitHub delays or drops scheduled runs at :00 under load.
-    - cron: "37 6 * * 1"
+    - cron: "37 6 1 * *"
   workflow_dispatch:
 
 permissions:
