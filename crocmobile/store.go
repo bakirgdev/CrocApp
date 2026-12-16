@@ -203,9 +203,13 @@ func StartStoreReceive(link, outDir string, o *StoreOptions, d Delegate) (t *Tra
 			return storeSummary{}, &codedError{codeRefused, errors.New("refused files")}
 		}
 		if answer.policy == keepBoth {
-			keepBothNames(outDir, manifest.Files)
+			keepBothNames(outDir, manifest.Files, storeclient.InstalledFiles(share, manifest, outDir))
 		}
-		if err = client.Receive(ctx, share, manifest, outDir, s.storeCallbacks()); err != nil {
+		// Overwrite because the policy is already settled above. Without it,
+		// storeclient refuses existing names and installs new files with a hard
+		// link, which exFAT and FAT volumes do not support.
+		receive := storeclient.ReceiveOptions{Overwrite: true}
+		if err = client.ReceiveWithOptions(ctx, share, manifest, outDir, receive, s.storeCallbacks()); err != nil {
 			return storeSummary{}, err
 		}
 		return storeSummary{files: len(manifest.Files), totalSize: manifestTotal(manifest)}, nil
@@ -361,11 +365,13 @@ func sizeOfFiles(paths []string) int64 {
 }
 
 // keepBothNames renames, in place, each manifest file whose name already exists
-// in dir to croc's Keep Both form ("name (1).ext"). storeclient installs with a
+// in dir to croc's Keep Both form ("name (1).ext"). The receive installs with a
 // rename that replaces whatever is there, so Keep Both has to be settled in the
 // manifest before the download. The names are local only: the server and the
-// chunk encryption never see them.
-func keepBothNames(dir string, files []storecrypto.ManifestFile) {
+// chunk encryption never see them. A name in installed is this transfer's own
+// file from an interrupted download, so it keeps its name and the download
+// resumes.
+func keepBothNames(dir string, files []storecrypto.ManifestFile, installed map[string]bool) {
 	taken := make(map[string]bool, len(files))
 	for _, f := range files {
 		taken[receivefs.CollisionKey(f.Name)] = true
@@ -376,7 +382,7 @@ func keepBothNames(dir string, files []storecrypto.ManifestFile) {
 	}
 	for i := range files {
 		name := files[i].Name
-		if !exists(name) {
+		if installed[name] || !exists(name) {
 			continue
 		}
 		ext := filepath.Ext(name)
