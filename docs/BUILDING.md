@@ -171,10 +171,19 @@ Each script's header comment lists its scenarios and what each asserts, and is t
 
 In the app-as-sender scenarios the CLI receiver starts only after the app writes `verify-code-ready.txt` and the relay's debug log shows the app's room. The `--local` scenario has no relay to watch (its room is inside the app), so it sleeps 3 s. On the public pool or with `RELAY` set, a fixed 3 s sleep stands in for the relay log.
 
+**Running `crockit-verify twice`.** It only receives, so start two CLI senders first, each with its own code in `CROC_SECRET` and with `--disable-clipboard --ignore-stdin`, as `verify-interop.sh` does (a non-tty send misbehaves without them, and the CLI refuses a custom code passed with `--code`). Give the codes different first parts, or the two rooms collide (`knowledge/what-is-croc.md`, "Rendezvous"). Each receive prints `EVENT done success=true`:
+
+```bash
+(cd "$SRC" && CROC_SECRET=7123-amber-tiger-1 croc --disable-clipboard --ignore-stdin send one.txt) &
+(cd "$SRC" && CROC_SECRET=8123-cobalt-heron-2 croc --disable-clipboard --ignore-stdin send two.txt) &
+sleep 8
+swift run --package-path CrocKit crockit-verify twice 7123-amber-tiger-1 8123-cobalt-heron-2 "$OUT"
+```
+
 **Environment variables**
 
 - `CROC`: the CLI path. Default `$HOMEBREW_PREFIX/bin/croc`, falling back to `/opt/homebrew/bin/croc`.
-- `SIM`: the simulator for `verify-app-sim.sh`. Default `iPhone 17 Pro`. List installed devices with `xcrun simctl list devices`.
+- `SIM`: the simulator for `verify-app-sim.sh`. Default `iPhone 17 Pro`. List installed devices with `xcrun simctl list devices`. With no simulator of that name the script stops at once with `Invalid device`; create one with `xcrun simctl create "iPhone 17 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro <runtime>`, the runtime id coming from `xcrun simctl list runtimes`.
 - `CROC_V10`: the croc v10 binary for `verify-interop.sh` scenario 10. Default `$(go env GOPATH)/bin/croc`. Install it with `go install github.com/schollz/croc/v10@$(cat scripts/croc-v10.version)`. The script fails at start if the binary is not the version in `scripts/croc-v10.version`.
 - `PUBLIC_POOL=1`: sends through the public relay pool instead of a local relay. It adds interop scenario 11 and the 60 s waits that scenario and scenario 15 need to stay under the pool's admission limit. Setting it together with `RELAY` is an error.
 - `RELAY=host:port`: sends every transfer through a relay that is already running instead of starting one. The harness cannot read that relay's log, so it waits a fixed 3 s after each sender instead of watching for its room.
