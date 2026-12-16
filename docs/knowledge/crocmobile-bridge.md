@@ -120,10 +120,10 @@ Code: `crocmobile/store.go`. They wrap croc v11's `storeclient`.
 
 Conflicts on receive:
 
-- `storeclient` installs each file with a rename that replaces whatever exists, so Replace needs no work.
-- Keep Both is settled before the download, by renaming manifest entries to `name (1).ext` (`keepBothNames`). The names are local: the server and the chunk encryption never see them.
+- The receive passes `storeclient.ReceiveOptions{Overwrite: true}`, so each file goes in with a rename that replaces whatever exists, and Replace needs no work. Without it, croc 11.7.3 refuses an existing name and installs a new file with a hard link (`receivefs.PublishNew`), which exFAT and FAT volumes refuse (`operation not supported`).
+- Keep Both is settled before the download, by renaming manifest entries to `name (1).ext` (`keepBothNames`). The names are local: the server and the chunk encryption never see them. A name this transfer already installed in an interrupted download (`storeclient.InstalledFiles`) keeps its name, so the download resumes.
 - A failed or cancelled receive leaves `storeclient`'s resume state (`.croc-store-<id>.json` and `.<name>.croc-<id>.part`) in `outDir`. That is the only way back in within the server's 30-minute claim lock.
-- Resuming after Keep Both renamed an installed file starts fresh state and a new claim. The lock refuses it until it expires.
+- `InstalledFiles` reads the resume state only for an unchanged manifest. So when the first attempt's Keep Both renamed a file, the resume starts fresh state and a new claim, and the lock refuses it until it expires. `TestStoreReceiveKeepBothResumes` covers the unrenamed case.
 
 Limits and error mapping:
 
@@ -298,7 +298,7 @@ The curve, hash, multicast group, base port and transfers are not options. The m
 | Option | Which side it matters on | Peer must match? | Mismatch |
 |---|---|---|---|
 | PeerIP | **Receiver** only (`--ip host:port`). It connects straight to the sender's local relay and skips the public relay and discovery. It works only with a sender whose local relay is on (not `NoLocal`) and reachable. | The sender must listen there. | Nothing listening: it fails at once with `relayUnreachable` (`could not connect to 127.0.0.1:<port>: ... connection refused`), with no fallback to a relay. |
-| SOCKS5, HTTP proxy | The local side's own dials only (CONNECT; SOCKS5 before HTTP). Invisible to the peer. | No | croc bypasses the proxy for local addresses (`utils.IsLocalIP`: loopback, link-local, private ranges). A proxy therefore affects only a public relay dial, or a relay given by name: the check runs on the address as written, so `localhost:PORT` is not local to it and does go through the proxy (the `verify-interop.sh` proxy cases rely on that). With a local relay given as an IP or a LAN transfer it is never used, with no error. Observed: with the public pool, connections went through a `croctest` proxy on both send and receive. |
+| SOCKS5, HTTP proxy | The local side's own dials only (CONNECT; SOCKS5 before HTTP). Invisible to the peer. | No | croc bypasses the proxy for local addresses (`utils.IsLocalIP`: loopback, link-local with or without an IPv6 zone since croc 11.7.3, private ranges). A proxy therefore affects only a public relay dial, or a relay given by name: the check runs on the address as written, so `localhost:PORT` is not local to it and does go through the proxy (the `verify-interop.sh` proxy cases rely on that). With a local relay given as an IP or a LAN transfer it is never used, with no error. Observed: with the public pool, connections went through a `croctest` proxy on both send and receive. |
 
 Two limits of the harness:
 

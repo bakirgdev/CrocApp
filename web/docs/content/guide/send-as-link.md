@@ -102,4 +102,4 @@ For everything CrocApp can contact, see [Security and privacy](../security-and-p
 
 ## If iOS interrupts a send
 
-A link send keeps going when you leave the app, but iOS may stop it. CrocApp then says iOS stopped it in the background. A link send cannot resume, so **Try Again** starts over and makes a new link. If iOS stops a receive from a link, **Try Again** opens the link again. Keep the app in the foreground for a large send if you can.
+A link send keeps going when you leave the app, but iOS may stop it. CrocApp then says iOS stopped it in the background. A link send cannot resume, so **Try Again** starts over and makes a new link. If iOS stops a receive from a link, **Try Again** opens the link again, and the download continues where it stopped, unless **Keep Both** had to give one of its files a new name. Keep the app in the foreground for a large send if you can.

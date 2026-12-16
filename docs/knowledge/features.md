@@ -131,6 +131,9 @@ Details:
 | `--port`, `--transfers` | The base port and the number of transfer ports matter only to a peer that dials this device directly, and the engine fixes them at croc's defaults (9009 and 4). A receiver reaches a CrocApp sender with **Sender IP** on 9009 |
 | `--debug`, `--quiet`, `--testing` | Developer output. `--debug` would put more into croc's stderr, and `--quiet` silences stderr for the whole process (`session.go`, `Quiet`) |
 | Symlink options | croc 11.6.8 sends a symlink whose target stays inside the sent folder as a link, and skips one with an absolute target (`what-is-croc.md`, "Feature surface"). CrocApp has no setting for it and lists whatever croc offers |
+| `--pake` | Left at croc's default (`auto`): a post-quantum exchange when both sides support it, SPAKE2 otherwise. `pq` would only fail transfers with older peers, and `spake2` would give up the post-quantum protection (`what-is-croc.md`, "PAKE") |
+| `--web-url` | The origin of the CLI's receive QR code. CrocApp's QR and **Share Link** use its own `https://crocapp.dev/r/#<code>` page instead, which links to getcroc.com's browser receive |
+| `--no-update-check` | CLI only: the engine runs no croc update check |
 | `--ignore-stdin`, `--disable-clipboard`, `--extended-clipboard` | The engine always sets the first two (no stdin, and the app has its own **Copy Code** with a clipboard expiry). The extended clipboard command is CLI only |
 | `croc ssh` | A shared terminal. It has no meaning in a file-transfer app |
 | `croc relay` | A relay server. CrocApp is a client: it uses a relay's address and password from Settings, and a relay is run with the croc CLI |
