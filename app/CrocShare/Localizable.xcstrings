@@ -13,6 +13,8 @@
     "Not enough free space to prepare these files." : {
       "comment" : "Shown in the share sheet when the volume that holds the staging area has too little room."
     },
+    "Open Receive" : {},
+    "Open Send" : {},
     "Preparing…" : {},
     "Ready to send" : {},
     "That text is too long to send this way." : {
