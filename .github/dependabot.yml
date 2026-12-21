@@ -62,3 +62,17 @@ updates:
     commit-message:
       prefix: "build"
       include: "scope"
+
+  # The status service's base image (relay/status/Dockerfile). Merged by hand:
+  # a merge redeploys the relay.
+  - package-ecosystem: "docker"
+    directory: "/relay/status"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "build"
+      include: "scope"

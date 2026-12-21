@@ -1,0 +1,77 @@
+name: Relay pool watch
+
+# Daily: compares croc's public relay list (TXT relays.getcroc.com) with
+# wantPool in crocmobile/relay_test.go, which the docs follow, and keeps one
+# issue open while they differ. status.crocapp.dev follows the list by itself
+# (relay/status/status-sync.sh); the tests and docs need a person.
+on:
+  schedule:
+    # Off the hour: GitHub delays or drops scheduled runs at :00 under load.
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-pool-watch
+  cancel-in-progress: true
+
+jobs:
+  relay-pool-watch:
+    name: relay pool watch
+
+    if: github.repository == 'bakirgdev/CrocApp'
+
+    runs-on: ubuntu-26.04
+
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+      issues: write # files, updates and closes the relay-list issue
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare and sync the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="croc's public relay list changed"
+          # DNS over HTTPS, so the job needs only curl and jq. The record can be
+          # split into 255-byte strings.
+          live=$(curl -sSf -H 'accept: application/dns-json' \
+            'https://cloudflare-dns.com/dns-query?name=relays.getcroc.com&type=TXT' \
+            | jq -r '.Answer[] | select(.type == 16) | .data' \
+            | sed 's/" "//g; s/"//g' | tr ';' '\n' | sed -n 's/^relays=//p' | tr ',' '\n')
+          pinned=$(sed -n '/^var wantPool/,/^}/s/^[[:space:]]*"\(.*\)",$/\1/p' crocmobile/relay_test.go)
+          [ -n "$live" ] && [ -n "$pinned" ] || { echo "::error::empty list: live '$live', pinned '$pinned'"; exit 1; }
+          issue=$(gh issue list --state open --label engine --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ "$live" = "$pinned" ]; then
+            [ -z "$issue" ] || gh issue close "$issue" --comment "wantPool matches the live list again."
+            exit 0
+          fi
+          {
+            echo "croc's public relay list (TXT \`relays.getcroc.com\`) no longer matches \`wantPool\` in \`crocmobile/relay_test.go\`. The order is the code-to-relay index, so any change moves codes to other relays."
+            echo
+            echo "Update \`wantPool\` and every doc that names the relays or their count (\`docs/knowledge/croc-upgrade-playbook.md\`, step 1, the public relay pool). Name each new relay's operator. status.crocapp.dev already follows the list."
+            echo
+            echo "Pinned:"
+            echo '```'
+            echo "$pinned"
+            echo '```'
+            echo "Live on $(date -u +%F):"
+            echo '```'
+            echo "$live"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$issue" ]; then
+            gh issue edit "$issue" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --title "$title" --label engine --body-file "$RUNNER_TEMP/body.md"
+          fi

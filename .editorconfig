@@ -1,6 +1,6 @@
 root = true
 
-# Read by shfmt (CI runs `shfmt -d scripts`); all five keys are needed to match the scripts.
+# Read by shfmt (CI runs `shfmt -d scripts relay`); all five keys are needed to match the scripts.
 [*.sh]
 indent_style = space
 indent_size = 2
