@@ -39,13 +39,12 @@ services:
       - NET_ADMIN
     restart: unless-stopped
     mem_limit: 64m
-    env_file:
-      # HETRIX_API_KEY, kept on the host. Optional, so a missing file stops
-      # only this service, never the deploy.
-      - path: /etc/crocapp/status.env
-        required: false
     volumes:
       - status:/data
+      # HETRIX_API_KEY in status.env, kept on the host. A bind mount, because
+      # Dokploy runs compose in its own container, where an env_file path on
+      # the host does not exist. A missing file stops only this service.
+      - /etc/crocapp:/run/crocapp:ro
 
 volumes:
   status:

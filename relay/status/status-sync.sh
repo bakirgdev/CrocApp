@@ -6,7 +6,8 @@
 # both. Runs as the `status` service in ../compose.yml, beside the relay and not
 # inside it, so a failure here never stops croc.
 #
-# HETRIX_API_KEY comes from /etc/crocapp/status.env on the host. Its scope:
+# HETRIX_API_KEY comes from /etc/crocapp/status.env on the host, mounted at
+# /run/crocapp. Its scope:
 # v3 GET Uptime Monitors, GET Status Pages, POST and DELETE Status Page
 # Monitors; v2 Add and Delete Uptime Monitor, Set Bulk Report Announcement.
 #
@@ -173,6 +174,8 @@ sync_page() {
   echo "page updated: $(size "$day") in 24 h, $(size "$all") $span, $count relays"
 }
 
+# shellcheck source=/dev/null
+. /run/crocapp/status.env
 : "${HETRIX_API_KEY:?set it in /etc/crocapp/status.env on the host}"
 if [ "${1-}" = sync ]; then
   sync_page
