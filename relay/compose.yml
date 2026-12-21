@@ -25,3 +25,25 @@ services:
     # switch to json-file only while debugging, and back to none afterwards.
     logging:
       driver: none
+
+  # Hourly: counts the bytes croc sends and keeps status.crocapp.dev in step
+  # (status/status-sync.sh). A separate service, so a failure here never stops
+  # croc. Its log holds API errors only; it never sees a client address.
+  status:
+    build: status
+    # The byte counter is an nftables rule in the host's network stack.
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    mem_limit: 64m
+    env_file:
+      # HETRIX_API_KEY, kept on the host. Optional, so a missing file stops
+      # only this service, never the deploy.
+      - path: /etc/crocapp/status.env
+        required: false
+    volumes:
+      - status:/data
+
+volumes:
+  status:

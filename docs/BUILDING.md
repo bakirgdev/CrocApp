@@ -96,8 +96,8 @@ The script owns the list of paths swift-format covers: `app/CrocApp`, `app/CrocA
 Shell scripts and workflows, from the repo root (the first three are what CI runs; every script answers `--help`):
 
 ```bash
-shellcheck -x scripts/*.sh
-shfmt -d scripts              # style from .editorconfig; shfmt -w scripts rewrites
+shellcheck -x scripts/*.sh relay/status/*.sh
+shfmt -d scripts relay        # style from .editorconfig; shfmt -w scripts relay rewrites
 actionlint                    # CI runs a pinned release of it too
 zizmor --pedantic .github/workflows/
 ```
