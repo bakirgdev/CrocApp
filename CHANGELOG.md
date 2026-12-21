@@ -14,6 +14,7 @@ extra sections where a release needs them, and the project follows
 
 - The transfer engine is now croc 11.7.4. A code receive saved with **Keep Both** keeps the new name it chose when the connection drops and the transfer resumes.
 - croc's public relay list now has eight relays. The new one, `croc.hashpwn.net`, is run by hashpwn, an online community, in Missouri, USA, not by the croc project or CrocApp. Like the others, it can see both devices' IP addresses, never the files. The list comes from croc's DNS record, so CrocApp 1.4.2 and later already use it. A typed code now maps to `relay.crocapp.dev` about 1 time in 8.
+- [status.crocapp.dev](https://status.crocapp.dev/) now checks every relay in croc's public list and follows the list within an hour when it changes. It also shows how much data `relay.crocapp.dev` relayed in the last 24 hours and 30 days, counted as bytes only, never who sent them.
 
 ## [1.4.3] - 2026-12-16
 
