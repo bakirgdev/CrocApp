@@ -1,4 +1,5 @@
 #!/bin/sh
+# shellcheck shell=busybox
 # Keeps status.crocapp.dev (a HetrixTools status page) in step, once an hour:
 # counts the bytes relay.crocapp.dev sends, gives every relay in croc's public
 # list an uptime monitor on the page, and rewrites the page's explanation with
@@ -11,7 +12,7 @@
 #
 # `status-sync.sh` loops; `status-sync.sh sync` runs one sync and exits non-zero
 # on any failure (the loop runs it as its own process so `set -e` holds there).
-set -eu
+set -eu -o pipefail # a failed API read must stop the sync, not look like no monitors
 
 page=6bf5487bca74733e070efe33c1795e1d # status.crocapp.dev
 self=relay.crocapp.dev                # has its own IPv4 and IPv6 monitors
@@ -22,6 +23,8 @@ api3=https://api.hetrixtools.com/v3
 # Counts the bytes the relay sends from its ports (CROC_PORTS in compose.yml).
 # Bytes only: no rule records an address. The table outlives this container,
 # so a redeploy keeps the count; a reboot starts it again from zero.
+# shortcut: the ports are fixed when the table is created; after a CROC_PORTS
+# change, run `nft delete table inet crocapp_status` on the host once.
 counter() {
   nft list table inet crocapp_status > /dev/null 2>&1 || nft -f - << 'EOF'
 table inet crocapp_status {
@@ -78,8 +81,8 @@ managed() {
 }
 
 sync_page() {
-  # croc's directory: one TXT record, maybe split into 255-byte strings.
-  txt=$(dig +short TXT relays.getcroc.com | tr -d '\n' | sed 's/" "//g; s/"//g')
+  # croc's directory: the v=croc1 TXT record, maybe split into 255-byte strings.
+  txt=$(dig +short TXT relays.getcroc.com | { grep '^"v=croc1;' || true; } | sed 's/" "//g; s/"//g')
   case $txt in
     'v=croc1;'*) ;;
     *)
@@ -93,7 +96,7 @@ sync_page() {
     echo "no relays in: $txt" >&2
     return 1
   }
-  if echo "$pool" | grep -qvE '^[a-z0-9.-]+:[0-9]+$'; then
+  if echo "$pool" | grep -vE '^[a-z0-9.-]+:[0-9]+$' > /dev/null; then
     echo "malformed relay in: $txt" >&2
     return 1
   fi
@@ -102,8 +105,8 @@ sync_page() {
   have=$(managed)
   for relay in $others; do
     host=${relay%:*} port=${relay##*:}
-    echo "$have" | jq -e --arg h "$host" --argjson p "$port" \
-      'any(.[]; .name == $h and .port == $p)' > /dev/null && continue
+    echo "$have" | jq -e --arg h "$host" --arg p "$port" \
+      'any(.[]; .name == $h and (.port | tostring) == $p)' > /dev/null && continue
     case $host in
       *.getcroc.com) category="3 $owned - run by the croc project" ;;
       *) category="4 $owned - run by others" ;;
@@ -123,8 +126,9 @@ sync_page() {
 
   # A relay croc dropped loses its monitor.
   have=$(managed)
-  for id in $(echo "$have" | jq -r --arg pool "$others" \
-    '($pool | split("\n")) as $p | .[] | select((.name + ":" + (.port | tostring)) as $r | $p | index($r) | not) | .id'); do
+  for id in $(echo "$have" | jq -r --arg pool "$others" --arg s "$self" \
+    '($pool | split("\n")) as $p | .[] | select(.name | startswith($s) | not)
+      | select((.name + ":" + (.port | tostring)) as $r | $p | index($r) | not) | .id'); do
     jq -n --arg m "$id" '[$m]' | v3 -X DELETE -H 'Content-Type: application/json' -d @- "$api3/status-pages/$page/monitors" > /dev/null
     jq -n --arg m "$id" '{MID: $m}' | v2 uptime/delete
     echo "deleted monitor $id"
@@ -152,7 +156,7 @@ sync_page() {
   croc=$(echo "$others" | sed -n 's/:[0-9]*$//; /\.getcroc\.com$/p' | names)
   rest=$(echo "$others" | sed -n 's/:[0-9]*$//; /\.getcroc\.com$/!p' | names)
 
-  if echo "$pool" | grep -q "^$self:"; then
+  if echo "$pool" | grep "^$self:" > /dev/null; then
     intro="$self is a public croc relay run by CrocApp, one of the $count relays in croc's public list."
   else
     intro="$self is a croc relay run by CrocApp. croc's public list does not include it right now, so only devices set to use it reach it."

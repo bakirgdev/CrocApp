@@ -27,8 +27,10 @@ services:
       driver: none
 
   # Hourly: counts the bytes croc sends and keeps status.crocapp.dev in step
-  # (status/status-sync.sh). A separate service, so a failure here never stops
-  # croc. Its log holds API errors only; it never sees a client address.
+  # (status/status-sync.sh). A separate service, so a failure while it runs
+  # never stops croc; a failed build of it does fail the deploy (`up --build`
+  # builds first), and it rebuilds only when relay/status/ changes. Its log
+  # holds sync results and API errors, never a client address.
   status:
     build: status
     # The byte counter is an nftables rule in the host's network stack.
