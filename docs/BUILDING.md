@@ -171,11 +171,11 @@ Each script's header comment lists its scenarios and what each asserts, and is t
 
 In the app-as-sender scenarios the CLI receiver starts only after the app writes `verify-code-ready.txt` and the relay's debug log shows the app's room. The `--local` scenario has no relay to watch (its room is inside the app), so it sleeps 3 s. On the public pool or with `RELAY` set, a fixed 3 s sleep stands in for the relay log.
 
-**Running `crockit-verify twice`.** It only receives, so start two CLI senders first, each with its own code in `CROC_SECRET` and with `--disable-clipboard --ignore-stdin`, as `verify-interop.sh` does (a non-tty send misbehaves without them, and the CLI refuses a custom code passed with `--code`). Give the codes different first parts, or the two rooms collide (`knowledge/what-is-croc.md`, "Rendezvous"). Each receive prints `EVENT done success=true`:
+**Running `crockit-verify twice`.** It only receives, so start two CLI senders first, each with its own code in `CROC_SECRET` and with `--disable-clipboard --ignore-stdin`, as `verify-interop.sh` does (a non-tty send misbehaves without them, and the CLI refuses a custom code passed with `--code`). Give the codes different first parts, or the two rooms collide (`knowledge/what-is-croc.md`, "Rendezvous"). `--no-local` keeps each sender from offering its local relay: on a Mac with several network interfaces (a VPN, say) the receive connects to that relay and stalls, with croc 11. Each receive prints `EVENT done success=true`:
 
 ```bash
-(cd "$SRC" && CROC_SECRET=7123-amber-tiger-1 croc --disable-clipboard --ignore-stdin send one.txt) &
-(cd "$SRC" && CROC_SECRET=8123-cobalt-heron-2 croc --disable-clipboard --ignore-stdin send two.txt) &
+(cd "$SRC" && CROC_SECRET=7123-amber-tiger-1 croc --disable-clipboard --ignore-stdin send --no-local one.txt) &
+(cd "$SRC" && CROC_SECRET=8123-cobalt-heron-2 croc --disable-clipboard --ignore-stdin send --no-local two.txt) &
 sleep 8
 swift run --package-path CrocKit crockit-verify twice 7123-amber-tiger-1 8123-cobalt-heron-2 "$OUT"
 ```

@@ -65,13 +65,14 @@ The harnesses prove that transfers work. To look at a screen, or to tap through 
 
 ## Keeping versions current
 
-Every pin, and what updates it. Dependabot covers only `github-actions`, `gomod` and the relay's `docker-compose`, checking `github-actions` monthly (on the 1st) and gomod and docker-compose daily, so croc PRs arrive on time; github-actions and gomod group them per ecosystem; security updates for every ecosystem need no config. The monthly pin-watch workflow (`.github/workflows/pin-watch.yml`, running `scripts/pin-watch.sh`) checks the rest and keeps one issue, "Pinned versions to update", open while any of them differs from the newest stable release. A failed run is visible in the Actions tab and emails the maintainer; it files no issue.
+Every pin, and what updates it. Dependabot covers only `github-actions`, `gomod`, the relay's `docker-compose` and the status service's `docker`, checking `github-actions` and `docker` monthly (on the 1st) and gomod and docker-compose daily, so croc PRs arrive on time; github-actions and gomod group them per ecosystem; security updates for every ecosystem need no config. The monthly pin-watch workflow (`.github/workflows/pin-watch.yml`, running `scripts/pin-watch.sh`) checks the rest and keeps one issue, "Pinned versions to update", open while any of them differs from the newest stable release. A failed run is visible in the Actions tab and emails the maintainer; it files no issue.
 
 | Pin | Where | Updated by |
 |---|---|---|
 | GitHub Actions (full SHAs) | `.github/workflows/*.yml` | Dependabot `github-actions` |
 | croc, Go modules | `crocmobile/go.mod` (`require` block) | Dependabot `gomod`; a croc bump follows `croc-upgrade-playbook.md` |
 | croc relay image | `relay/compose.yml` | Dependabot `docker-compose`, auto-merged by `.github/workflows/relay-automerge.yml`; a major is ignored, bump it by hand |
+| Status service base image (Alpine, by digest) | `relay/status/Dockerfile` | Dependabot `docker`, merged by hand: the merge rebuilds the `status` service on the relay host |
 | gomobile (`golang.org/x/mobile`), govulncheck (`golang.org/x/vuln`) | `crocmobile/go.mod` (`tool` block, `// indirect`) | pin-watch reports a newer release; bump by hand (`../BUILDING.md`, "When the toolchain changes") |
 | Sparkle | `Package.resolved` in the Xcode project | pin-watch |
 | Docusaurus (`^`), TypeScript (`~`) | `web/docs/package.json`, `pnpm-lock.yaml` | pin-watch compares the range's lowest version with the newest release; move both with `pnpm update` and the range. `~` holds TypeScript to patch updates, because a minor can add checks that fail `tsc`: take a minor by hand |
@@ -172,6 +173,7 @@ The app ships in English only and is ready for more languages. The catalogs exis
 | `app/CrocApp/InfoPlist.xcstrings` | the same | the camera and local-network permission texts |
 | `app/CrocApp/ServicesMenu.xcstrings` | the macOS and Direct apps | the title of the **Send with CrocApp** Services menu item (`NSMenuItem` in the two Info plists). Edited by hand |
 | `app/CrocShare/Localizable.xcstrings` | `CrocShare`, `CrocShare Direct` | the share extension's few strings. An extension is its own bundle, so it has its own catalog |
+| `app/CrocWidgets/Localizable.xcstrings` | `CrocWidgets`, `CrocWidgets Direct` | the Last Transfer widget's and the Control Center controls' strings |
 
 ### What is localized, and how
 
@@ -198,6 +200,8 @@ Apple says Xcode adds new keys to the catalogs on every build in the IDE. `xcode
 
 The three variants compile different code (`#if os(iOS)`, `#if os(macOS)`, `#if DIRECT`), so build all of them, then sync from every `.stringsdata`. A sync from one variant drops the keys only the others use.
 
+An IDE build rewrites the catalogs itself, from the one variant it builds, and that includes the Xcode MCP server's `BuildProject`. With Xcode 27.2, a Debug build for an iPhone reformatted every entry. In `InfoPlist.xcstrings` it added `CFBundleName` and `NSHumanReadableCopyright` and removed `NSCameraUsageDescription`. After an IDE build, `git restore` the catalogs and sync with the recipe below.
+
 ```bash
 DD=$(mktemp -d)
 FLAGS=(CODE_SIGNING_ALLOWED=NO -derivedDataPath "$DD")
@@ -218,6 +222,9 @@ APP=("$B/Debug-iphonesimulator/CrocApp.build" "$B/Debug/CrocApp Direct.build" "$
 sync app/CrocApp/Localizable.xcstrings "${APP[@]}"
 sync app/CrocApp/AppShortcuts.xcstrings "${APP[@]}"
 sync app/CrocShare/Localizable.xcstrings "$B/Debug-iphonesimulator/CrocShare.build"
+# The widget paths follow the app's; only the iOS one was checked.
+WID=("$B/Debug-iphonesimulator/CrocWidgets.build" "$B/Debug/CrocWidgets Direct.build" "$B/Debug/CrocWidgets.build")
+sync app/CrocWidgets/Localizable.xcstrings "${WID[@]}"
 ```
 
 The file name is the table name, so each catalog takes only its own table. A sync keeps comments, translations and `shouldTranslate`, and removes an untranslated key no code uses any more.
@@ -225,7 +232,7 @@ The file name is the table name, so each catalog takes only its own table. A syn
 Three things no build writes, so edit them by hand:
 
 - `ServicesMenu.xcstrings` holds the one `NSServices` menu title. The system looks the plist's `default` title up in the `ServicesMenu` table, which is the file name. Keep the key equal to the plist text. It is not synced from code, so `xcstringstool sync` never touches it.
-- `InfoPlist.xcstrings` holds `NSCameraUsageDescription` and `NSLocalNetworkUsageDescription`. Apple's Xcode 16.3 release notes say the IDE extracts Info.plist keys into this catalog on its own. `xcodebuild` writes nothing there (verified), and the IDE was not run, so both keys are seeded with their current text. Keep a changed permission text in step with `app/Config/CrocApp-Info.plist` or the `INFOPLIST_KEY_` setting.
+- `InfoPlist.xcstrings` holds `NSCameraUsageDescription` and `NSLocalNetworkUsageDescription`. Apple's Xcode 16.3 release notes say the IDE extracts Info.plist keys into this catalog on its own. `xcodebuild` writes nothing there (verified), and an IDE build drops the camera key, so both keys are kept by hand with their current text. Keep a changed permission text in step with `app/Config/CrocApp-Info.plist` or the `INFOPLIST_KEY_` setting.
 - The plural variation of `Received %lld items.`, which `ReceiveIntent` uses for its dialog. `LocalizationTests` pins that 1 and 3 render as "1 item" and "3 items".
 
 ### Adding a language
