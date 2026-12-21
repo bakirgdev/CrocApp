@@ -2,7 +2,7 @@ module github.com/bakirgdev/CrocApp/crocmobile
 
 go 1.27.5
 
-require github.com/schollz/croc/v11 v11.7.3
+require github.com/schollz/croc/v11 v11.7.4
 
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
