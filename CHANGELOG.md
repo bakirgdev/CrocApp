@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), wit
 extra sections where a release needs them, and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The transfer engine is now croc 11.7.4. A code receive saved with **Keep Both** keeps the new name it chose when the connection drops and the transfer resumes.
+- croc's public relay list now has eight relays. The new one, `croc.hashpwn.net`, is run by hashpwn, an online community, in Missouri, USA, not by the croc project or CrocApp. Like the others, it can see both devices' IP addresses, never the files. The list comes from croc's DNS record, so CrocApp 1.4.2 and later already use it. A typed code now maps to `relay.crocapp.dev` about 1 time in 8.
+
 ## [1.4.3] - 2026-12-16
 
 ### Security

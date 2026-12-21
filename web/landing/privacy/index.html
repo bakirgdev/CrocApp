@@ -69,7 +69,7 @@
               developer receives no data from the app, unless your transfer uses the developer's relay, described below. This
               page lists every server the app can talk to and what each one can see.
             </p>
-            <p class="t-footnote">Last updated 16 December 2026.</p>
+            <p class="t-footnote">Last updated 21 December 2026.</p>
           </div>
 
           <div class="prose t-body">
@@ -100,12 +100,13 @@
               <p class="t-callout card__body">
                 <strong>When:</strong> every transfer with a code phrase, unless you set your own
                 relay or turn on <strong>Local Network Only</strong>. croc's project keeps the list
-                of relays in a DNS record, so the list can change. On 16 December 2026 it has seven relays, all on
+                of relays in a DNS record, so the list can change. On 21 December 2026 it has eight relays, all on
                 port 9009: <code class="t-code">1.getcroc.com</code> to <code class="t-code">4.getcroc.com</code>
                 (run by the croc project), <code class="t-code">croc.fyrastack.com</code> (run by Fyra
                 Stack, a hosting company), <code class="t-code">relay.crocapp.dev</code> (run by CrocApp's
-                developer, described below) and <code class="t-code">croc1.neveda.com.br</code> (run by a
-                volunteer in Brazil). The code phrase decides which of them both devices use.
+                developer, described below), <code class="t-code">croc1.neveda.com.br</code> (run by a
+                volunteer in Brazil) and <code class="t-code">croc.hashpwn.net</code> (run by hashpwn, an
+                online community, in Missouri, USA). The code phrase decides which of them both devices use.
               </p>
               <p class="t-callout card__body">
                 <strong>What it can see:</strong> the IP addresses of both devices, when they
@@ -140,7 +141,7 @@
                 <strong>When:</strong> if you choose it (tap <strong>Use CrocApp's Relay</strong> in
                 Settings, or enter <code class="t-code">relay.crocapp.dev</code> as your relay
                 yourself), and also when croc's public relay list sends your code phrase to it, which
-                happens for about 1 typed code in 7. A generated code goes to whichever relay answers
+                happens for about 1 typed code in 8. A generated code goes to whichever relay answers
                 the sender's ping first, so a sender near it (in Germany) may send most generated codes
                 through it and another sender none. A receive whose code's relay has no sender tries every
                 listed relay in turn, this one included, and each sees the device's IP address. It is one

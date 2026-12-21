@@ -301,7 +301,7 @@ func TestClassifyLiveCrocErrors(t *testing.T) {
 
 // Errors croc only produces with a peer we cannot run in-process (a v10 peer,
 // a question answered no) or at an exact network moment. The text is copied
-// from croc v11.7.3; verify-interop.sh covers the first three and the two
+// from croc v11.7.4; verify-interop.sh covers the first three and the two
 // verification refusals end to end.
 func TestClassifyCrocErrorText(t *testing.T) {
 	cases := []struct {
