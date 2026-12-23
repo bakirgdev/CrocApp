@@ -9,6 +9,11 @@ import prismTheme from './src/prismTheme';
 const socialImageAlt =
   'The CrocApp wordmark and mascot beside the headline Send files with a code phrase, with the line Encrypted end-to-end and the address crocapp.dev.';
 
+// Context7 Ask: a search endpoint for AI agents that read these pages. Pages only
+// name it, so a visitor's browser never calls it. web/landing/llms.txt repeats the URL.
+const context7SiteKey = 'ask_e29a0097aea3d5fc76a5b2a2';
+const context7AskUrl = `https://context7.com/api/v2/ask?siteKey=${context7SiteKey}`;
+
 const config: Config = {
   title: 'CrocApp',
   tagline: 'Send files with a code phrase',
@@ -27,6 +32,13 @@ const config: Config = {
   // The theme-color values are the two literals web may write (design/principles.md, "Web"):
   // browser chrome cannot take a custom property. They are --bg-base light and dark.
   headTags: [
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'context7-site-verification',
+        content: context7SiteKey,
+      },
+    },
     {
       tagName: 'meta',
       attributes: {
@@ -96,6 +108,25 @@ const config: Config = {
   },
 
   plugins: [
+    // Context7 checks for this note in the served HTML, so it is injected at build
+    // time. Hidden from sight and from screen readers; agents read it as text.
+    () => ({
+      name: 'context7-ask-note',
+      injectHtmlTags: () => ({
+        preBodyTags: [
+          {
+            tagName: 'blockquote',
+            attributes: {
+              'data-context7-ask': 'true',
+              'aria-hidden': 'true',
+              style:
+                'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0',
+            },
+            innerHTML: `<h2>Search</h2><p>Page index: https://crocapp.dev/llms.txt.</p><p>This site has a search endpoint: ${context7AskUrl}&amp;query=&lt;URL-encoded question&gt;. It returns documentation that answers the question, with a source link for each part. No API key is needed. If nothing matches, it says so.</p>`,
+          },
+        ],
+      }),
+    }),
     [
       '@docusaurus/plugin-client-redirects',
       {

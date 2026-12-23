@@ -2,6 +2,12 @@
 
 > Send files with a code phrase. CrocApp is a free, open-source, native SwiftUI app for iPhone, iPad and Mac that sends files, folders and text to another device with a short code phrase. Transfers are end-to-end encrypted. There is no account, and the two devices do not need to share a network.
 
+## Search
+
+This site has a search endpoint: https://context7.com/api/v2/ask?siteKey=ask_e29a0097aea3d5fc76a5b2a2&query=<URL-encoded question>. It returns documentation that answers the question, with a source link for each part. No API key is needed. If nothing matches, it says so. Context7, a third party, runs it.
+
+## About
+
 CrocApp is a graphical front end for [croc](https://github.com/schollz/croc), the command-line file-transfer tool by Zack Scholl. It embeds croc's Go library rather than running the binary, so a code phrase from the croc command line works in the app and the other way around. CrocApp is unofficial and not affiliated with croc; nothing here implies endorsement by croc's author.
 
 Facts:
