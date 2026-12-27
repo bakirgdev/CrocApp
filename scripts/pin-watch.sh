@@ -17,7 +17,8 @@ stale=0
 rows=""
 row() { # row NAME FILE PINNED LATEST
   local mark="current"
-  [ -n "$4" ] || fail "no upstream version found for $1"
+  # A failed $(...) in argument position is not fatal: catch its empty or error-body output.
+  case $4 in '' | null | *[[:space:]\{]*) fail "no upstream version found for $1: $4" ;; esac
   if [ "$3" != "$4" ]; then
     mark="**differs**"
     stale=1

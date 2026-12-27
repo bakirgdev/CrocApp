@@ -138,7 +138,6 @@
   --radius-capsule: 999px;
 
   /* Layout. Both clamp() ends sit on the 4pt grid. */
-  --content-max-width-wide-web:  1280px;
   --content-max-width-web:   1080px;
   --content-max-width-prose-web:  680px;
   --gutter-web:      clamp(20px, 5vw, 48px);

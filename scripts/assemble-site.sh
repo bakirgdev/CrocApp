@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 . scripts/lib.sh
 help_flag "$@"
 
-command -v pnpm > /dev/null || fail "pnpm not installed (corepack enable pnpm)"
+command -v pnpm > /dev/null || fail "pnpm not installed (brew install pnpm)"
 
 OUT="${1:-_site}"
 case "$OUT" in

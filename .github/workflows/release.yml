@@ -255,7 +255,8 @@ jobs:
 
           # The first release has no earlier feed: `gh release view` fails
           # when the repository has no release at all.
-          if [ -n "$(gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName')" ]; then
+          latest=$(gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName')
+          if [ -n "$latest" ]; then
             assets=$(gh release view --json assets --jq '.assets[].name')
             if grep -qx appcast.xml <<< "$assets"; then
               gh release download --pattern appcast.xml --dir "$feed"

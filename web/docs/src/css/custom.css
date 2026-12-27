@@ -66,8 +66,8 @@
   --ifm-blockquote-border-color: var(--color-separator);
   --ifm-blockquote-color: var(--color-text-secondary);
 
-  /* The overlay is also the active background of pagination, tabs and
-     breadcrumbs, so it is a fill. Hover itself is gated below. */
+  /* The overlay is also the active background of pagination and tabs,
+     so it is a fill. Hover itself is gated below. */
   --ifm-hover-overlay: var(--color-fill-tertiary);
   --ifm-menu-color: var(--color-text-secondary);
   --ifm-menu-color-active: var(--color-accent-text-on-tint);
@@ -122,7 +122,6 @@
 
   .navbar__link:hover,
   .footer__link-item:hover,
-  .breadcrumbs__link:hover,
   .table-of-contents__link:hover {
     background: var(--color-fill-tertiary);
   }
@@ -252,14 +251,12 @@ h3 {
 .navbar__link,
 .menu__link,
 .table-of-contents__link,
-.breadcrumbs__link,
 .footer__link-item {
   color: var(--color-text-secondary);
   text-decoration: none;
 }
 
-.navbar__link--active,
-.breadcrumbs__item--active .breadcrumbs__link {
+.navbar__link--active {
   color: var(--color-text-primary);
 }
 

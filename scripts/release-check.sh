@@ -53,10 +53,14 @@ pass "CHANGELOG.md section for $v"
 build=$(sed -nE 's/^CURRENT_PROJECT_VERSION = ([0-9]+)$/\1/p' app/Config/Version.xcconfig)
 [ -n "$build" ] || fail "Version.xcconfig declares no numeric CURRENT_PROJECT_VERSION"
 newest=0
-if [ -n "$(gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName')" ]; then
-  feed=$(mktemp -d)
-  trap 'rm -rf "$feed"' EXIT
-  if gh release download --pattern appcast.xml --dir "$feed" 2> /dev/null; then
+# Assigned first: inside [ ], a failed gh call would read as "no release yet".
+latest=$(gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName')
+if [ -n "$latest" ]; then
+  assets=$(gh release view --json assets --jq '.assets[].name')
+  if grep -qx appcast.xml <<< "$assets"; then
+    feed=$(mktemp -d)
+    trap 'rm -rf "$feed"' EXIT
+    gh release download --pattern appcast.xml --dir "$feed"
     newest=$(grep -oE 'sparkle:version(>|=")[0-9]+' "$feed/appcast.xml" | grep -oE '[0-9]+$' | sort -n | tail -n 1 || true)
   fi
 fi
