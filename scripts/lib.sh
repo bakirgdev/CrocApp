@@ -137,7 +137,7 @@ local_ip() {
       return 0
     }
   done
-  hostname -I 2> /dev/null | awk 'NR==1{print $1}'
+  return 0
 }
 
 # --- The relay a harness sends through -----------------------------------------

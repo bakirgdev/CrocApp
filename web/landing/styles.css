@@ -107,10 +107,6 @@ html {
   padding-inline: var(--gutter-web);
 }
 
-.container--wide {
-  max-width: var(--content-max-width-wide-web);
-}
-
 /* Caps the content, not the container: max-width on the container itself
    re-centres it and gives the page a third left edge. */
 .container--prose > * {

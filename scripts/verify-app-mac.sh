@@ -98,15 +98,22 @@ await_app() { # await_app SECONDS
   wait "$APP_PID" 2> /dev/null || true # reap quietly; unreaped kills print "Terminated: 15"
 }
 
-# The app is already running as sender: receive with the CLI, gate, diff.
-recv_from_app() { # recv_from_app LABEL SRC DST [croc-args...]
-  local label=$1 src=$2 dst=$3
-  shift 3
-  mkdir -p "$dst"
-  (cd "$dst" && CROC_SECRET="$C" timeout "${RECV_TIMEOUT:-120}" "$CROC" ${CLI_R:+"$CLI_R"} --ignore-stdin --yes "$@") \
+# The app is already running as sender: receive with the CLI into DIR and gate.
+cli_recv() { # cli_recv LABEL DIR [croc-args...]
+  local label=$1 dir=$2
+  shift 2
+  mkdir -p "$dir"
+  (cd "$dir" && CROC_SECRET="$C" timeout "${RECV_TIMEOUT:-120}" "$CROC" ${CLI_R:+"$CLI_R"} --ignore-stdin --yes "$@") \
     > "$TMPROOT/mac-cli-$label.log" 2>&1 || fail "$label: croc receive exited $? (log: $TMPROOT/mac-cli-$label.log)"
   await_app 30
   check_result "$label"
+}
+
+# The same, then compare what arrived with SRC.
+recv_from_app() { # recv_from_app LABEL SRC DST [croc-args...]
+  local label=$1 src=$2 dst=$3
+  shift 3
+  cli_recv "$label" "$dst" "$@"
   cmp -s "$src" "$dst/${src##*/}" || fail "$label: received bytes differ"
 }
 
@@ -383,12 +390,8 @@ printf '%s' "$CLIP" | pbcopy
 run_app --auto-menubar-clipboard > "$TMPROOT/mac-app-menubar-clip.log" 2>&1
 await_ready
 C=$(cat "$DOCS/verify-code.txt")
-mkdir -p "$TMP/d10t"
-(cd "$TMP/d10t" && CROC_SECRET="$C" timeout 120 "$CROC" ${CLI_R:+"$CLI_R"} --ignore-stdin --yes) \
-  > "$TMPROOT/mac-cli-menubar-clip.log" 2>&1 || fail "menubar-clipboard: croc receive exited $? (log: $TMPROOT/mac-cli-menubar-clip.log)"
-await_app 30
-check_result menubar-clipboard
-grep -qF "$CLIP" "$TMPROOT/mac-cli-menubar-clip.log" || fail "menu-bar clipboard text did not reach the CLI"
+cli_recv menubar-clipboard "$TMP/d10t"
+grep -qF "$CLIP" "$TMPROOT/mac-cli-menubar-clipboard.log" || fail "menu-bar clipboard text did not reach the CLI"
 echo MAC-MENUBAR-OK
 
 # --- 11: Open at login matches the system status -----------------------
@@ -430,12 +433,8 @@ INTENT_TEXT="mac intent text $$"
 run_app --auto-intent send-text --intent-arg "$INTENT_TEXT" > "$TMPROOT/mac-app-intent-text.log" 2>&1
 await_ready
 C=$(cat "$DOCS/verify-code.txt")
-mkdir -p "$TMP/d12t"
-(cd "$TMP/d12t" && CROC_SECRET="$C" timeout 120 "$CROC" ${CLI_R:+"$CLI_R"} --ignore-stdin --yes) \
-  > "$TMPROOT/mac-cli-intent-text.log" 2>&1 || fail "intent-send-text: croc receive exited $? (log: $TMPROOT/mac-cli-intent-text.log)"
-await_app 30
-check_result intent-send-text
-grep -qF "$INTENT_TEXT" "$TMPROOT/mac-cli-intent-text.log" || fail "Send Text action: text did not reach the CLI"
+cli_recv intent-send-text "$TMP/d12t"
+grep -qF "$INTENT_TEXT" "$TMPROOT/mac-cli-intent-send-text.log" || fail "Send Text action: text did not reach the CLI"
 
 C=$(code intr)
 rm -f "$RESULT" "$HISTORY"
@@ -463,7 +462,7 @@ mkdir -p "$TMP/bundleme"
 for i in 1 2 3 4 5 6 7 8; do echo "mac bundle $i $$" > "$TMP/bundleme/b$i.txt"; done
 mark_relay
 (cd "$TMP" && CROC_SECRET="$C" timeout 120 "$CROC" ${CLI_R:+"$CLI_R"} --disable-clipboard --ignore-stdin send bundleme) \
-  > "$TMPROOT/mac-cli-bundle-send.log" 2>&1 &
+  > "$TMPROOT/mac-cli-bundle-receive.log" 2>&1 &
 await_sender
 run_app --auto-receive "$C" > "$TMPROOT/mac-app-bundle-recv.log" 2>&1
 await_app 120
@@ -475,11 +474,7 @@ rm -rf "$RESULT" "$HISTORY" "$DOCS/bundlesend"
 cp -R "$TMP/bundleme" "$DOCS/bundlesend"
 run_app --auto-send "$DOCS/bundlesend" --code "$C" > "$TMPROOT/mac-app-bundle-send.log" 2>&1
 await_ready
-mkdir -p "$TMP/d13"
-(cd "$TMP/d13" && CROC_SECRET="$C" timeout 120 "$CROC" ${CLI_R:+"$CLI_R"} --ignore-stdin --yes) \
-  > "$TMPROOT/mac-cli-bundle-recv.log" 2>&1 || fail "bundle-send: croc receive exited $? (log: $TMPROOT/mac-cli-bundle-recv.log)"
-await_app 30
-check_result bundle-send
+cli_recv bundle-send "$TMP/d13"
 diff -r "$DOCS/bundlesend" "$TMP/d13/bundlesend" > /dev/null || fail "bundle-send: received files differ"
 echo MAC-BUNDLE-OK
 
