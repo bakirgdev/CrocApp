@@ -106,12 +106,12 @@ croc,transfer,share,encrypted,secure,qr,p2p,link,folder,nearby,e2ee,clipboard,cl
 
 App Store Connect shows no What's New field on an app's first version. From the second App Store release on, write it from that release's `[x.y.z]` section of `CHANGELOG.md`, in the voice of the description: short, what a user sees first, and honest about what was removed. The text is per platform: a change only one platform has, such as iPhone Duo support, stays out of the other's. The first lines show before "more", so the most visible change leads.
 
-Version 1.4.4, iOS and macOS (320 characters; the same text on both, since every change reaches both platforms):
+Version 1.4.5, iOS and macOS (347 characters; the same text on both, since every change reaches both platforms; Sparkle is only in the direct download, so its line stays out):
 
 ```text
-• The transfer engine is now croc 11.7.4.
-• A receive saved with Keep Both keeps the name it chose when the connection drops and the transfer resumes.
-• croc's public relay list now has eight relays. The new one is run by hashpwn, an online community in the USA, and like every relay sees IP addresses, never your files.
+• The transfer engine is now croc 11.7.5.
+• A send that leaves files out (Exclude from sends or Respect .gitignore) tells the receiver the right number of folders.
+• croc's public relay list now has nine relays. The new one is a second relay run by hashpwn, an online community in the USA, and like every relay sees IP addresses, never your files.
 ```
 
 ## URLs, category, price
@@ -207,14 +207,14 @@ Sending arbitrary files to another person is not content the app hosts or shows.
 
 ## Review notes
 
-Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 3143 bytes, the macOS block 3948. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
+Paste into App Review Information, Notes, per platform. Limit 4000 bytes: the iOS block is 3140 bytes, the macOS block 3945. Contact name, phone (international format with a plus sign) and email are yours to fill in; they are not in this repo.
 
 iOS:
 
 ```text
 CrocApp is a free, open-source file-transfer app: it sends files, folders and text to another device with a short code phrase, end-to-end encrypted. It is a native front end for the open-source croc tool (https://github.com/schollz/croc, MIT, by Zack Scholl). CrocApp is unofficial and unaffiliated with croc or its author; the croc maintainer was informed by email. Source: https://github.com/bakirgdev/CrocApp
 
-WHAT CHANGED IN 1.4.4: the engine is croc 11.7.4 (bug fix: Keep Both keeps its chosen file name when a transfer resumes). croc's relay list now has eight relays (see NETWORK). Permissions and App Privacy answers are unchanged from 1.4.3.
+WHAT CHANGED IN 1.4.5: the engine is croc 11.7.5 (bug fix: a send that leaves files out reports the right folder count). croc's relay list now has nine relays (see NETWORK). Permissions and App Privacy answers are unchanged from 1.4.4.
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
@@ -238,7 +238,7 @@ macOS (the iOS text with the Mac differences and the entitlement paragraph):
 ```text
 CrocApp is a free, open-source file-transfer app: it sends files, folders and text to another device with a short code phrase, end-to-end encrypted. It is a native front end for the open-source croc tool (https://github.com/schollz/croc, MIT, by Zack Scholl). CrocApp is unofficial and unaffiliated with croc or its author; the croc maintainer was informed by email. Source: https://github.com/bakirgdev/CrocApp
 
-WHAT CHANGED IN 1.4.4: the engine is croc 11.7.4 (bug fix: Keep Both keeps its chosen file name when a transfer resumes). croc's relay list now has eight relays (see NETWORK). Permissions, entitlements and App Privacy answers are unchanged from 1.4.3.
+WHAT CHANGED IN 1.4.5: the engine is croc 11.7.5 (bug fix: a send that leaves files out reports the right folder count). croc's relay list now has nine relays (see NETWORK). Permissions, entitlements and App Privacy answers are unchanged from 1.4.4.
 
 ACCOUNT: none. No login, sign-up, purchase or subscription, so there is no demo account. Sign-in required is off.
 
@@ -303,7 +303,7 @@ Before every submission:
 - Read getcroc.com's current labels (Send, Receive, Choose files, "Croc code or stored link", Copy) and compare them with the review notes. The page belongs to the croc project and can change.
 - Check the contact name, phone and email in App Review Information. They are not in the repo, and the developer-account address is not necessarily the public support contact.
 - Confirm `https://crocapp.dev/support/` and `https://crocapp.dev/privacy/` return HTTP 200.
-- Re-check that getcroc.com still runs its own analytics (Umami) and ads (Google AdSense), as the privacy page says, and update the page's date for that check. The reviewer opens getcroc.com, and the `/r/` page links to it. The app does not load it (no web view).
+- Re-check that getcroc.com still runs its own analytics (Umami, Cloudflare Web Analytics) and ads (Google AdSense), as the privacy page says, and update the page's date for that check. The reviewer opens getcroc.com, and the `/r/` page links to it. The app does not load it (no web view).
 - Keep France out of availability until the ANSSI declaration exists (see "Export compliance").
 - Answer any age rating question still unanswered, such as Shared Location and Dating and Relationships (see "Age rating"), once the new version exists.
 - After the upload, rename the new Asset Library images and archive or delete the replaced ones (see "Screenshots").
@@ -352,5 +352,5 @@ Apple's pages change. Re-read them before you rely on a limit or a rule.
 - Manage availability: https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-for-your-app-on-the-app-store
 - View China mainland compliance information (Security Assessment, AIGC, when to select No): https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information/
 - CAC provisions on the security assessment of internet information services with public opinion attributes or social mobilization capability: https://www.cac.gov.cn/2018-11/15/c_1123716072.htm
-- getcroc.com page and its bundled script (labels, Umami, AdSense): https://getcroc.com
+- getcroc.com page and its bundled script (labels, Umami, Cloudflare Web Analytics, AdSense): https://getcroc.com
 - Local: `app/Config/*.plist`, `app/CrocApp/PrivacyInfo.xcprivacy`, `app/CrocApp.xcodeproj/project.pbxproj` (purpose strings, category), `LICENSE`, `../RELEASING.md`.
