@@ -254,7 +254,7 @@ func TestCancelStartStopsTheRelayProbe(t *testing.T) {
 	if err := os.WriteFile(file, []byte("hi"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	o := NewOptionsDefault()
+	o := &Options{}
 	o.WorkDir = t.TempDir()
 	d := newLifecycleRecorder()
 	errc := make(chan error, 1)

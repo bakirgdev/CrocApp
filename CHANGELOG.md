@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), wit
 extra sections where a release needs them, and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A code with a space after it no longer disables **Receive** without saying why.
+- The Mac menu bar window says text is waiting for your answer, not files, when the offer is text.
+- An empty file or transfer reads "0 bytes", not "Zero kB".
+- A folder shared to CrocApp from another app shows a folder icon in the **Shared Files** list, not a document icon.
+- In the direct-download Mac build, opening Settings no longer stops CrocApp from asking whether to check for updates automatically.
+
 ## [1.4.5] - 2026-12-27
 
 ### Security

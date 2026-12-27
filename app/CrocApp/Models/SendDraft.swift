@@ -80,11 +80,8 @@ final class SendDraft {
         let before = pickedURLs.count
         add(intake.files)
         if pickedURLs.count > before { return true }
-        guard intake.files.isEmpty, let typed = intake.text(appendedTo: text) else {
-            return false
-        }
-        mode = .text
-        text = typed
+        guard intake.files.isEmpty, let typed = intake.text else { return false }
+        append(text: typed)
         return true
     }
 }

@@ -52,4 +52,12 @@ import Testing
         #expect(block.title == String(localized: "Transfer complete"))
         #expect(block.detail != nil)
     }
+
+    @Test func anEmptyFileIsZeroBytesNotZeroKB() throws {
+        let block = StatusBlock(
+            summary: try summary(success: true, files: 1, totalSize: 0), receivedText: nil,
+            direction: .send)
+
+        #expect(block.detail?.hasSuffix(FileRow.sizeText(0)) == true)
+    }
 }

@@ -76,15 +76,6 @@ nonisolated struct SendIntake: Equatable {
         let joined = lines.joined(separator: "\n")
         text = joined.isEmpty ? nil : joined
     }
-
-    var isEmpty: Bool { files.isEmpty && text == nil }
-
-    /// The text box after adding `text`: it fills an empty box and goes on a new
-    /// line after anything already typed, so a paste never replaces it.
-    func text(appendedTo existing: String) -> String? {
-        guard let text else { return nil }
-        return existing.isEmpty ? text : existing + "\n" + text
-    }
 }
 
 /// Brings a batch of picked items in as payloads, and owns what happens to the

@@ -5,15 +5,14 @@ import Testing
 
 @Suite struct CrocOptionsMappingTests {
     @Test func defaultsMapThrough() throws {
-        let o = try CrocEngine.crocOptions(from: EngineOptions())
+        let o = CrocEngine.crocOptions(from: EngineOptions())
         #expect(o.relayAddress == "")
         #expect(o.relayAddress6 == "")
         #expect(o.relayPassword == "")
         #expect(o.code == "")
         #expect(o.exclude == "")
         #expect(!o.autoAccept)
-        #expect(!o.overwrite)
-        #expect(o.rename, "Keep Both is the default")
+        #expect(!o.overwrite, "Keep Both is the default")
         #expect(!o.ask)
         #expect(!o.confirm)
         #expect(!o.letters)
@@ -26,11 +25,10 @@ import Testing
     }
 
     @Test(arguments: FilePolicy.allCases)
-    func filePolicyMapsToExactlyOneFlag(_ policy: FilePolicy) throws {
+    func filePolicyMapsToOverwrite(_ policy: FilePolicy) throws {
         var e = EngineOptions()
         e.whenFileExists = policy
-        let o = try CrocEngine.crocOptions(from: e)
-        #expect(o.rename == (policy == .keepBoth))
+        let o = CrocEngine.crocOptions(from: e)
         #expect(o.overwrite == (policy == .replace))
     }
 
@@ -54,7 +52,7 @@ import Testing
         e.confirm = true
         e.letters = true
 
-        let o = try CrocEngine.crocOptions(from: e)
+        let o = CrocEngine.crocOptions(from: e)
         #expect(o.relayAddress == "relay.example:9009")
         #expect(o.relayAddress6 == "")
         #expect(o.relayPassword == "secret")
@@ -65,7 +63,6 @@ import Testing
         #expect(o.onlyLocal)
         #expect(o.autoAccept)
         #expect(o.overwrite)
-        #expect(!o.rename)
         #expect(o.noCompress)
         #expect(o.zipFolder)
         #expect(o.gitIgnore)
@@ -83,7 +80,7 @@ import Testing
         e.socks5Proxy = "socks5://user:pw@proxy.example:1080"
         e.httpProxy = "http://user:pw@proxy.example:3128"
 
-        let o = try CrocEngine.crocOptions(from: e)
+        let o = CrocEngine.crocOptions(from: e)
         #expect(o.throttleUpload == "500k")
         #expect(o.peerIP == "10.0.0.1:9100")
         #expect(o.socks5Proxy == "socks5://user:pw@proxy.example:1080")
@@ -129,25 +126,12 @@ import Testing
         for flag in flags {
             var e = EngineOptions()
             e[keyPath: flag.source] = true
-            let o = try CrocEngine.crocOptions(from: e)
+            let o = CrocEngine.crocOptions(from: e)
             for other in flags {
                 #expect(
                     o[keyPath: other.target] == (other.name == flag.name),
                     "set \(flag.name), read \(other.name)")
             }
         }
-    }
-}
-
-/// The Swift defaults for the shared fields are the engine's, so a setting left
-/// alone behaves like the croc CLI.
-@Suite struct EngineOptionsDefaultsTests {
-    @Test func sharedFieldsEqualTheEnginesDefaults() throws {
-        let engine = try #require(CrocmobileNewOptionsDefault())
-        let mapped = try CrocEngine.crocOptions(from: EngineOptions())
-        #expect(mapped.throttleUpload == engine.throttleUpload)
-        #expect(mapped.peerIP == engine.peerIP)
-        #expect(mapped.socks5Proxy == engine.socks5Proxy)
-        #expect(mapped.httpProxy == engine.httpProxy)
     }
 }

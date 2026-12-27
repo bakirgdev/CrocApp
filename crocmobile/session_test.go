@@ -721,23 +721,13 @@ func TestBuildIsRelayOnly(t *testing.T) {
 }
 
 // croc never gets Rename and Overwrite both false: it would ask per file.
-// Rename wins when both are set.
 func TestBuildCrocOptionsFilePolicy(t *testing.T) {
-	tests := []struct {
-		overwrite, rename     bool
-		wantRename, wantOverw bool
-	}{
-		{false, false, true, false},
-		{false, true, true, false},
-		{true, false, false, true},
-		{true, true, true, false},
-	}
-	for _, tt := range tests {
+	for _, overwrite := range []bool{false, true} {
 		for _, sender := range []bool{false, true} {
-			c := mustBuildCrocOptions(t, sender, "secret-code", &Options{Overwrite: tt.overwrite, Rename: tt.rename})
-			if c.Rename != tt.wantRename || c.Overwrite != tt.wantOverw {
-				t.Errorf("Overwrite=%v Rename=%v sender=%v: croc Rename=%v Overwrite=%v, want %v %v",
-					tt.overwrite, tt.rename, sender, c.Rename, c.Overwrite, tt.wantRename, tt.wantOverw)
+			c := mustBuildCrocOptions(t, sender, "secret-code", &Options{Overwrite: overwrite})
+			if c.Rename == overwrite || c.Overwrite != overwrite {
+				t.Errorf("Overwrite=%v sender=%v: croc Rename=%v Overwrite=%v, want %v %v",
+					overwrite, sender, c.Rename, c.Overwrite, !overwrite, overwrite)
 			}
 		}
 	}
@@ -802,7 +792,7 @@ func TestRunRemovesMarkedZip(t *testing.T) {
 func TestSendSetupFailureRemovesZip(t *testing.T) {
 	dir := t.TempDir()
 	src := mkSendFolder(t, dir)
-	o := NewOptionsDefault()
+	o := &Options{}
 	o.Code = "zipfail-test"
 	o.WorkDir = dir
 	o.ZipFolder = true
@@ -966,7 +956,7 @@ func TestRunFreesTheLockBeforeTheTerminalEvent(t *testing.T) {
 // A real receive that fails at once is started again from inside its own
 // OnError, the earliest moment a consumer can react: it must get the engine.
 func TestStartFromTheTerminalEventGetsTheEngine(t *testing.T) {
-	o := NewOptionsDefault()
+	o := &Options{}
 	o.RelayAddress = "127.0.0.1:1"
 	o.DisableLocal = true
 	o.OutDir = t.TempDir()
@@ -996,7 +986,7 @@ func TestConcurrentStartIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer activeMu.Unlock()
-	o := NewOptionsDefault()
+	o := &Options{}
 	o.OutDir = t.TempDir()
 	_, err := StartReceive("busy-alpha-bravo", o, newLifecycleRecorder())
 	if code := startCode(t, err); code != codeTransferActive {
@@ -1040,7 +1030,7 @@ func TestCancelWatchdogReportsAStuckSession(t *testing.T) {
 		t.Fatalf("terminal events %v, want [%s]", got, codeEngineStuck)
 	}
 
-	o := NewOptionsDefault()
+	o := &Options{}
 	o.OutDir = t.TempDir()
 	begin := time.Now()
 	_, err = StartReceive("after-stuck-alpha", o, newLifecycleRecorder())

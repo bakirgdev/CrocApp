@@ -28,7 +28,6 @@ struct TransferStatusView: View {
     #endif
     @State private var showsSlowPhaseHint = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     // A received text scrolls inside this height, scaled with Dynamic Type.
     @ScaledMetric private var receivedTextMaxHeight: CGFloat = 200
 
@@ -179,7 +178,7 @@ struct TransferStatusView: View {
         case .incoming(let list, let conflicts, let blocked):
             IncomingRequestView(list: list, conflicts: conflicts, blocked: blocked)
         case .transferring:
-            ProgressTick { progress in transferringView(progress) }
+            ProgressTick { TransferProgressView(p: $0) }
         case .done(let summary, let receivedText):
             doneView(summary, receivedText: receivedText)
         case .failed(let failure):
@@ -375,110 +374,6 @@ struct TransferStatusView: View {
         }
     }
 
-    // MARK: - Transferring
-
-    private func transferringView(_ p: TransferProgress) -> some View {
-        let fileFraction = fraction(p.fileSent, of: p.fileSize)
-        let totalDone = p.bytesDone
-        let totalFraction = fraction(totalDone, of: p.totalSize)
-        let fileNumber = min(p.currentFile + 1, p.totalFiles)
-        return VStack(spacing: 16) {
-            VStack(alignment: .leading) {
-                // The sender's name until the transfer is cancelled, which an
-                // auto-accepted blocked name can reach first.
-                Text(
-                    controller.isTextTransfer
-                        ? String(localized: "Text", comment: "What a text transfer is called.")
-                        : ReceivedName.shown(p.fileName)
-                )
-                .font(.callout)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                ForwardProgressBar(
-                    fraction: fileFraction,
-                    resetKey: ProgressScope(file: p.currentFile, size: p.fileSize)
-                )
-                .accessibilityLabel("Current file progress")
-                labelAndValue {
-                    // Hidden until the engine reports a count: "File 0 of 0" is wrong.
-                    if p.totalFiles > 0 {
-                        Text("File \(fileNumber) of \(p.totalFiles)")
-                            .contentTransition(numericTransition)
-                            .animation(phaseAnimation, value: fileNumber)
-                    }
-                } value: {
-                    Text(
-                        // spellsOutZero: the default renders the first moments
-                        // of every transfer as "Zero kB / 41 MB".
-                        verbatim:
-                            "\(p.fileSent.formatted(.byteCount(style: .file, spellsOutZero: false))) / \(p.fileSize.formatted(.byteCount(style: .file)))"
-                    )
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityValue(percent(fileFraction))
-            VStack(alignment: .leading) {
-                ForwardProgressBar(
-                    fraction: totalFraction, resetKey: ProgressScope(file: -1, size: p.totalSize)
-                )
-                .accessibilityLabel("Overall progress")
-                labelAndValue {
-                    Text(
-                        "Total \(totalDone.formatted(.byteCount(style: .file, spellsOutZero: false))) / \(p.totalSize.formatted(.byteCount(style: .file)))"
-                    )
-                    .foregroundStyle(.secondary)
-                } value: {
-                    SpeedText(reduceMotion: reduceMotion)
-                }
-                .font(.caption)
-                .monospacedDigit()
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityValue(percent(totalFraction))
-        }
-    }
-
-    /// A label and its value side by side, or the label above the value at
-    /// accessibility text sizes, where a byte count would otherwise truncate.
-    private func labelAndValue(
-        @ViewBuilder label: () -> some View, @ViewBuilder value: () -> some View
-    ) -> some View {
-        let stacked = dynamicTypeSize.isAccessibilitySize
-        let layout =
-            stacked
-            ? AnyLayout(VStackLayout(alignment: .leading))
-            : AnyLayout(HStackLayout())
-        return layout {
-            label()
-            value().frame(maxWidth: .infinity, alignment: stacked ? .leading : .trailing)
-        }
-    }
-
-    /// Digits swap instantly under Reduce Motion.
-    private var numericTransition: ContentTransition {
-        reduceMotion ? .identity : .numericText()
-    }
-
-    /// What a progress bar measures. A new scope snaps the bar instead of
-    /// letting it run backwards.
-    private struct ProgressScope: Hashable {
-        let file: Int
-        let size: Int64
-    }
-
-    private func fraction(_ part: Int64, of whole: Int64) -> Double {
-        whole > 0 ? min(1, Double(part) / Double(whole)) : 0
-    }
-
-    /// The percentage VoiceOver reads for a combined progress group (on
-    /// macOS it lands in `AXValueDescription`, beside the raw fraction).
-    private func percent(_ fraction: Double) -> String {
-        fraction.formatted(.percent.precision(.fractionLength(0)))
-    }
-
     // Combines the store's live selection flag with a standardized path
     // check against the current default, rather than trusting either alone:
     // isUserSelected can't drift stale here (this only runs while the
@@ -575,15 +470,6 @@ struct TransferStatusView: View {
         #endif
     }
 
-    #if os(iOS)
-    private func openInFiles(_ folder: URL) {
-        let target = "shareddocuments://" + folder.path(percentEncoded: true)
-        if let url = URL(string: target) {
-            UIApplication.shared.open(url)
-        }
-    }
-    #endif
-
     /// components.md → StatusBlock: Done always, plus the one action that could
     /// help, if any.
     @ViewBuilder private func failedActions(_ failure: TransferFailure) -> some View {
@@ -612,38 +498,12 @@ extension View {
     }
 }
 
-/// The live speed, refreshed at most once a second (principles.md → Motion: a roll
-/// that restarts five times a second reads as a blur). It
-/// samples the controller on its own clock instead of observing it, so a
-/// progress tick does not redraw it.
-private struct SpeedText: View {
-    @Environment(TransferController.self) private var controller
-    let reduceMotion: Bool
-    @State private var bytesPerSecond: Double = 0
-
-    var body: some View {
-        Text(text)
-            .fontWeight(.medium)
-            .foregroundStyle(.primary)
-            .contentTransition(reduceMotion ? .identity : .numericText())
-            .animation(
-                reduceMotion ? nil : .default, value: bytesPerSecond
-            )
-            .task {
-                while !Task.isCancelled {
-                    bytesPerSecond = controller.speedBytesPerSec
-                    try? await Task.sleep(for: .seconds(1))
-                }
-            }
-    }
-
-    /// An unknown or zero speed is an em dash, never "0 B/s": a zero reads as
-    /// a stall (voice.md → Numbers).
-    private var text: String {
-        guard bytesPerSecond > 0 else { return "—" }
-        let size = Int64(bytesPerSecond).formatted(.byteCount(style: .file))
-        return String(
-            localized: "\(size)/s",
-            comment: "A transfer speed: a file size, such as 3.2 MB, per second.")
+#if os(iOS)
+/// Files opens at a folder through its shareddocuments scheme.
+func openInFiles(_ folder: URL) {
+    let target = "shareddocuments://" + folder.path(percentEncoded: true)
+    if let url = URL(string: target) {
+        UIApplication.shared.open(url)
     }
 }
+#endif

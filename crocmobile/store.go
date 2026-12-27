@@ -79,28 +79,28 @@ func validateStoreOrigin(origin string) error {
 
 // checkStoreLimits refuses what the server would refuse after the upload has
 // been hashed: too many files or too many bytes. Anything else about the paths
-// (folders, symlinks, duplicate names) is left to storeclient.
-func checkStoreLimits(paths []string) error {
+// (folders, symlinks, duplicate names) is left to storeclient. total is the
+// size of the regular files, the only kind storeclient uploads.
+func checkStoreLimits(paths []string) (total int64, err error) {
 	if len(paths) == 0 {
-		return errors.New("nothing to send")
+		return 0, errors.New("nothing to send")
 	}
 	if len(paths) > storeMaxFiles {
-		return &codedError{codeStoreLimit, fmt.Errorf("a stored transfer holds at most %d files", storeMaxFiles)}
+		return 0, &codedError{codeStoreLimit, fmt.Errorf("a stored transfer holds at most %d files", storeMaxFiles)}
 	}
-	var total int64
 	for _, p := range paths {
 		info, err := os.Lstat(p)
 		if err != nil {
-			return err
+			return 0, err
 		}
 		if info.Mode().IsRegular() {
 			total += info.Size()
 		}
 	}
 	if total > storeMaxBytes {
-		return &codedError{codeStoreLimit, fmt.Errorf("a stored transfer holds at most %d bytes", storeMaxBytes)}
+		return 0, &codedError{codeStoreLimit, fmt.Errorf("a stored transfer holds at most %d bytes", storeMaxBytes)}
 	}
-	return nil
+	return total, nil
 }
 
 // StartStoreSend uploads the newline-joined files to a stored-transfer server
@@ -116,7 +116,8 @@ func StartStoreSend(pathsJoined string, o *StoreOptions, d Delegate) (t *Transfe
 		return nil, startError(errors.New("delegate required"))
 	}
 	paths := splitPaths(pathsJoined)
-	if err := checkStoreLimits(paths); err != nil {
+	total, err := checkStoreLimits(paths)
+	if err != nil {
 		return nil, startError(err)
 	}
 	downloads := o.Downloads
@@ -155,7 +156,7 @@ func StartStoreSend(pathsJoined string, o *StoreOptions, d Delegate) (t *Transfe
 			return storeSummary{}, err
 		}
 		s.delegate.OnStored(string(b))
-		return storeSummary{files: len(paths), totalSize: sizeOfFiles(paths)}, nil
+		return storeSummary{files: len(paths), totalSize: total}, nil
 	})
 	if err != nil {
 		return nil, startError(err)
@@ -262,10 +263,8 @@ func startStoreSession(d Delegate, work func(context.Context, *session) (storeSu
 		ctxCancel:   cancel,
 		delegate:    d,
 		done:        make(chan struct{}),
-		pollDone:    make(chan struct{}),
 		storeAnswer: make(chan storeReply, 1),
 	}
-	close(s.pollDone) // no poll goroutine
 	go s.runStore(ctx, work)
 	return &Transfer{s: s}, nil
 }
@@ -284,17 +283,9 @@ func (s *session) runStore(ctx context.Context, work func(context.Context, *sess
 	}()
 	close(s.done)
 	s.ctxCancel()
-	unmarkStuck(s)
-	activeMu.Unlock()
-	if !s.terminal.CompareAndSwap(false, true) {
-		return
-	}
-	defer reportRecovered(s)
-	if err != nil {
-		s.delegate.OnError(errorJSON(err))
-		return
-	}
-	s.delegate.OnDone(summaryPayload{sum.files, true, sum.totalSize}.json())
+	s.finish(err, activeMu.Unlock, func() {
+		s.delegate.OnDone(summaryPayload{sum.files, true, sum.totalSize}.json())
+	})
 }
 
 // answerStore hands a Respond to the stored receive waiting at its preview.
@@ -350,16 +341,6 @@ func manifestTotal(m storecrypto.Manifest) int64 {
 	var total int64
 	for _, f := range m.Files {
 		total += f.Size
-	}
-	return total
-}
-
-func sizeOfFiles(paths []string) int64 {
-	var total int64
-	for _, p := range paths {
-		if info, err := os.Lstat(p); err == nil {
-			total += info.Size()
-		}
 	}
 	return total
 }

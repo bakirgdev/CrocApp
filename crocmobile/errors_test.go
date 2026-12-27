@@ -418,6 +418,27 @@ func TestRunRefusalAfterAccept(t *testing.T) {
 	}
 }
 
+// Words nobody saw make croc refuse: that is a failed verification, not the
+// user saying they do not match.
+func TestRunRefusalWithBrokenVerify(t *testing.T) {
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &errorDelegate{}
+	pollDone := make(chan struct{})
+	close(pollDone)
+	s := &session{delegate: d, done: make(chan struct{}), pollDone: pollDone}
+	s.verifyBroken.Store(true)
+	s.run(func() error { return errors.New("SAS verification refused") }, wd, func() {})
+	if len(d.errors) != 1 {
+		t.Fatalf("OnError calls = %v, want one", d.errors)
+	}
+	if f := decodeFailure(t, d.errors[0]); f.Code != codeVerifyFailed {
+		t.Errorf("code = %s, want %s", f.Code, codeVerifyFailed)
+	}
+}
+
 func TestReportPanicPayloadIsOther(t *testing.T) {
 	d := &errorDelegate{}
 	reportPanic(&session{delegate: d}, "boom")
@@ -474,7 +495,7 @@ func TestTransferCallPanicIsLoggedNotReported(t *testing.T) {
 }
 
 func TestStartErrorsCarryPayload(t *testing.T) {
-	_, err := StartReceive("short", NewOptionsDefault(), &errorDelegate{})
+	_, err := StartReceive("short", &Options{}, &errorDelegate{})
 	if err == nil {
 		t.Fatal("StartReceive with a short code: want error")
 	}

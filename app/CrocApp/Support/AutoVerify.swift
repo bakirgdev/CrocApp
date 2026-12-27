@@ -98,6 +98,11 @@ enum AutoVerify {
     }
 
     #if DEBUG
+    private static func write(_ text: String, named name: String, in folder: URL) {
+        try? text.write(
+            to: folder.appendingPathComponent(name), atomically: true, encoding: .utf8)
+    }
+
     private static func requestedRoute() -> String? {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "--screen"), i + 1 < args.count else { return nil }
@@ -517,53 +522,38 @@ enum AutoVerify {
     ) async {
         var codeReady = false
         var lastLabel = ""
-        let phaseURL = resultURL.deletingLastPathComponent().appendingPathComponent(
-            "verify-phase.txt")
+        let folder = resultURL.deletingLastPathComponent()
         func finish(_ result: String) {
             try? result.write(to: resultURL, atomically: true, encoding: .utf8)
-            let historyURL = resultURL.deletingLastPathComponent().appendingPathComponent(
-                "verify-history.txt")
-            try? "records=\(controller.history?.recordCount() ?? -1)".write(
-                to: historyURL, atomically: true, encoding: .utf8)
+            write(
+                "records=\(controller.history?.recordCount() ?? -1)", named: "verify-history.txt",
+                in: folder)
         }
         while true {
             try? await Task.sleep(for: .milliseconds(200))
             let label = phaseLabel(controller)
             if label != lastLabel {
                 lastLabel = label
-                try? label.write(to: phaseURL, atomically: true, encoding: .utf8)
+                write(label, named: "verify-phase.txt", in: folder)
             }
             switch controller.phase {
             case .waiting(let code) where !codeReady:
                 codeReady = true
-                try? code.write(
-                    to: resultURL.deletingLastPathComponent().appendingPathComponent(
-                        "verify-code.txt"),
-                    atomically: true, encoding: .utf8)
-                try? "ready".write(
-                    to: resultURL.deletingLastPathComponent().appendingPathComponent(
-                        "verify-code-ready.txt"),
-                    atomically: true, encoding: .utf8)
+                write(code, named: "verify-code.txt", in: folder)
+                write("ready", named: "verify-code-ready.txt", in: folder)
             case .incoming
             where autoAccept
                 || FileManager.default.fileExists(
-                    atPath: resultURL.deletingLastPathComponent()
-                        .appendingPathComponent("verify-accept.go").path):
+                    atPath: folder.appendingPathComponent("verify-accept.go").path):
                 controller.respond(accept: true, policy: sheetPolicy)
             case .confirmSend:
                 controller.respond(accept: true)
             case .verify(let words):
-                try? words.joined(separator: " ").write(
-                    to: resultURL.deletingLastPathComponent().appendingPathComponent(
-                        "verify-words.txt"),
-                    atomically: true, encoding: .utf8)
+                write(words.joined(separator: " "), named: "verify-words.txt", in: folder)
                 if answersWords { controller.verify(match: true) }
             case .done(let summary, let text):
                 if let text {
-                    try? text.write(
-                        to: resultURL.deletingLastPathComponent().appendingPathComponent(
-                            "verify-text.txt"),
-                        atomically: true, encoding: .utf8)
+                    write(text, named: "verify-text.txt", in: folder)
                 }
                 finish("ok success=\(summary.success)")
                 return

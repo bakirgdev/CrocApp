@@ -70,7 +70,7 @@ public actor CrocEngine {
     public func startSend(
         paths: [String], text: String?, options: EngineOptions
     ) async throws -> EngineTransfer {
-        let opts = try Self.crocOptions(from: options)
+        let opts = Self.crocOptions(from: options)
         let joined = try Self.joinedPaths(paths)
         return try await start { bridge, error in
             CrocmobileStartSend(joined, text ?? "", opts, bridge, error)
@@ -80,7 +80,7 @@ public actor CrocEngine {
     public func startReceive(
         code: String, options: EngineOptions
     ) async throws -> EngineTransfer {
-        let opts = try Self.crocOptions(from: options)
+        let opts = Self.crocOptions(from: options)
         return try await start { bridge, error in
             CrocmobileStartReceive(code, opts, bridge, error)
         }
@@ -261,11 +261,8 @@ public actor CrocEngine {
         return opts
     }
 
-    static func crocOptions(from o: EngineOptions) throws -> CrocmobileOptions {
-        guard let opts = CrocmobileNewOptionsDefault() else {
-            throw CrocEngineError.startFailed(
-                EngineFailure(code: .other, message: "options init failed"))
-        }
+    static func crocOptions(from o: EngineOptions) -> CrocmobileOptions {
+        let opts = CrocmobileOptions()
         opts.relayAddress = o.relayAddress
         opts.relayAddress6 = o.relayAddress6
         opts.relayPassword = o.relayPassword
@@ -276,7 +273,6 @@ public actor CrocEngine {
         opts.onlyLocal = o.onlyLocal
         opts.autoAccept = o.autoAccept
         opts.overwrite = o.whenFileExists == .replace
-        opts.rename = o.whenFileExists == .keepBoth
         opts.noCompress = o.noCompress
         opts.zipFolder = o.zipFolder
         opts.gitIgnore = o.gitIgnore

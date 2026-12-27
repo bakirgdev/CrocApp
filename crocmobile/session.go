@@ -137,7 +137,7 @@ type session struct {
 	offerText  atomic.Bool
 	offerAsked atomic.Bool
 
-	terminal  atomic.Bool // the terminal OnDone or OnError was claimed, by run (or runStore) or by the cancel watchdog
+	terminal  atomic.Bool // the terminal OnDone or OnError was claimed, by finish or by the cancel watchdog
 	watchOnce sync.Once   // starts the cancel watchdog once
 }
 
@@ -207,7 +207,7 @@ func parsePolicy(s string) filePolicy {
 }
 
 func optionsPolicy(o *Options) filePolicy {
-	if o.Overwrite && !o.Rename {
+	if o.Overwrite {
 		return replace
 	}
 	return keepBoth
@@ -502,7 +502,7 @@ func startReceiveSession(ctx context.Context, cancel context.CancelFunc, code st
 	return s, nil
 }
 
-// The three terminal delegate calls are recover-protected like xfer() itself:
+// The terminal delegate calls are recover-protected (in finish) like xfer() itself:
 // gomobile turns an ObjC exception raised inside a delegate callback into a Go
 // panic, and OnError/OnText/OnDone fire on every transfer, so an unrecovered
 // panic there is a routine App Store crash, not an edge case. The cleanup
@@ -541,10 +541,22 @@ func (s *session) run(xfer func() error, origWD string, release func()) {
 	case <-time.After(2 * time.Second):
 	}
 
-	// Released before the terminal delegate calls, once every process global
-	// is restored: a consumer that starts the next transfer as soon as it sees
-	// OnDone or OnError must find the engine free. Each transfer has its own
-	// delegate, so N's last event cannot reach N+1.
+	s.finish(err, release, func() {
+		if text != "" {
+			s.delegate.OnText(text)
+		}
+		s.delegate.OnDone(s.summaryJSON())
+	})
+}
+
+// finish ends a session: it frees the engine, then sends the terminal event,
+// OnError for err and otherwise ok's calls.
+//
+// The lock is released before the terminal delegate calls, once every process
+// global is restored: a consumer that starts the next transfer as soon as it
+// sees OnDone or OnError must find the engine free. Each transfer has its own
+// delegate, so N's last event cannot reach N+1.
+func (s *session) finish(err error, release func(), ok func()) {
 	unmarkStuck(s)
 	release()
 	if !s.terminal.CompareAndSwap(false, true) {
@@ -555,10 +567,7 @@ func (s *session) run(xfer func() error, origWD string, release func()) {
 		s.delegate.OnError(errorJSON(err))
 		return
 	}
-	if text != "" {
-		s.delegate.OnText(text)
-	}
-	s.delegate.OnDone(s.summaryJSON())
+	ok()
 }
 
 // unsecuredDrop restores croc 11.6.7's reading of a control connection that
@@ -664,7 +673,7 @@ func (s *session) cancel() {
 // after (stuckAfter) of a cancel. The delegate gets codeEngineStuck as its
 // terminal event, so the app can leave its cancelling state, and later starts
 // fail fast with the same code (lockTransfer). The lock is not forced open
-// (see stuck). If croc returns after all, run clears the mark and frees the
+// (see stuck). If croc returns after all, finish clears the mark and frees the
 // engine.
 func (s *session) watchCancel(after time.Duration) {
 	defer ignorePanic() // gobind: a goroutine panic kills the host app

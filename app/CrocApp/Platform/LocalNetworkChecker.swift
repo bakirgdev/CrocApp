@@ -27,13 +27,7 @@ final class LocalNetworkChecker {
     func checkIfNeeded() {
         guard !started else { return }
         started = true
-        Task { [weak self] in
-            let granted = await Self.probe(timeoutSeconds: 8)
-            guard let self else { return }
-            if let granted {
-                self.status = granted ? .granted : .denied
-            }
-        }
+        Task { [weak self] in await self?.probeAndApply() }
     }
 
     /// Re-probes after a denial once the app returns to the foreground --
@@ -46,12 +40,14 @@ final class LocalNetworkChecker {
         guard status == .denied, !isRechecking else { return }
         isRechecking = true
         Task { [weak self] in
-            let granted = await Self.probe(timeoutSeconds: 8)
-            guard let self else { return }
-            self.isRechecking = false
-            if let granted {
-                self.status = granted ? .granted : .denied
-            }
+            await self?.probeAndApply()
+            self?.isRechecking = false
+        }
+    }
+
+    private func probeAndApply() async {
+        if let granted = await Self.probe(timeoutSeconds: 8) {
+            status = granted ? .granted : .denied
         }
     }
 

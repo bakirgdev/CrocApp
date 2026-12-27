@@ -88,7 +88,7 @@ extension StatusBlock {
                 detail: inflected(
                     AttributedString(
                         localized:
-                            "^[\(summary.files) file](inflect: true) • \(summary.totalSize.formatted(.byteCount(style: .file)))"
+                            "^[\(summary.files) file](inflect: true) • \(FileRow.sizeText(summary.totalSize))"
                     )))
         }
     }

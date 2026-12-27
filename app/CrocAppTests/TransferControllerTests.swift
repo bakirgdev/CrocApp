@@ -866,25 +866,6 @@ import Testing
 
     // MARK: - Helpers
 
-    /// Polls `condition` until it holds, then fails the test after `timeout`.
-    /// The controller handles events and calls the engine on its own tasks,
-    /// so a test cannot await either directly.
-    private func waitUntil(
-        _ what: String, timeout: Duration = .seconds(30),
-        sourceLocation: SourceLocation = #_sourceLocation,
-        _ condition: () async -> Bool
-    ) async throws {
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: timeout)
-        var met = await condition()
-        while !met, clock.now < deadline {
-            try await Task.sleep(for: .milliseconds(5))
-            met = await condition()
-        }
-        try #require(
-            met, "timed out after \(timeout) waiting for \(what)", sourceLocation: sourceLocation)
-    }
-
     /// Waits until a start has returned and the controller listens for events.
     private func waitForTransfer(
         sourceLocation: SourceLocation = #_sourceLocation

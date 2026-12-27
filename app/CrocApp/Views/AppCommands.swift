@@ -64,13 +64,7 @@ struct AppCommands: Commands {
             .keyboardShortcut("r", modifiers: [.command, .shift])
             #else
             Button("Show Receive Folder in Files") {
-                // Files opens at a folder through its shareddocuments scheme.
-                if let path = outputFolder.url.path.addingPercentEncoding(
-                    withAllowedCharacters: .urlPathAllowed),
-                    let url = URL(string: "shareddocuments://" + path)
-                {
-                    UIApplication.shared.open(url)
-                }
+                openInFiles(outputFolder.url)
             }
             .keyboardShortcut("r", modifiers: [.command, .shift])
             #endif

@@ -229,20 +229,6 @@ import Testing
             Summary.self, from: Data(#"{"success":true,"files":0,"totalSize":0}"#.utf8))
     }
 
-    private func waitUntil(
-        _ what: String, sourceLocation: SourceLocation = #_sourceLocation,
-        _ condition: () async -> Bool
-    ) async throws {
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: .seconds(30))
-        var met = await condition()
-        while !met, clock.now < deadline {
-            try await Task.sleep(for: .milliseconds(5))
-            met = await condition()
-        }
-        try #require(met, "timed out waiting for \(what)", sourceLocation: sourceLocation)
-    }
-
     /// Emits `event` and waits until the controller has handled it.
     private func deliver(
         _ event: TransferEvent, sourceLocation: SourceLocation = #_sourceLocation

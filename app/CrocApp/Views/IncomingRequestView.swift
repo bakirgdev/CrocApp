@@ -17,11 +17,11 @@ struct IncomingRequestView: View {
 
     private var summary: String {
         // A text offer is one row called Text: no count, no placeholder name.
-        if list.isText { return list.totalSize.formatted(.byteCount(style: .file)) }
+        if list.isText { return FileRow.sizeText(list.totalSize) }
         return inflected(
             AttributedString(
                 localized:
-                    "^[\(list.files.count) file](inflect: true) • \(list.totalSize.formatted(.byteCount(style: .file)))"
+                    "^[\(list.files.count) file](inflect: true) • \(FileRow.sizeText(list.totalSize))"
             ))
     }
 
