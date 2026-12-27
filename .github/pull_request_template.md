@@ -1,4 +1,4 @@
-<!-- Keep it short. Delete what does not apply. First time here? See CONTRIBUTING.md. -->
+<!-- Keep it short. Delete what does not apply. -->
 <!-- Title: Conventional Commits advised, type(scope): subject. It becomes the squashed commit subject on main. -->
 
 ## What and why

@@ -14,7 +14,8 @@ How to bump the pinned croc version in `crocmobile/go.mod`. The update rule (wha
    - Wire or protocol changes. A major version bump means incompatible peers.
    - The public relay pool. croc has no built-in list since 11.7.0 (`publicrelay.Relays()` is gone): it resolves a DNS directory (`publicrelay.Resolver`, `Directory.Candidates`, `publicrelay.FallbackRelays`). Check the directory format, the fallback list and its order, the candidate order and `Options.RelayCandidates`, and how `comm.LookupTXT` follows the proxy globals. `crocmobile/internal/relaycache` and `startSession` call these.
    - The relay's debug log lines in `src/tcp/tcp.go` that the harnesses wait on: `waiting for answer` (`scripts/lib.sh`, `relay_handshakes`; `scripts/capture-screenshots.sh`) and `room has second peer` (`scripts/verify-app-mac.sh`). croc 11.7.5 dropped `room has first peer`, and every harness then failed with "no sender opened a room".
-   - The key exchange modes (`--pake`) and the error texts `classify` matches, such as `could not authenticate a sender`.
+   - The key exchange modes (`--pake`) and the error texts `classify` matches, such as `could not authenticate a sender`. A change to the cryptography also means re-checking `export-compliance.md`.
+   - Anything under "Waiting on croc" below that the release unblocks.
 2. **Cross-check every documented workaround.** Take each one in `crocmobile-bridge.md`, "croc 11 gotchas (verified against source)", and decide keep, delete or adapt against the delta. Delete obsolete shims; do not leave dead workarounds. Rename that heading in step 6 if the major changed.
 3. **Bump.**
    - Run `cd crocmobile && go get github.com/schollz/croc/v11@vNEW && go mod tidy`. A new major changes the `/vN` import path everywhere.
@@ -35,6 +36,16 @@ How to bump the pinned croc version in `crocmobile/go.mod`. The update rule (wha
    - Update facts that changed even where the version string is absent.
    - Check the names in `docs/GLOSSARY.md` that the delta touched.
    - Run `scripts/verify-docs.sh`.
+
+## Waiting on croc
+
+Shims and limits that only a croc change can remove. Retire each one in the upgrade that brings the change, and run the transfer harnesses.
+
+- **The receive `os.Chdir`** stays until a text receive creates its `croc-stdin-*` file in the receive root, not in the working directory (`crocmobile-bridge.md`, "Engine behavior invariants").
+- **The `os.Stdout` capture of a text receive** stays until croc hands received text to its caller. This shim and the `chdir` are process-global, which is why one transfer runs at a time.
+- **`poll`** reads `croc.Client` progress fields that croc writes concurrently, until croc exports a synchronized progress snapshot. `poll_test.go` and `reconnect_test.go` stay excluded under `-race` until then, and the one-tick double count goes with it (`crocmobile-bridge.md`, "Small-file bundles").
+- **Proxy and DNS settings** are package globals (`setNetworkGlobals` in `crocmobile/network.go`). croc's relay dial race returns on a cancel without waiting for its dial goroutines, which can still read them. Needs croc to take the settings per client.
+- **A text receive does not resume after a reconnect**, because croc gives the text file a new random name on every offer (`crocmobile-bridge.md`, "File policy").
 
 ## Notes
 
