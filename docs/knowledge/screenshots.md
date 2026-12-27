@@ -121,7 +121,7 @@ The one fixed wait left is `settle` (one second): a view needs a frame or two to
 - **A local relay.** `start_relay` runs `croc relay` on `127.0.0.1` with a random block of five ports and a random password (in the environment as `CROC_PASS`, in the app's launch arguments as `--relay-password`; both die with the run).
 - Every transfer shot goes through it, so a run needs no internet for the transfers and cannot collide with anyone's relay room.
 - The croc CLI peers still make their own update check to GitHub.
-- The relay runs with `--debug` because its "room has first peer" line is the signal that a sender is registered; the receiver must join after that, or the PAKE handshake is corrupted.
+- The relay runs with `--debug` because its "waiting for answer" line is the signal that a sender is at its room; the receiver must join after that, or the PAKE handshake is corrupted.
 - This leans on croc v11's log wording, so the script refuses another major version.
 
 **Codes are random.** `new_code` builds the app's current shape, `word-word-word`, from `/dev/urandom` with three distinct words. The relay derives the room from the first word of a three-word code (`what-is-croc.md`, "Rendezvous"), so the first word is unique within a run.

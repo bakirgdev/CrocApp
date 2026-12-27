@@ -251,14 +251,8 @@ func sendFilesInfo(ctx context.Context, paths []string, o *Options) ([]croc.File
 	if len(files) == 0 && len(empty) == 0 {
 		return nil, nil, 0, &codedError{codeNothingToSend, errors.New("every file in the picked folders matches an exclude pattern")}
 	}
-	// As croc's walk counts them: every folder but the root.
-	remote := map[string]bool{}
-	for _, f := range append(files, empty...) {
-		if f.FolderRemote != rootFolder {
-			remote[f.FolderRemote] = true
-		}
-	}
-	return files, empty, len(remote), nil
+	// croc.Send counts the folders again itself when a pattern is set.
+	return files, empty, folders, nil
 }
 
 // rootFolder is croc's FolderRemote for an item the user picked itself.

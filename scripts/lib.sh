@@ -221,16 +221,19 @@ use_relay() { # use_relay LOG
   fi
 }
 
-relay_rooms() { { grep -c 'room has first peer' "$RELAY_LOG" || true; } 2> /dev/null; }
+relay_handshakes() { { grep -c 'waiting for answer' "$RELAY_LOG" || true; } 2> /dev/null; }
 
 # A receiver that joins a relay room more than 5 s before the sender fails
 # ("local discovery failed: ... i/o timeout"), so it starts only once the
-# sender is in its room. The relay logs
-# "room has first peer" once it has admitted the first client of a room, and a
-# sender opens exactly one room before a receiver exists (its control
-# connection; the data connections come after the receiver joins). So: mark the
-# count before the sender starts, then wait for it to grow.
-mark_relay() { if [ -n "$RELAY_LOG" ]; then ROOM_MARK=$(relay_rooms); fi; }
+# sender is in its room. Since croc 11.7.5 the relay logs nothing when it
+# admits the first client of a room, so the signal is its last line before
+# that: "waiting for answer", once a client's handshake is through and only the
+# room is left. A sender gets that far exactly once before a receiver exists
+# (its control connection; a relay ping stops earlier, and the data connections
+# come after the receiver joins). The line also counts a receiver and a client
+# the relay then turns away, so mark the count before the sender starts, start
+# nothing else, and wait for it to grow.
+mark_relay() { if [ -n "$RELAY_LOG" ]; then ROOM_MARK=$(relay_handshakes); fi; }
 
 # Waits for the sender started since the last mark_relay to be in its room. On a
 # relay this run cannot see (the public pool, RELAY=) nothing says when that is,
@@ -243,7 +246,7 @@ await_sender() { # await_sender [FALLBACK_SECONDS]
     return 0
   fi
   for ((i = 0; i < 300; i++)); do
-    [ "$(relay_rooms)" -gt "$ROOM_MARK" ] && return 0
+    [ "$(relay_handshakes)" -gt "$ROOM_MARK" ] && return 0
     sleep 0.1
   done
   fail "no sender opened a room on the relay $RELAY within 30 s (relay log: $RELAY_LOG)"

@@ -18,7 +18,7 @@ import (
 )
 
 // wantPool is the pool croc's directory (TXT relays.getcroc.com) listed on
-// 2026-12-21. Tests resolve to it, so none depends on DNS.
+// 2026-12-27. Tests resolve to it, so none depends on DNS.
 var wantPool = []string{
 	"1.getcroc.com:9009",
 	"2.getcroc.com:9009",
@@ -28,6 +28,7 @@ var wantPool = []string{
 	"relay.crocapp.dev:9009",
 	"croc1.neveda.com.br:9009",
 	"croc.hashpwn.net:9009",
+	"croc2.hashpwn.net:9009",
 }
 
 func init() {

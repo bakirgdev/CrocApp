@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), wit
 extra sections where a release needs them, and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- The update checker in the direct-download Mac build is Sparkle 2.11.1, which hardens how it applies delta updates and decodes signatures against memory errors. Sparkle's authors say these are not usually exploitable unless the update server and the signing key are both compromised.
+
+### Changed
+
+- The transfer engine is now croc 11.7.5. A send that leaves files out (**Exclude from sends** or **Respect .gitignore**) tells the receiver the right number of folders. A relay no longer makes joining devices wait while it writes to one that is still waiting for its peer, which could stall the start of a transfer. That fix is in the relay, so it applies to transfers on the local network, where the sending device is the relay, and to `relay.crocapp.dev`, which now runs croc 11.7.5.
+- croc's public relay list now has nine relays. The new one, `croc2.hashpwn.net`, is a second relay run by hashpwn, an online community, in Florida, USA, not by the croc project or CrocApp. Like the others, it can see both devices' IP addresses, never the files. The list comes from croc's DNS record, so CrocApp 1.4.2 and later already use it. A typed code now maps to `relay.crocapp.dev` about 1 time in 9.
+
 ## [1.4.4] - 2026-12-21
 
 ### Changed
