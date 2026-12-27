@@ -16,7 +16,7 @@ extra sections where a release needs them, and the project follows
 
 ### Changed
 
-- The transfer engine is now croc 11.7.5. A send that leaves files out (**Exclude from sends** or **Respect .gitignore**) tells the receiver the right number of folders, and a device that joins a room while the relay is writing to the waiting one no longer risks a stalled or garbled start. The second fix is in the relay, so it applies to transfers on the local network, where the sending device is the relay, and to `relay.crocapp.dev`, which now runs croc 11.7.5.
+- The transfer engine is now croc 11.7.5. A send that leaves files out (**Exclude from sends** or **Respect .gitignore**) tells the receiver the right number of folders. A relay no longer makes joining devices wait while it writes to one that is still waiting for its peer, which could stall the start of a transfer. That fix is in the relay, so it applies to transfers on the local network, where the sending device is the relay, and to `relay.crocapp.dev`, which now runs croc 11.7.5.
 - croc's public relay list now has nine relays. The new one, `croc2.hashpwn.net`, is a second relay run by hashpwn, an online community, in Florida, USA, not by the croc project or CrocApp. Like the others, it can see both devices' IP addresses, never the files. The list comes from croc's DNS record, so CrocApp 1.4.2 and later already use it. A typed code now maps to `relay.crocapp.dev` about 1 time in 9.
 
 ## [1.4.4] - 2026-12-21

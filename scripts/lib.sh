@@ -230,8 +230,9 @@ relay_handshakes() { { grep -c 'waiting for answer' "$RELAY_LOG" || true; } 2> /
 # that: "waiting for answer", once a client's handshake is through and only the
 # room is left. A sender gets that far exactly once before a receiver exists
 # (its control connection; a relay ping stops earlier, and the data connections
-# come after the receiver joins). So: mark the count before the sender starts,
-# then wait for it to grow.
+# come after the receiver joins). The line also counts a receiver and a client
+# the relay then turns away, so mark the count before the sender starts, start
+# nothing else, and wait for it to grow.
 mark_relay() { if [ -n "$RELAY_LOG" ]; then ROOM_MARK=$(relay_handshakes); fi; }
 
 # Waits for the sender started since the last mark_relay to be in its room. On a
