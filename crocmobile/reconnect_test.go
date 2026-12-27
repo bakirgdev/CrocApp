@@ -112,7 +112,7 @@ func TestReconnectAfterAccept(t *testing.T) {
 			time.Sleep(500 * time.Millisecond) // sender first
 
 			out := t.TempDir()
-			o := NewOptionsDefault()
+			o := &Options{}
 			o.RelayAddress, o.RelayPassword, o.DisableLocal, o.OutDir = proxy.addr, testRelayPassword, true, out
 			o.AutoAccept = tc.autoAccept
 			rec := newStoreRecorder()

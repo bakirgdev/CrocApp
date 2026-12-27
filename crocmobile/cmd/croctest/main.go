@@ -216,11 +216,7 @@ func main() {
 		relaycache.Set(p[*relayIndex])
 	}
 
-	opts := crocmobile.NewOptionsDefault()
-	if *relay != "" {
-		opts.RelayAddress = *relay
-		opts.RelayAddress6 = ""
-	}
+	opts := &crocmobile.Options{RelayAddress: *relay}
 	opts.DisableLocal = *noLocal
 	opts.OnlyLocal = *onlyLocal
 	opts.Code = *code
@@ -228,12 +224,7 @@ func main() {
 	opts.AutoAccept = *yes
 	// Without -yes the Options stay at Keep Both, as in the app, so a Replace
 	// answer proves the policy sent at accept time reaches croc.
-	if *yes {
-		opts.Overwrite = *policy == crocmobile.PolicyReplace
-		opts.Rename = !opts.Overwrite
-	} else {
-		opts.Rename = true
-	}
+	opts.Overwrite = *yes && *policy == crocmobile.PolicyReplace
 	opts.ThrottleUpload = *throttle
 	opts.PeerIP = *peerIP
 	opts.Socks5Proxy = *socks5

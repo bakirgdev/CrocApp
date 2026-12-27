@@ -119,8 +119,7 @@ public struct EngineOptions: Sendable {
     /// (croc --letters) instead of three words. Ignored with `customCode`.
     public var letters = false
 
-    // Advanced options. The defaults are croc's own (`EngineOptionsDefaultsTests`
-    // checks them against the engine).
+    // Advanced options. The defaults are croc's own.
 
     /// Send only: bytes per second, digits with an optional `k`, `m` or `g`
     /// (`"500k"`). Blank means no limit.

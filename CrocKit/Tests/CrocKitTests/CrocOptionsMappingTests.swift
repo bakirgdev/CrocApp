@@ -12,8 +12,7 @@ import Testing
         #expect(o.code == "")
         #expect(o.exclude == "")
         #expect(!o.autoAccept)
-        #expect(!o.overwrite)
-        #expect(o.rename, "Keep Both is the default")
+        #expect(!o.overwrite, "Keep Both is the default")
         #expect(!o.ask)
         #expect(!o.confirm)
         #expect(!o.letters)
@@ -26,11 +25,10 @@ import Testing
     }
 
     @Test(arguments: FilePolicy.allCases)
-    func filePolicyMapsToExactlyOneFlag(_ policy: FilePolicy) throws {
+    func filePolicyMapsToOverwrite(_ policy: FilePolicy) throws {
         var e = EngineOptions()
         e.whenFileExists = policy
         let o = try CrocEngine.crocOptions(from: e)
-        #expect(o.rename == (policy == .keepBoth))
         #expect(o.overwrite == (policy == .replace))
     }
 
@@ -65,7 +63,6 @@ import Testing
         #expect(o.onlyLocal)
         #expect(o.autoAccept)
         #expect(o.overwrite)
-        #expect(!o.rename)
         #expect(o.noCompress)
         #expect(o.zipFolder)
         #expect(o.gitIgnore)
@@ -136,18 +133,5 @@ import Testing
                     "set \(flag.name), read \(other.name)")
             }
         }
-    }
-}
-
-/// The Swift defaults for the shared fields are the engine's, so a setting left
-/// alone behaves like the croc CLI.
-@Suite struct EngineOptionsDefaultsTests {
-    @Test func sharedFieldsEqualTheEnginesDefaults() throws {
-        let engine = try #require(CrocmobileNewOptionsDefault())
-        let mapped = try CrocEngine.crocOptions(from: EngineOptions())
-        #expect(mapped.throttleUpload == engine.throttleUpload)
-        #expect(mapped.peerIP == engine.peerIP)
-        #expect(mapped.socks5Proxy == engine.socks5Proxy)
-        #expect(mapped.httpProxy == engine.httpProxy)
     }
 }

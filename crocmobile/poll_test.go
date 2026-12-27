@@ -25,7 +25,7 @@ func TestReceiveThroughPollOverCrocRelay(t *testing.T) {
 	time.Sleep(500 * time.Millisecond) // sender first (crocmobile-bridge.md, "Start order: sender first")
 
 	out := t.TempDir()
-	o := NewOptionsDefault()
+	o := &Options{}
 	o.RelayAddress, o.RelayPassword, o.DisableLocal, o.OutDir, o.AutoAccept = relay, testRelayPassword, true, out, true
 	rec := newStoreRecorder()
 	recv, err := StartReceive("poll-receive-code", o, rec)

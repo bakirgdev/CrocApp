@@ -262,10 +262,7 @@ public actor CrocEngine {
     }
 
     static func crocOptions(from o: EngineOptions) throws -> CrocmobileOptions {
-        guard let opts = CrocmobileNewOptionsDefault() else {
-            throw CrocEngineError.startFailed(
-                EngineFailure(code: .other, message: "options init failed"))
-        }
+        let opts = CrocmobileOptions()
         opts.relayAddress = o.relayAddress
         opts.relayAddress6 = o.relayAddress6
         opts.relayPassword = o.relayPassword
@@ -276,7 +273,6 @@ public actor CrocEngine {
         opts.onlyLocal = o.onlyLocal
         opts.autoAccept = o.autoAccept
         opts.overwrite = o.whenFileExists == .replace
-        opts.rename = o.whenFileExists == .keepBoth
         opts.noCompress = o.noCompress
         opts.zipFolder = o.zipFolder
         opts.gitIgnore = o.gitIgnore

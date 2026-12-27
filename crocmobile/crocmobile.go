@@ -6,8 +6,6 @@ import (
 	"log"
 	"os"
 	"strings"
-
-	"github.com/schollz/croc/v11/src/models"
 )
 
 // Options mirrors croc CLI flags with gobind-safe scalar fields.
@@ -28,8 +26,7 @@ type Options struct {
 	NoCompress     bool
 	ZipFolder      bool
 	GitIgnore      bool
-	Overwrite      bool // receive: replace a colliding file, unless Rename is set
-	Rename         bool // receive: keep both, croc names the new file "name (1).ext"; also the default when neither is set
+	Overwrite      bool // receive: replace a colliding file; false keeps both, and croc names the new file "name (1).ext"
 	AutoAccept     bool // maps to croc NoPrompt; default false (product pillar)
 	Ask            bool
 	Confirm        bool // croc --confirm: both people compare two verification words before any file data
@@ -39,21 +36,6 @@ type Options struct {
 	PeerIP      string // receive: the sender's ip:port (croc --ip); skips relays, discovery and the public pool
 	Socks5Proxy string // host:port or socks5:// URL (croc --socks5); wins over HTTPProxy; may carry credentials
 	HTTPProxy   string // host:port or http(s):// URL (croc --connect); may carry credentials
-}
-
-// NewOptionsDefault returns croc CLI defaults.
-//
-// Named with a suffix on purpose. gobind treats any func matching
-// "New"+TypeName as a constructor and derives the ObjC selector from the
-// remaining suffix, so a bare NewOptions produces `- (nullable instancetype)init`
-// on CrocmobileOptions, which clashes with NSObject's nonnull init and warns on
-// every Swift build. The suffix makes the selector `initDefault` instead.
-func NewOptionsDefault() *Options {
-	return &Options{
-		RelayAddress:  models.DEFAULT_RELAY,
-		RelayAddress6: models.DEFAULT_RELAY6,
-		RelayPassword: models.DEFAULT_PASSPHRASE,
-	}
 }
 
 // Policies for a received file whose name already exists, as Respond takes
@@ -152,7 +134,7 @@ func CancelStart() {
 func StartSend(pathsJoined string, text string, opts *Options, d Delegate) (t *Transfer, err error) {
 	defer recoverStart(&err)
 	if opts == nil {
-		opts = NewOptionsDefault()
+		opts = &Options{}
 	}
 	if d == nil {
 		return nil, startError(errors.New("delegate required"))
@@ -174,7 +156,7 @@ func StartSend(pathsJoined string, text string, opts *Options, d Delegate) (t *T
 func StartReceive(code string, opts *Options, d Delegate) (t *Transfer, err error) {
 	defer recoverStart(&err)
 	if opts == nil {
-		opts = NewOptionsDefault()
+		opts = &Options{}
 	}
 	if d == nil {
 		return nil, startError(errors.New("delegate required"))

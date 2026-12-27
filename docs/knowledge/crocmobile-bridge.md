@@ -171,7 +171,7 @@ The cancel watchdog (`watchCancel`, `session.go`):
 
 What a receive does with a file whose name is taken: `keepBoth` or `replace` (`filePolicy`, `session.go`).
 
-- `buildCrocOptions` always hands croc exactly one of `Rename` and `Overwrite`. Neither set, both set, or an unknown policy string all mean keep both (Rename wins).
+- `buildCrocOptions` always hands croc exactly one of `Rename` and `Overwrite`. `Options.Overwrite` false (the zero value) or an unknown policy string means keep both.
 - croc's third state (both false) is never passed: croc would ask about each existing file.
 - A file that already exists with identical content is left as is under either policy (croc counts it unchanged).
 - Keep Both names come from `utils.UnusedFilename`: `name (1).ext`, `name (2).ext`.
@@ -192,7 +192,7 @@ Reconnects after an accept (#226):
 
 ### Options that Swift wires
 
-- `crocOptions(from:)` sets every `crocmobile.Options` field. `Rename` and `Overwrite` both come from the one knob `EngineOptions.whenFileExists` (`FilePolicy`, default `.keepBoth`).
+- `crocOptions(from:)` sets every `crocmobile.Options` field. `Overwrite` comes from `EngineOptions.whenFileExists` (`FilePolicy`, default `.keepBoth`).
 - Advanced options (throttle, sender IP, proxies, `DisableLocal`) are the ones the app sets. See "Advanced options on the wire". `buildCrocOptions` fixes the rest to what the croc CLI defaults to (`cli.go`), because the library does not default them itself: curve `p384` (`pakekey.DefaultCurve`), the multicast group `239.255.255.250`, local relay ports 9009 to 9013 (`crocMulticastAddress`, `crocBasePort`, `crocTransfers` in `network.go`). The hash is left empty, so croc picks xxhash (`sendCollectFiles` in `croc.go`).
 - `croctest` can set the same fields from the command line.
 
