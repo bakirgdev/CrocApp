@@ -10,6 +10,10 @@ extra sections where a release needs them, and the project follows
 
 ## [Unreleased]
 
+### Security
+
+- The update checker in the direct-download Mac build is Sparkle 2.11.1, which hardens how it applies delta updates and decodes signatures against memory errors. Sparkle's authors say these are not usually exploitable unless the update server and the signing key are both compromised.
+
 ### Changed
 
 - The transfer engine is now croc 11.7.5. A send that leaves files out (**Exclude from sends** or **Respect .gitignore**) tells the receiver the right number of folders, and a device that joins a room while the relay is writing to the waiting one no longer risks a stalled or garbled start. The second fix is in the relay, so it applies to transfers on the local network, where the sending device is the relay, and to `relay.crocapp.dev`, which now runs croc 11.7.5.
