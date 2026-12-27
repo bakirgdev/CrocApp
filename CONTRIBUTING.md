@@ -1,9 +1,9 @@
 # Contributing to CrocApp
 
 > [!NOTE]
-> CrocApp is free and MIT-licensed, and one person maintains it. For now it takes no outside pull requests and no co-maintainers: GitHub limits pull requests here to collaborators. Bug reports, feature requests and questions are welcome, and you are free to fork. The pull request sections below describe how the maintainer works, and apply to everyone again if this changes.
+> CrocApp is free and MIT-licensed, and one person maintains it. For now it takes no outside pull requests and no co-maintainers: GitHub limits pull requests here to collaborators. Bug reports, feature requests and questions are welcome, and you are free to fork. The rest of this file describes how the project is built and checked, for the maintainer and for anyone working on a fork.
 
-Two things make this repo different from a typical SwiftUI app, and most review friction comes from missing them:
+Two things make this repo different from a typical SwiftUI app, and most mistakes come from missing them:
 
 1. **A green build is not evidence a transfer works.** Real behavior is proven by live-transfer harnesses in `scripts/`, not by the compiler.
 2. **Anything visual is bound to `design/`.** Tokens and system styles, SF Symbols only in the app, system font only.
@@ -23,9 +23,6 @@ This project follows the [Contributor Covenant 3.0](CODE_OF_CONDUCT.md). Taking 
 | Report a transfer, relay, or crypto bug that also reproduces with the `croc` CLI | [Upstream croc](https://github.com/schollz/croc/issues) |
 
 Area labels (`macos`, `ios`, `ipados`, `engine`, `ui`, `docs-site`, `ci`) say which part of the project an issue touches.
-
-> [!TIP]
-> For a large feature or a refactor that touches the transfer engine, open an issue or a discussion first. Not for approval, just so you do not spend a weekend on something that collides with work already in flight.
 
 ## Setup
 
@@ -77,7 +74,7 @@ go tool govulncheck ./...
 
 - **Comments explain why, never what.** Do not delete existing comments unless the code they describe is going away.
 - **Stay in scope.** No drive-by refactors, no renaming unrelated symbols, no reformatting files your change does not touch.
-- **No new third-party dependencies** without agreeing on them in an issue first. A dependency ships inside an app that reads and writes people's files.
+- **No new third-party dependencies** without a strong reason. A dependency ships inside an app that reads and writes people's files.
 
 ## Design rules
 
@@ -107,7 +104,7 @@ The commands, and what each harness covers and needs, are in [`docs/BUILDING.md`
 
 Non-UI logic gets unit tests: Go's `testing` in `crocmobile/`, Swift Testing in `CrocKit/Tests/` and `app/CrocAppTests/`. Tests that write settings or secrets use an injected store (`MemorySettingsStorage`, `FakeSecretStore`), never the real `UserDefaults` or Keychain, and never `UserDefaults(suiteName:)`, which leaves a plist behind in the sandbox container. There is no XCUITest: gestures and the camera are checked by hand, and transfers by the harnesses. A unit test never replaces a harness run.
 
-**Paste the harness output into the pull request**, the summary lines and any failures. If you could not run something, write **"not verified"** and say why: the maintainer runs it before merge. Claiming a pass for something that never ran is the one answer that is not acceptable.
+**Paste the harness output into the pull request**, the summary lines and any failures. If you could not run something, write **"not verified"** and say why. Claiming a pass for something that never ran is the one answer that is not acceptable.
 
 ## Docs
 
@@ -118,39 +115,28 @@ Documentation is part of the change.
 - A defect found and left becomes an issue labelled [`known`](https://github.com/bakirgdev/CrocApp/issues?q=is%3Aissue+label%3Aknown); the fix closes it.
 - Run `scripts/verify-docs.sh` after editing any markdown.
 
-## AI-assisted contributions
+## Pull requests
 
-Allowed, and used heavily here. Two conditions:
+Every change lands through a pull request, the maintainer's included.
 
-- **Disclose it.** Fill in the AI assistance line in the PR template, even though AI use is common. You are responsible for reporting it. It tells the reviewer where to look harder, and nobody is judged for it.
-- **You own the code.** You understand every line, you can explain why each one is there, and you ran all verifications and checks yourself. "The model said it works" is not verification.
-
-Bulk-generated pull requests that the author has not read, does not understand, or cannot verify get closed without review.
-
-## Opening a pull request
-
-1. Fork the repo and branch off `main`. Name the branch `<type>/<short-slug>` with a Conventional Commits type, for example `fix/receive-progress` or `feat/saved-codes`.
+1. Branch off `main`. Name the branch `<type>/<short-slug>` with a Conventional Commits type, for example `fix/receive-progress` or `feat/saved-codes`.
 2. Add or update automated tests for new or changed behavior: Go tests in `crocmobile/`, Swift tests in `CrocKit/Tests/` or `app/CrocAppTests/`. A bug fix comes with a test that fails without it, where one is practical.
-3. Rebase on the current `main` before opening, so the diff is clean.
-4. Open the PR against `main` with a Conventional Commits title, and fill in [the template](.github/pull_request_template.md).
-5. Link the issue with `Fixes #123` when one exists.
-6. Keep it focused. Two unrelated changes are two pull requests.
-
-CrocApp has one maintainer, so review time varies and there is no response-time promise. Review comments are direct and about the code, never about you.
+3. Open the PR against `main` with a Conventional Commits title, and fill in [the template](.github/pull_request_template.md).
+4. Keep it focused. Two unrelated changes are two pull requests.
 
 ## Decisions and maintainers
 
-CrocApp has one maintainer, Bakir Gracić ([@bakirgdev](https://github.com/bakirgdev)), who makes the final call on what is merged, what ships and what the project will not do. A bug fix, docs change or small change is decided in pull request review. A feature or larger change starts as an issue or discussion; ideas deferred for later carry the `future` label. A release is the maintainer's call ([`docs/RELEASING.md`](docs/RELEASING.md)).
+CrocApp has one maintainer, Bakir Gracić ([@bakirgdev](https://github.com/bakirgdev)), who makes the final call on what ships and what the project will not do. A release is the maintainer's call ([`docs/RELEASING.md`](docs/RELEASING.md)).
 
-To disagree, argue the case in the issue or pull request in terms of the code and the recorded decisions. If it does not settle, the maintainer decides and writes the reasoning in the thread. Conduct problems go through the [Code of Conduct](CODE_OF_CONDUCT.md), not this process.
+To disagree, argue the case in the issue or discussion in terms of the code and the recorded decisions. If it does not settle, the maintainer decides and writes the reasoning in the thread. Conduct problems go through the [Code of Conduct](CODE_OF_CONDUCT.md), not this process.
 
 `main` requires a pull request and a passing `ci pass` check on a branch that is up to date, and merging is squash-only. The rules apply to admins too, so the maintainer has no bypass.
 
 No maintainers are being added for now. Continuity is an accepted gap: no second person has release or repository admin access, so if the maintainer becomes unavailable, releases, security responses and merges stop. The code is MIT-licensed, so anyone can fork it.
 
-## Unlikely to be merged
+## Not planned
 
-Not a hard no, but open an issue first and expect a long conversation. These run against decisions that are already recorded:
+These run against decisions that are already recorded, so a request for one is declined:
 
 | Change | Why |
 |---|---|
@@ -159,7 +145,8 @@ Not a hard no, but open an issue first and expect a long conversation. These run
 | A paid tier, license keys, or in-app purchases | MIT and free, permanently. Funding is optional sponsorship only |
 | A UIKit or AppKit rewrite of a SwiftUI surface | Native SwiftUI is the deliberate choice |
 | Bundled fonts or icon sets | Apple's fonts are not redistributable, and SF Symbols and the system font make the rest unnecessary |
-| A new UI language | The app ships in English only. Every new string still goes through a String Catalog (`docs/knowledge/tooling.md`, "Localization"), so a language needs no code change. Each language needs a maintainer who keeps it current |
+| A new UI language | The app ships in English only and no translation is planned. Every new string still goes through a String Catalog (`docs/knowledge/tooling.md`, "Localization"), so a language would need no code change |
+| A Homebrew cask or another package-manager channel | The Mac app ships on the App Store and as a notarized disk image that updates itself. No other channel is planned |
 | Rewriting croc's protocol or crypto | Belongs [upstream](https://github.com/schollz/croc), where the whole ecosystem gets it |
 
 ## Licensing

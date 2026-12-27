@@ -141,12 +141,12 @@ The support and privacy pages exist in `web/landing/` (`support/`, `privacy/`). 
 
 Recommended: **All countries or regions except France.** In App Store Connect: your app, Pricing and Availability, App Availability, Set Up Availability, "Specific Countries or Regions", select all but France, tick the box that keeps new regions available (documented steps in "Sources"). If you used "All Countries or Regions", use Manage, Manage Availability and deselect France.
 
-Basis (details and uncertainty in issue #115):
+Basis (details and uncertainty in `export-compliance.md`):
 
 - Apple documents that a French encryption declaration is required for an app that uses an industry-standard algorithm not provided by the Apple operating system, "only if you're distributing your app on the App Store in France."
 - croc, linked into the app, implements the cryptography (AES-256-GCM, P-384 and related primitives, verified locally); CrocApp adds none. The app still falls in that row of Apple's table, because the algorithms are not provided by the operating system.
 - The owner decided to leave France out if App Store Connect requires the French declaration. Apple's table says it does, so France is out of the first release.
-- Adding France later needs an ANSSI declaration. Track it as a `future` item; it is not filed from this file.
+- Adding France later needs an ANSSI declaration (`export-compliance.md`, "Adding France"). None is planned.
 
 China mainland stays available. Its declarations are in "App Compliance (China mainland)".
 
@@ -265,7 +265,7 @@ Keep the "MAC ENTITLEMENTS" paragraph while the macOS app carries `network.serve
 
 ## Export compliance
 
-`ITSAppUsesNonExemptEncryption` is `false` in both App Store Info.plists (`../RELEASING.md`, "Export compliance"), and France is excluded from availability: Apple's own table makes `false` coherent only while France is out. The research (Apple, US and French sources, what is unknown) is in [issue #115](https://github.com/bakirgdev/CrocApp/issues/115).
+`ITSAppUsesNonExemptEncryption` is `false` in both App Store Info.plists (`../RELEASING.md`, "Export compliance"), and France is excluded from availability: Apple's own table makes `false` coherent only while France is out. The research (Apple, US and French sources, what is unknown) is in [`export-compliance.md`](export-compliance.md).
 
 | If App Store Connect asks | Answer |
 | :--- | :--- |

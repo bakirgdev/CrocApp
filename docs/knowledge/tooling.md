@@ -74,7 +74,7 @@ Every pin, and what updates it. Dependabot covers only `github-actions`, `gomod`
 | croc relay image | `relay/compose.yml` | Dependabot `docker-compose`, auto-merged by `.github/workflows/relay-automerge.yml`; a major is ignored, bump it by hand |
 | Status service base image (Alpine, by digest) | `relay/status/Dockerfile` | Dependabot `docker`, merged by hand: the merge rebuilds the `status` service on the relay host |
 | gomobile (`golang.org/x/mobile`), govulncheck (`golang.org/x/vuln`) | `crocmobile/go.mod` (`tool` block, `// indirect`) | pin-watch reports a newer release; bump by hand (`../BUILDING.md`, "When the toolchain changes") |
-| Sparkle | `Package.resolved` in the Xcode project | pin-watch |
+| Sparkle | `Package.resolved` in the Xcode project, minimum in `project.pbxproj` | pin-watch reports a newer release; raise the minimum, then run `xcodebuild -resolvePackageDependencies -project app/CrocApp.xcodeproj -scheme 'CrocApp Direct'` to rewrite `Package.resolved`. A build through the Xcode MCP server does not rewrite it |
 | Docusaurus (`^`), TypeScript (`~`) | `web/docs/package.json`, `pnpm-lock.yaml` | pin-watch compares the range's lowest version with the newest release; move both with `pnpm update` and the range. `~` holds TypeScript to patch updates, because a minor can add checks that fail `tsc`: take a minor by hand |
 | React, the other docs-site dependencies | `web/docs/package.json`, `pnpm-lock.yaml` | Dependabot security updates only; update by hand |
 | Biome | `@biomejs/biome` in `web/docs/package.json` (exact) | pin-watch |
@@ -164,7 +164,7 @@ These cost real debugging time on this machine. All are environment quirks, not 
 
 ## Localization
 
-The app ships in English only and is ready for more languages. The catalogs exist and every user-facing string reaches one. No second language is in them yet, and the project knows only the `en` and `Base` regions. A new language needs a maintainer who keeps it current (`CONTRIBUTING.md`, "Unlikely to be merged").
+The app ships in English only and is ready for more languages. The catalogs exist and every user-facing string reaches one. No second language is in them yet, and the project knows only the `en` and `Base` regions. No translation is planned (`CONTRIBUTING.md`, "Not planned").
 
 | Catalog | Bundle | Holds |
 | --- | --- | --- |

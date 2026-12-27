@@ -48,6 +48,10 @@ Apple-side rules the app has to live inside. Each item says how it was checked:
 - Files from `fileImporter` are security-scoped URLs. Call `startAccessingSecurityScopedResource`, and keep bookmarks to resume across launches.
 - Received files show in the Files app only with `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace`.
 
+### Drag and drop
+
+- `dropDestination(for:action:isTargeted:)`, used in `ContentView`, `SendView` and `MenuBarQuickSendView`, is marked deprecated for a future OS only (`deprecated: 100000.0`), so builds emit no warning. Its replacement `dropDestination(for:isEnabled:action:)` cannot reject a drop and has no `isTargeted`, and the highlight API that goes with it, `onDropSessionUpdated`, needs iOS 27. Move when the minimum iOS reaches 27. (From the Xcode 27 SDK, not re-checked.)
+
 ### Build tooling
 
 - gomobile breaks now and then on new Xcode major versions. Budget time for it.
