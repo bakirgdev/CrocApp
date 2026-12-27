@@ -114,7 +114,7 @@ Signing, tests and the transfer harnesses: [`docs/BUILDING.md`](docs/BUILDING.md
 
 ## More
 
-[Documentation](https://crocapp.dev/docs/) (guides and the [FAQ](https://crocapp.dev/docs/faq/)), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md), the [contributor docs](docs/README.md) and the [threat model](docs/THREAT-MODEL.md). Questions and ideas go to [Discussions](https://github.com/bakirgdev/CrocApp/discussions), and everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md). CrocApp has no paid tier; donations through [GitHub Sponsors](https://github.com/sponsors/bakirgdev) or [Buy Me a Coffee](https://buymeacoffee.com/bakirgdev) are optional, and so is starring the repo.
+[Documentation](https://crocapp.dev/docs/) (guides and the [FAQ](https://crocapp.dev/docs/faq/)), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md), the [contributor docs](docs/README.md) and the [threat model](docs/THREAT-MODEL.md). One person maintains CrocApp and it takes no outside pull requests for now; bug reports are welcome and so are forks. Questions and ideas go to [Discussions](https://github.com/bakirgdev/CrocApp/discussions), and everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md). CrocApp has no paid tier; donations through [GitHub Sponsors](https://github.com/sponsors/bakirgdev) or [Buy Me a Coffee](https://buymeacoffee.com/bakirgdev) are optional, and so is starring the repo.
 
 ## Credits and license
 

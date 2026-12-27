@@ -14,8 +14,6 @@ The design rules for every CrocApp surface: the SwiftUI apps (iOS, iPadOS, macOS
 
 ## How to use it
 
-Load `apple-design` before any design work, plus `swiftui-expert-skill` and `mobile-ios-design` for SwiftUI views (install and conflict rules: root `AGENTS.md`, "Skills"). When a skill and this directory disagree, this directory wins.
-
 Reach for the system control, its style, system semantic colors, text styles and default spacing first. Draw something custom only when no system control does the job.
 
 ## Checks

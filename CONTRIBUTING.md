@@ -1,6 +1,7 @@
 # Contributing to CrocApp
 
-Thanks for taking the time. CrocApp is free, MIT-licensed, and open to any pull request: bug fixes, features, docs, design, landing page. You do not need permission or an assigned issue to start.
+> [!NOTE]
+> CrocApp is free and MIT-licensed, and one person maintains it. For now it takes no outside pull requests and no co-maintainers: GitHub limits pull requests here to collaborators. Bug reports, feature requests and questions are welcome, and you are free to fork. The pull request sections below describe how the maintainer works, and apply to everyone again if this changes.
 
 Two things make this repo different from a typical SwiftUI app, and most review friction comes from missing them:
 
@@ -135,8 +136,6 @@ Bulk-generated pull requests that the author has not read, does not understand, 
 5. Link the issue with `Fixes #123` when one exists.
 6. Keep it focused. Two unrelated changes are two pull requests.
 
-Draft PRs are welcome for early feedback.
-
 CrocApp has one maintainer, so review time varies and there is no response-time promise. Review comments are direct and about the code, never about you.
 
 ## Decisions and maintainers
@@ -147,7 +146,7 @@ To disagree, argue the case in the issue or pull request in terms of the code an
 
 `main` requires a pull request and a passing `ci pass` check on a branch that is up to date, and merging is squash-only. The rules apply to admins too, so the maintainer has no bypass.
 
-Becoming a maintainer takes sustained, good contributions and an invitation. Continuity is an accepted gap: no second person has release or repository admin access, so if the maintainer becomes unavailable, releases, security responses and merges stop. The code is MIT-licensed, so anyone can fork it.
+No maintainers are being added for now. Continuity is an accepted gap: no second person has release or repository admin access, so if the maintainer becomes unavailable, releases, security responses and merges stop. The code is MIT-licensed, so anyone can fork it.
 
 ## Unlikely to be merged
 
