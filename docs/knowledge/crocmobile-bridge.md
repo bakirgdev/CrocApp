@@ -136,7 +136,7 @@ Limits and error mapping:
 
 - One transfer at a time. A start while another transfer holds `activeMu` fails with `transferActive`, and CrocKit throws `CrocEngineError.transferActive`.
 - A start made once the previous transfer's terminal event has arrived succeeds, with no retry:
-  - Go frees `activeMu` after it restores every process global and before `OnDone` or `OnError` (`run` in `session.go`, `runStore` in `store.go`). Each transfer has its own delegate, so the last event of one cannot reach the next.
+  - Go frees `activeMu` after it restores every process global and before `OnDone` or `OnError` (`finish` in `session.go`, which `run` and `runStore` both end with). Each transfer has its own delegate, so the last event of one cannot reach the next.
   - `DelegateBridge` records the terminal call (`hasEnded`). `CrocEngine` frees its slot on it instead of waiting for `onTermination`'s task. A stream finished early on a malformed payload does not count, because its Go session still runs.
   - `TestStartFromTheTerminalEventGetsTheEngine` (a start from inside `OnError`) and `crockit-verify twice` prove it.
 - A receiver must set `outDir`, and the receive runs with the cwd changed into it. croc's `Options.OutDir` (11.6.7) does not replace that `os.Chdir`: a text receive reserves its file name with `utils.RandomFileName`, which creates an empty `croc-stdin-*` in the process cwd, not in `OutDir`. Without the `chdir` that leaks a file per text receive, and on iOS (cwd `/`) fails it. A sender sets `workDir` to a writable temp directory (the Go side reads it only on a send): its text and zip temp files go there (the iOS cwd is `/`), and the app points `$TMPDIR` at the same directory once at launch for croc's bundle spool (see "Small-file bundles").
@@ -158,7 +158,7 @@ The cancel watchdog (`watchCancel`, `session.go`):
 
 - A cancel arms it. If croc's call has not returned 15 s later (`stuckAfter`), the delegate gets `engineStuck` as its terminal event and the session is marked stuck. Every later start then fails at once with `engineStuck`.
 - The lock stays held. Forcing it open would let a new session change the cwd and stdout under a croc that still runs. Only a relaunch frees it.
-- A session sends one terminal event (`session.terminal`). If croc returns after all, `run` clears the mark and frees the lock without a second event.
+- A session sends one terminal event (`session.terminal`). If croc returns after all, `finish` clears the mark and frees the lock without a second event.
 - Why 15 s: croc 11's dials and reads follow its context, its reconnect backoff is capped at 5 s, and `run`'s own teardown wait (the poller join) is bounded at 2 s.
 
 ### Ask (both sides confirm)

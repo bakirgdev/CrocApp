@@ -673,7 +673,7 @@ func (s *session) cancel() {
 // after (stuckAfter) of a cancel. The delegate gets codeEngineStuck as its
 // terminal event, so the app can leave its cancelling state, and later starts
 // fail fast with the same code (lockTransfer). The lock is not forced open
-// (see stuck). If croc returns after all, run clears the mark and frees the
+// (see stuck). If croc returns after all, finish clears the mark and frees the
 // engine.
 func (s *session) watchCancel(after time.Duration) {
 	defer ignorePanic() // gobind: a goroutine panic kills the host app

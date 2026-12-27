@@ -126,7 +126,7 @@ struct MenuBarQuickSendView: View {
             CodeField(
                 placeholder: "Code phrase", text: $code,
                 onPaste: { code = $0 },
-                onSubmit: receive, submitLabel: .go)
+                onSubmit: receive, submitLabel: .go, explainsShortCode: false)
             Button("Receive") { receive() }
                 .prominentGlass()
                 .disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

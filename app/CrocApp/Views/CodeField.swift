@@ -14,6 +14,9 @@ struct CodeField: View {
     var submitLabel: SubmitLabel = .done
     /// Puts the caret here when the field appears (`HardwareKeyboard.isExpected`).
     var focusesOnAppear = false
+    /// False where the caller says what is wrong itself: the menu bar window
+    /// shows its own notice, and two messages for one mistake is one too many.
+    var explainsShortCode = true
 
     @FocusState private var isFocused: Bool
     /// The user has said they are done with a value that is wrong: Return, or
@@ -33,7 +36,7 @@ struct CodeField: View {
     // Callers trim before they use the code, so the rule judges the same value.
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var isInvalid: Bool { !trimmed.isEmpty && !EngineConstraints.isValidCode(trimmed) }
-    private var showsInvalid: Bool { isInvalid && hasSettled }
+    private var showsInvalid: Bool { explainsShortCode && isInvalid && hasSettled }
 
     var body: some View {
         VStack(alignment: .leading) {

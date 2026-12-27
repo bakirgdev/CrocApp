@@ -12,7 +12,7 @@ extra sections where a release needs them, and the project follows
 
 ### Fixed
 
-- A code with a space after it no longer disables **Receive** without saying why. The code field now reports a code that is too short the same way on **Send**, **Receive** and in the Mac menu bar window.
+- A code with a space after it no longer disables **Receive** without saying why.
 - The Mac menu bar window says text is waiting for your answer, not files, when the offer is text.
 - An empty file or transfer reads "0 bytes", not "Zero kB".
 - A folder shared to CrocApp from another app shows a folder icon in the **Shared Files** list, not a document icon.
