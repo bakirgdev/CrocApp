@@ -15,10 +15,7 @@ struct StagedFilesSheet: View {
         NavigationStack {
             List {
                 ForEach(files, id: \.self) { url in
-                    FileRow(
-                        name: url.lastPathComponent,
-                        size: sizes[url]
-                    )
+                    FileRow(url: url, size: sizes[url])
                 }
             }
             .task(id: files) { sizes = await FileSize.bytes(ofEach: files) }

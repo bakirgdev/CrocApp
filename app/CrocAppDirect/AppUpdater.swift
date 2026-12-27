@@ -14,7 +14,12 @@ final class AppUpdater {
     /// Sparkle keeps this in the app's defaults. It starts off: Sparkle asks
     /// on the second launch before it checks, and this switch is the same choice.
     var automaticallyChecksForUpdates: Bool {
-        didSet { controller.updater.automaticallyChecksForUpdates = automaticallyChecksForUpdates }
+        didSet {
+            // Writing an unchanged value stores the key, and Sparkle then never asks.
+            guard automaticallyChecksForUpdates != controller.updater.automaticallyChecksForUpdates
+            else { return }
+            controller.updater.automaticallyChecksForUpdates = automaticallyChecksForUpdates
+        }
     }
     @ObservationIgnored private let controller = SPUStandardUpdaterController(
         startingUpdater: true,

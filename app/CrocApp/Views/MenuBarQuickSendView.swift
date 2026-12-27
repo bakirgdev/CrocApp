@@ -63,7 +63,11 @@ struct MenuBarQuickSendView: View {
             }
         case .incoming:
             VStack {
-                Label("Files are waiting for your answer", systemImage: "arrow.down.circle")
+                Label(
+                    controller.isTextTransfer
+                        ? String(localized: "Text is waiting for your answer")
+                        : String(localized: "Files are waiting for your answer"),
+                    systemImage: "arrow.down.circle")
                 Button("Open CrocApp to Accept") { openMainWindow() }
                     .prominentGlass()
             }
@@ -158,18 +162,14 @@ struct MenuBarQuickSendView: View {
         let fraction = min(1, Double(done) / Double(total))
         return VStack {
             DirectionHeader(direction: direction)
-            Text(
-                controller.isTextTransfer
-                    ? String(localized: "Text", comment: "What a text transfer is called.")
-                    : ReceivedName.shown(p.fileName)
-            )
-            .lineLimit(1).truncationMode(.middle)
+            Text(TransferProgressView.shownName(p, isText: controller.isTextTransfer))
+                .lineLimit(1).truncationMode(.middle)
             ForwardProgressBar(fraction: fraction, resetKey: p.totalSize)
                 .accessibilityLabel(progressLabel)
                 .accessibilityValue(fraction.formatted(.percent.precision(.fractionLength(0))))
             Text(
                 verbatim:
-                    "\(done.formatted(.byteCount(style: .file, spellsOutZero: false))) / \(p.totalSize.formatted(.byteCount(style: .file)))"
+                    "\(done.formatted(.byteCount(style: .file, spellsOutZero: false))) / \(FileRow.sizeText(p.totalSize))"
             )
             .font(.caption)
             .foregroundStyle(.secondary)

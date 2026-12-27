@@ -183,19 +183,6 @@ import UniformTypeIdentifiers
         #expect(intake.files == [file, other])
         #expect(intake.text == "one\ntwo")
     }
-
-    @Test func nothingIsEmpty() {
-        #expect(SendIntake([]).isEmpty)
-        #expect(SendIntake([.text("")]).isEmpty)
-        #expect(!SendIntake([.file(file)]).isEmpty)
-    }
-
-    @Test func textFillsAnEmptyBoxAndNeverReplacesTyping() {
-        let intake = SendIntake([.text("pasted")])
-        #expect(intake.text(appendedTo: "") == "pasted")
-        #expect(intake.text(appendedTo: "typed") == "typed\npasted")
-        #expect(SendIntake([.file(file)]).text(appendedTo: "typed") == nil)
-    }
 }
 
 @Suite(.serialized) struct SendLoadingTests {

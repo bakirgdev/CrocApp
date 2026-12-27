@@ -6,14 +6,9 @@ import SwiftUI
 struct CodeField: View {
     let placeholder: LocalizedStringKey
     @Binding var text: String
-    var isInvalid: Bool = false
-    /// Says in words what is wrong, shown under the field and read by
-    /// VoiceOver with it.
-    var invalidMessage: String?
     /// Receives the pasted string on the main actor; the call site decides
     /// what counts as a valid paste (e.g. ReceiveView's deeplink parsing).
-    /// Nil hides the paste button entirely.
-    var onPaste: ((String) -> Void)?
+    var onPaste: (String) -> Void
     /// Return was pressed. The field has already marked a wrong value as wrong.
     var onSubmit: (() -> Void)?
     var submitLabel: SubmitLabel = .done
@@ -26,7 +21,7 @@ struct CodeField: View {
     /// field stays calm while it is typed.
     @State private var hasSettled = false
 
-    /// What `invalidMessage` says for a code shorter than the engine accepts.
+    /// What the field says for a code shorter than the engine accepts.
     static var tooShortMessage: String {
         inflected(
             AttributedString(
@@ -35,14 +30,17 @@ struct CodeField: View {
                 comment: "The placeholder is the minimum number of characters a code needs."))
     }
 
+    // Callers trim before they use the code, so the rule judges the same value.
+    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var isInvalid: Bool { !trimmed.isEmpty && !EngineConstraints.isValidCode(trimmed) }
     private var showsInvalid: Bool { isInvalid && hasSettled }
 
     var body: some View {
         VStack(alignment: .leading) {
             field
-            if showsInvalid, let invalidMessage {
+            if showsInvalid {
                 Label {
-                    Text(invalidMessage).foregroundStyle(.secondary)
+                    Text(Self.tooShortMessage).foregroundStyle(.secondary)
                 } icon: {
                     Image(systemName: "exclamationmark.circle").foregroundStyle(.red)
                 }
@@ -86,22 +84,20 @@ struct CodeField: View {
                 }
                 // A plain-style field's only text is its prompt, which goes once the field is filled.
                 .accessibilityLabel(placeholder)
-                .accessibilityHint(showsInvalid ? (invalidMessage ?? "") : "")
+                .accessibilityHint(showsInvalid ? Self.tooShortMessage : "")
                 .autocorrectionDisabled()
                 #if os(iOS)
             .textInputAutocapitalization(.never)
                 #endif
 
-            if let onPaste {
-                PasteButton(payloadType: String.self) { strings in
-                    guard let pasted = strings.first else { return }
-                    Task { @MainActor in onPaste(pasted) }
-                }
-                .labelStyle(.iconOnly)
-                // Send has a second PasteButton, and the system names both "Paste".
-                .accessibilityLabel("Paste code")
-                .accessibilityInputLabels(["Paste code"])
+            PasteButton(payloadType: String.self) { strings in
+                guard let pasted = strings.first else { return }
+                Task { @MainActor in onPaste(pasted) }
             }
+            .labelStyle(.iconOnly)
+            // Send has a second PasteButton, and the system names both "Paste".
+            .accessibilityLabel("Paste code")
+            .accessibilityInputLabels(["Paste code"])
         }
         .controlSize(.large)
     }

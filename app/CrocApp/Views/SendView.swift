@@ -102,10 +102,7 @@ struct SendView: View {
                 VStack(alignment: .leading) {
                     CodeField(
                         placeholder: "Custom code (optional)",
-                        text: $draft.customCode,
-                        isInvalid: !customCodeTrimmed.isEmpty
-                            && !EngineConstraints.isValidCode(customCodeTrimmed),
-                        invalidMessage: CodeField.tooShortMessage
+                        text: $draft.customCode
                     ) { pasted in
                         draft.customCode = pasted
                     }

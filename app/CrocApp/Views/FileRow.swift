@@ -28,7 +28,7 @@ struct FileRow: View {
     /// A staged local file: name and glyph come from the URL. The size is the
     /// caller's, read off the main actor (`FileSize`); nil draws none.
     init(
-        url: URL, size: Int64?, onRemove: @escaping () -> Void
+        url: URL, size: Int64?, onRemove: (() -> Void)? = nil
     ) {
         self.name = url.lastPathComponent
         self.size = size

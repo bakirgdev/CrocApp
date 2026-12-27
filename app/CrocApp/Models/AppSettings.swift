@@ -143,7 +143,7 @@ final class AppSettings {
     /// Send only: a generated code is three groups of eight letters instead of
     /// three words (croc's `--letters`). A code the user types is unchanged.
     var letterCodes: Bool { didSet { save(letterCodes, .letterCodes) } }
-    /// Proxies may carry credentials: Keychain only, see `persistProxy`.
+    /// Proxies may carry credentials: Keychain only, see `persist(_:account:as:)`.
     var socks5Proxy: String {
         didSet { secretEdited(.socks5Proxy) }
     }
@@ -352,33 +352,28 @@ final class AppSettings {
         dirtySecrets = []
         for secret in dirty {
             switch secret {
-            case .relayPassword: persistRelayPassword()
+            case .relayPassword:
+                persist(relayPassword, account: Self.relayPasswordAccount, as: .relayPassword)
             case .socks5Proxy:
-                persistProxy(socks5Proxy, account: Self.socks5ProxyAccount, as: .socks5Proxy)
+                persist(
+                    socks5Proxy.trimmingCharacters(in: .whitespacesAndNewlines),
+                    account: Self.socks5ProxyAccount, as: .socks5Proxy)
             case .httpProxy:
-                persistProxy(httpProxy, account: Self.httpProxyAccount, as: .httpProxy)
+                persist(
+                    httpProxy.trimmingCharacters(in: .whitespacesAndNewlines),
+                    account: Self.httpProxyAccount, as: .httpProxy)
             }
         }
     }
 
-    /// Deletes rather than stores "" so clearing the field doesn't leave a
-    /// Keychain item with an empty password behind.
-    private func persistRelayPassword() {
+    /// Keychain-only: a password, or a proxy URL that can hold a user name and
+    /// password. Deletes rather than stores "" so clearing a field doesn't
+    /// leave an empty Keychain item behind.
+    private func persist(_ value: String, account: String, as secret: Secret) {
         let saved =
-            relayPassword.isEmpty
-            ? secrets.delete(account: Self.relayPasswordAccount)
-            : secrets.set(relayPassword, account: Self.relayPasswordAccount)
-        record(saved, for: .relayPassword)
-    }
-
-    /// Keychain-only: a proxy URL can hold a user name and password. Deletes
-    /// rather than stores a blank.
-    private func persistProxy(_ value: String, account: String, as secret: Secret) {
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        let saved =
-            trimmed.isEmpty
+            value.isEmpty
             ? secrets.delete(account: account)
-            : secrets.set(trimmed, account: account)
+            : secrets.set(value, account: account)
         record(saved, for: secret)
     }
 

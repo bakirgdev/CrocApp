@@ -64,9 +64,6 @@ struct ReceiveView: View {
                     CodeField(
                         placeholder: "Code phrase",
                         text: $draft.code,
-                        isInvalid: !draft.code.isEmpty
-                            && !EngineConstraints.isValidCode(draft.code),
-                        invalidMessage: CodeField.tooShortMessage,
                         onPaste: { pasted in
                             if let link = TransferLink.parse(pasted) { draft.apply(link) }
                         },

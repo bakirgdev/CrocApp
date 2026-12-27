@@ -7,14 +7,12 @@ struct StatusBanner: View {
         case info
         case warning
         case error
-        case success
 
         var color: Color {
             switch self {
             case .info: .accentColor
             case .warning: .orange
             case .error: .red
-            case .success: .green
             }
         }
 
@@ -23,7 +21,6 @@ struct StatusBanner: View {
             case .info: "info.circle"
             case .warning: "exclamationmark.triangle.fill"
             case .error: "exclamationmark.circle.fill"
-            case .success: "checkmark.circle"
             }
         }
     }
