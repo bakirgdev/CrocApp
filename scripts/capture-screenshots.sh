@@ -252,7 +252,7 @@ done
 CROC="${CROC:-${HOMEBREW_PREFIX:-/opt/homebrew}/bin/croc}"
 require_croc
 "$CROC" --version | grep 'version v\?11\.' > /dev/null \
-  || fail "croc 11 expected (crocmobile pins v11.7.4), '$CROC' says: $("$CROC" --version)"
+  || fail "croc 11 expected (crocmobile pins v11.7.5), '$CROC' says: $("$CROC" --version)"
 if in_list "$RUN_SCREENS" stored-link; then
   command -v go > /dev/null || fail "go is needed to build the local store server for stored-link"
 fi
@@ -349,8 +349,8 @@ start_relay() {
   RELAY_ADDR="127.0.0.1:$base"
   RELAY_PASS=$(rand_hex)
   p="$base,$((base + 1)),$((base + 2)),$((base + 3)),$((base + 4))"
-  # --debug is what makes the relay log "room has first peer", the signal that
-  # a sender is registered and a receiver may join. The join limits default to
+  # --debug is what makes the relay log "waiting for answer", the signal that
+  # a sender is at its room and a receiver may join (lib.sh, mark_relay). The join limits default to
   # 30 a minute per address, and every peer here is 127.0.0.1.
   CROC_PASS="$RELAY_PASS" "$CROC" --debug relay --host 127.0.0.1 --ports "$p" \
     --source-join-limit 1000 --room-join-limit 1000 > "$TMP/relay.log" 2>&1 &
@@ -374,13 +374,13 @@ croc_peer() { # croc_peer DIR CODE CROC_ARGS...
 start_sender() { # start_sender CODE DIR THROTTLE FILE...
   local code=$1 dir=$2 throttle=$3 before
   shift 3
-  before=$(grep -c 'room has first peer' "$TMP/relay.log" || true)
+  before=$(grep -c 'waiting for answer' "$TMP/relay.log" || true)
   if [ -n "$throttle" ]; then
     croc_peer "$dir" "$code" --throttleUpload "$throttle" send --no-local "$@"
   else
     croc_peer "$dir" "$code" send --no-local "$@"
   fi
-  sender_registered() { [ "$(grep -c 'room has first peer' "$TMP/relay.log" || true)" -gt "$before" ]; }
+  sender_registered() { [ "$(grep -c 'waiting for answer' "$TMP/relay.log" || true)" -gt "$before" ]; }
   poll 30 sender_registered || die "the croc sender never reached the relay"
 }
 
