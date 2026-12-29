@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), wit
 extra sections where a release needs them, and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- [status.crocapp.dev](https://status.crocapp.dev/) has a shorter explanation at the top. It now follows croc's relay list within six hours instead of one, and checks the relays CrocApp does not run every 10 minutes instead of every 5.
+
 ## [1.4.5] - 2026-12-27
 
 ### Security
